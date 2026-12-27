@@ -171,7 +171,7 @@
       <p class="hint">ضع مفتاح Google Gemini API المجاني هنا (يُحفظ على جهازك فقط ولا يُرفع إلى GitHub):</p>
       <input id="apiKeyInput" type="password" placeholder="AIza...">
       <button class="w100" onclick="saveKey()">حفظ المفتاح</button>
-      <button class="btn-accent w100" onclick="testConnection(this)">🧪 اختبار الاتصال والنماذج المتاحة</button>
+      <button class="btn-accent w100" onclick="testConnection(this)">🧪 اختبار الاتصال</button>
       <div id="keyStatus" class="hint"></div>
       <div id="testResult"></div>
     </div>
@@ -192,17 +192,15 @@
 </div>
 
 <script>
-  // النموذج الموصى به رسمياً من رسالة Google + بدائل حديثة فقط (بدون 2.5 و1.5 الموقوفة)
-  const FALLBACK_MODELS = [
-    "gemini-3.5-flash-lite",
-    "gemini-3.8-flash",
-    "gemini-3.5-flash",
-    "gemini-3.6-flash",
-    "gemini-3.7-flash",
-    "gemini-2.0-flash-lite"
+  // النماذج المؤكدة والمستقرة (بدون 2.5-flash الموقوف)
+  const STABLE_MODELS = [
+    "gemini-3-flash-preview",     // الأفضل والأسرع حالياً
+    "gemini-3.5-flash-lite",      // بديل خفيف
+    "gemini-3.6-flash",           // بديل متوسط
+    "gemini-3.7-flash"            // بديل سريع
   ];
 
-  const AI_TIMEOUT_MS = 45000;
+  const AI_TIMEOUT_MS = 60000; // 60 ثانية مهلة
 
   const FEEDS = {
     top: "https://news.google.com/rss?hl=ar&gl=SA&ceid=SA:ar",
@@ -227,8 +225,7 @@
     currentCategory: "top",
     newsByCategory: {},
     trends: [],
-    allTitles: [],
-    workingModel: localStorage.getItem('gemini_working_model') || ''
+    allTitles: []
   };
 
   function switchTab(name) {
@@ -248,9 +245,6 @@
   function saveKey() {
     const val = document.getElementById('apiKeyInput').value.trim();
     localStorage.setItem('gemini_key', val);
-    localStorage.removeItem('gemini_models_cache');
-    localStorage.removeItem('gemini_working_model');
-    state.workingModel = '';
     document.getElementById('keyStatus').innerText = val ? "✅ تم حفظ المفتاح" : "⚠️ المفتاح فارغ";
   }
 
@@ -298,7 +292,7 @@
       .catch(() => alert("حدد النص وانسخه يدوياً"));
   }
 
-  async function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {
+  async function fetchWithTimeout(url, options = {}, timeoutMs = 20000) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
@@ -308,75 +302,27 @@
     }
   }
 
-  /* ================== اكتشاف النماذج المتاحة تلقائياً ================== */
-  function scoreModel(name) {
-    const n = name.toLowerCase();
-    if (n === "gemini-3.5-flash-lite") return 100;
-    if (n.includes("3.5") && n.includes("lite")) return 98;
-    if (n.includes("lite") && n.includes("flash")) return 90;
-    if (n.includes("3.8") && n.includes("flash")) return 85;
-    if (n.includes("3.") && n.includes("flash")) return 80;
-    if (n.includes("2.0") && n.includes("flash-lite")) return 70;
-    if (n.includes("flash")) return 60;
-    return 10;
-  }
+  /* ====== استدعاء Gemini بشكل موثوق ====== */
+  async function tryModelOnce(model, key, prompt) {
+    const body = {
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig: {
+        maxOutputTokens: 1024
+        // ملاحظة: لا نضع temperature لتجنب الأخطاء مع 3.5-flash-lite
+      }
+    };
 
-  async function getAvailableModels(key, forceRefresh = false) {
-    const cacheKey = "gemini_models_cache";
-    if (!forceRefresh) {
-      try {
-        const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
-        if (cached && cached.key === key && (Date.now() - cached.ts < 6 * 3600 * 1000) && cached.models?.length) {
-          return cached.models;
-        }
-      } catch {}
+    // إضافة thinking_level منخفض لتسريع الاستجابة للنماذج الحديثة
+    if (model.includes("3.")) {
+      body.generationConfig.thinking_level = "MINIMAL";
     }
 
-    try {
-      const res = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`, {}, 15000);
-      const data = await res.json();
-      if (res.ok && Array.isArray(data.models)) {
-        const names = data.models
-          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
-          .map(m => m.name.replace(/^models\//, ""))
-          .filter(n => !/embedding|aqa|imagen|veo|tts|audio|learnlm/i.test(n))
-          .sort((a, b) => scoreModel(b) - scoreModel(a));
-
-        if (names.length) {
-          localStorage.setItem(cacheKey, JSON.stringify({ key, ts: Date.now(), models: names }));
-          return names;
-        }
-      }
-    } catch {}
-    return [];
-  }
-
-  async function buildModelQueue(key) {
-    const discovered = await getAvailableModels(key);
-    const queue = [];
-    const add = (m) => { if (m && !queue.includes(m)) queue.push(m); };
-
-    if (state.workingModel) add(state.workingModel);
-    FALLBACK_MODELS.forEach(add);
-    discovered.forEach(add);
-
-    return queue.slice(0, 6);
-  }
-
-  /* ================== استدعاء Gemini بشكل موثوق ================== */
-  async function tryModelOnce(model, key, prompt) {
     const res = await fetchWithTimeout(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.3,
-            maxOutputTokens: 2048
-          }
-        })
+        body: JSON.stringify(body)
       },
       AI_TIMEOUT_MS
     );
@@ -386,49 +332,39 @@
 
     if (!res.ok) {
       const msg = data.error?.message || `HTTP ${res.status}`;
-      const status = res.status;
       const err = new Error(msg);
-      err.status = status;
-      err.isHighDemand = status === 503 || status === 429 || /high demand|overloaded|try again later/i.test(msg);
-      err.isKeyError = status === 400 && /API key not valid/i.test(msg) || status === 401 || status === 403;
-      err.isModelGone = status === 404 || /no longer available|not found|not supported/i.test(msg);
+      err.status = res.status;
+      err.isHighDemand = res.status === 503 || res.status === 429 || /high demand|overloaded|try again later/i.test(msg);
+      err.isModelGone = res.status === 404 || /no longer available|not found|not supported/i.test(msg);
       throw err;
     }
 
     if (data.promptFeedback?.blockReason) {
-      throw new Error("تم حظر المحتوى لأسباب أمنية (" + data.promptFeedback.blockReason + ")");
+      throw new Error("تم حظر المحتوى (" + data.promptFeedback.blockReason + ")");
     }
 
     const candidate = data.candidates?.[0];
     if (candidate?.finishReason === "SAFETY") {
-      throw new Error("رفض النموذج تحليل هذا المحتوى الحساس.");
+      throw new Error("المحتوى حساس ورفض النموذج تحليله.");
     }
 
     const parts = candidate?.content?.parts || [];
-    const text = parts
-      .filter(p => !p.thought)
-      .map(p => p.text || "")
-      .join("")
-      .trim();
+    const text = parts.filter(p => !p.thought).map(p => p.text || "").join("").trim();
 
     if (text) return text;
-
-    const errEmpty = new Error(`لم يُرجع النموذج ${model} نصاً (${candidate?.finishReason || "فارغ"})`);
-    errEmpty.isModelGone = true;
-    throw errEmpty;
+    throw new Error("لم يُرجع النموذج نصاً.");
   }
 
   async function callGemini(prompt, onStatus) {
     const key = getKey();
     if (!key) {
-      alert("الرجاء إدخال مفتاح Gemini في تبويب الإعدادات أولاً.");
+      alert("أدخل مفتاح Gemini في الإعدادات أولاً");
       switchTab('settings');
       return null;
     }
 
-    const queue = await buildModelQueue(key);
     const start = Date.now();
-    let currentModel = queue[0] || "gemini-3.5-flash-lite";
+    let currentModel = STABLE_MODELS[0];
     const errors = [];
 
     const timer = setInterval(() => {
@@ -437,51 +373,30 @@
     }, 1000);
 
     try {
-      for (let i = 0; i < queue.length; i++) {
-        const model = queue[i];
+      for (let i = 0; i < STABLE_MODELS.length; i++) {
+        const model = STABLE_MODELS[i];
         currentModel = model;
-
         try {
           if (onStatus) onStatus(`جاري الاتصال بـ ${model}...`);
           const text = await tryModelOnce(model, key, prompt);
-          state.workingModel = model;
-          localStorage.setItem('gemini_working_model', model);
           return text;
         } catch (e) {
-          if (e.isKeyError) {
-            throw new Error("مفتاح API غير صالح أو غير مفعّل. راجع المفتاح في الإعدادات.");
-          }
-
-          if (e.isModelGone) {
-            // احذف النموذج غير المتاح من الكاش المحلي
-            try {
-              const cached = JSON.parse(localStorage.getItem('gemini_models_cache') || "null");
-              if (cached?.models) {
-                cached.models = cached.models.filter(m => m !== model);
-                localStorage.setItem('gemini_models_cache', JSON.stringify(cached));
-              }
-            } catch {}
-          }
-
           const shortMsg = e.name === "AbortError"
             ? `انتهت المهلة (${AI_TIMEOUT_MS / 1000} ث)`
-            : (e.isHighDemand ? "ضغط مؤقت على النموذج" : e.message);
+            : (e.isHighDemand ? "ضغط مؤقت" : e.message);
           errors.push(`${model}: ${shortMsg}`);
-
-          // إذا كان النموذج مزدحماً، انتظر قليلاً قبل تجربة التالي
-          if (e.isHighDemand && i < queue.length - 1) {
-            await new Promise(r => setTimeout(r, 800));
+          if (e.isHighDemand && i < STABLE_MODELS.length - 1) {
+            await new Promise(r => setTimeout(r, 1000));
           }
         }
       }
-
-      throw new Error("تعذر الحصول على رد من الذكاء الاصطناعي حالياً.\n" + errors.slice(0, 3).join("\n"));
+      throw new Error("تعذر الحصول على رد من الذكاء الاصطناعي.\n" + errors.slice(0, 3).join("\n"));
     } finally {
       clearInterval(timer);
     }
   }
 
-  /* ================== زر اختبار الاتصال في الإعدادات ================== */
+  /* ====== اختبار الاتصال ====== */
   async function testConnection(btn) {
     const key = getKey();
     const box = document.getElementById('testResult');
@@ -491,23 +406,22 @@
     }
 
     if (btn) { btn.disabled = true; btn.innerText = "جاري اختبار الاتصال..."; }
-    box.innerHTML = `<div class="spinner-text">جاري فحص النماذج المتاحة...</div>`;
+    box.innerHTML = `<div class="spinner-text">جاري الاتصال بالنموذج...</div>`;
 
     try {
-      const models = await getAvailableModels(key, true);
       const result = await callGemini("اكتب كلمة واحدة فقط: جاهز", (st) => {
         box.innerHTML = `<div class="spinner-text">${escapeHtml(st)}</div>`;
       });
 
-      box.innerHTML = `<div class="ok-box">✅ الاتصال ناجح!<br>النموذج العامل: <strong>${escapeHtml(state.workingModel || "تلقائي")}</strong><br>الرد: ${escapeHtml(result || "")}<br>النماذج المكتشفة: ${models.slice(0, 5).map(escapeHtml).join("، ") || "غير متوفر"}</div>`;
+      box.innerHTML = `<div class="ok-box">✅ الاتصال ناجح!<br>الرد: ${escapeHtml(result || "")}</div>`;
     } catch (e) {
       box.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`;
     } finally {
-      if (btn) { btn.disabled = false; btn.innerText = "🧪 اختبار الاتصال والنماذج المتاحة"; }
+      if (btn) { btn.disabled = false; btn.innerText = "🧪 اختبار الاتصال"; }
     }
   }
 
-  /* ================== جلب الأخبار ================== */
+  /* ====== جلب الأخبار ====== */
   function parseRssXml(xmlText, category) {
     const parser = new DOMParser();
     const doc = parser.parseFromString(xmlText, "text/xml");
@@ -528,7 +442,7 @@
   }
 
   async function fetchRssFeed(category) {
-    const cacheKey = `news_cache_v5_${category}`;
+    const cacheKey = `news_cache_v6_${category}`;
     const cachedRaw = localStorage.getItem(cacheKey);
     if (cachedRaw) {
       try {
@@ -549,7 +463,7 @@
     let lastErr = "";
     for (const proxy of proxies) {
       try {
-        const res = await fetchWithTimeout(proxy.url, {}, 12000);
+        const res = await fetchWithTimeout(proxy.url, {}, 15000);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         if (proxy.type === 'xml') {
@@ -611,7 +525,7 @@
     const listEl = document.getElementById('newsList');
     listEl.innerHTML = `<div class="spinner-text">جاري جلب أخبار «${CATEGORY_LABELS[cat]}»...</div>`;
     if (forceRefresh) {
-      localStorage.removeItem(`news_cache_v5_${cat}`);
+      localStorage.removeItem(`news_cache_v6_${cat}`);
       delete state.newsByCategory[cat];
     }
     try {
@@ -699,7 +613,6 @@ ${headlinesText}
     }
   }
 
-  /* ================== الترندات ================== */
   function normalizeArabic(word) {
     return word.replace(/[\u064B-\u065F\u0670]/g, "")
       .replace(/[إأآا]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
@@ -753,7 +666,7 @@ ${headlinesText}
     const el = document.getElementById('trendsList');
     el.innerHTML = `<div class="spinner-text">جاري تحليل الترندات من الأخبار...</div>`;
     if (forceRefresh) {
-      Object.keys(FEEDS).forEach(cat => localStorage.removeItem(`news_cache_v5_${cat}`));
+      Object.keys(FEEDS).forEach(cat => localStorage.removeItem(`news_cache_v6_${cat}`));
     }
     const categories = Object.keys(FEEDS);
     const settled = await Promise.allSettled(categories.map(cat => fetchRssFeed(cat)));
@@ -795,7 +708,6 @@ ${headlinesText}
     switchTab('suggest');
   }
 
-  /* ================== التحقق ================== */
   async function verifyNews(btn) {
     const text = document.getElementById('newsInput').value.trim();
     if (!text) return alert("الصق نص الخبر أولاً");
@@ -827,7 +739,6 @@ ${headlinesText}
     }
   }
 
-  /* ================== اقتراح المنشورات ================== */
   async function suggestPosts(btn) {
     const platform = document.getElementById('platformSelect').value;
     const topic = document.getElementById('topicInput').value.trim() || "مواضيع عامة مفيدة";
