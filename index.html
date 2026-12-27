@@ -90,6 +90,7 @@
     .nav button.active { color: #60a5fa; border-top: 3px solid #3b82f6; background: #162033; }
     .spinner-text { color: var(--muted); font-size: 14px; text-align: center; padding: 15px; }
     .error-box { color: #fca5a5; background: #450a0a; border: 1px solid #7f1d1d; padding: 10px; border-radius: 8px; margin-top: 8px; font-size: 14px; line-height: 1.6; }
+    .ok-box { color: #86efac; background: #052e16; border: 1px solid #166534; padding: 10px; border-radius: 8px; margin-top: 8px; font-size: 14px; line-height: 1.6; }
   </style>
 </head>
 <body>
@@ -102,7 +103,7 @@
   <div id="tab-news" class="tab-content active">
     <div class="card">
       <h2>📰 الأخبار اليومية الحقيقية</h2>
-      <p class="hint">تُجلب من Google News RSS. اضغط أي خبر لاقتراح منشور أو للتحقق منه.</p>
+      <p class="hint">تُجلب من Google News RSS مع اسم المصدر الحقيقي. اضغط أي خبر لاقتراح منشور أو التحقق منه.</p>
       <div class="chips" id="newsCategoryChips">
         <button class="chip active" onclick="selectNewsCategory('top', this)">أهم الأخبار</button>
         <button class="chip" onclick="selectNewsCategory('world', this)">العالم</button>
@@ -127,7 +128,7 @@
   <div id="tab-trends" class="tab-content">
     <div class="card">
       <h2>🔥 الترندات الحالية</h2>
-      <p class="hint">يحلل تكرار الكلمات في عناوين الأخبار لاستخراج الأكثر تداولاً.</p>
+      <p class="hint">يحلل تكرار الكلمات في عناوين الأخبار من 4 أقسام لاستخراج الأكثر تداولاً.</p>
       <button class="btn-accent w100" onclick="loadTrends(true)">🔄 تحديث الترندات</button>
     </div>
     <div id="trendsList">
@@ -139,7 +140,7 @@
   <div id="tab-verify" class="tab-content">
     <div class="card">
       <h2>🔍 التحقق من الأخبار</h2>
-      <p class="hint">الصق نص الخبر أو الادعاء لتحليله:</p>
+      <p class="hint">الصق نص الخبر أو الادعاء الذي رأيته على إكس أو فيسبوك:</p>
       <textarea id="newsInput" placeholder="مثال: خبر عاجل يقول إن..."></textarea>
       <button id="verifyBtn" class="w100" onclick="verifyNews(this)">تحليل الخبر</button>
     </div>
@@ -151,13 +152,13 @@
   <div id="tab-suggest" class="tab-content">
     <div class="card">
       <h2>✍️ ماذا أنشر اليوم؟</h2>
-      <p class="hint">اقتراحات سريعة وجاهزة للنشر حسب المنصة والترند.</p>
+      <p class="hint">اقتراحات جاهزة للنشر مبنية على اهتمامك والترندات الحالية.</p>
       <select id="platformSelect">
-        <option value="منصة X (تويتر) - قصير وجذاب">منصة X (تويتر)</option>
-        <option value="فيسبوك - منشور اجتماعي">فيسبوك</option>
+        <option value="منصة X (تويتر) - منشور قصير وجذاب">منصة X (تويتر)</option>
+        <option value="فيسبوك - منشور اجتماعي متوسط">فيسبوك</option>
       </select>
       <input id="topicInput" placeholder="موضوع أو اهتمام (اختياري)">
-      <button id="suggestBtn" class="w100" onclick="suggestPosts(this)">اقترح لي منشورين سريعين</button>
+      <button id="suggestBtn" class="w100" onclick="suggestPosts(this)">اقترح لي منشورات جاهزة</button>
     </div>
     <div id="suggestResult" class="result" style="display:none;"></div>
     <button id="copySuggestBtn" class="w100 btn-accent" style="display:none; margin-top:8px;" onclick="copyText('suggestResult')">📋 نسخ الاقتراحات</button>
@@ -167,10 +168,12 @@
   <div id="tab-settings" class="tab-content">
     <div class="card">
       <h2>⚙️ الإعدادات ومفتاح API</h2>
-      <p class="hint">مفتاح Google Gemini API (يُحفظ على جهازك فقط):</p>
+      <p class="hint">ضع مفتاح Google Gemini API المجاني هنا (يُحفظ على جهازك فقط ولا يُرفع إلى GitHub):</p>
       <input id="apiKeyInput" type="password" placeholder="AIza...">
       <button class="w100" onclick="saveKey()">حفظ المفتاح</button>
+      <button class="btn-accent w100" onclick="testConnection(this)">🧪 اختبار الاتصال والنماذج المتاحة</button>
       <div id="keyStatus" class="hint"></div>
+      <div id="testResult"></div>
     </div>
     <div class="card">
       <h2>🧹 الصيانة</h2>
@@ -189,9 +192,17 @@
 </div>
 
 <script>
-  // نموذجان فقط لتسريع المحاولة
-  const PREFERRED_MODELS = ["gemini-3.8-flash", "gemini-2.5-flash"];
-  const AI_TIMEOUT_MS = 45000; // 45 ثانية مهلة كافية
+  // النموذج الموصى به رسمياً من رسالة Google + بدائل حديثة فقط (بدون 2.5 و1.5 الموقوفة)
+  const FALLBACK_MODELS = [
+    "gemini-3.5-flash-lite",
+    "gemini-3.8-flash",
+    "gemini-3.5-flash",
+    "gemini-3.6-flash",
+    "gemini-3.7-flash",
+    "gemini-2.0-flash-lite"
+  ];
+
+  const AI_TIMEOUT_MS = 45000;
 
   const FEEDS = {
     top: "https://news.google.com/rss?hl=ar&gl=SA&ceid=SA:ar",
@@ -212,7 +223,13 @@
     "هناك","هنا","بشأن","بسبب","أيضا","ايضا","فقط","جميع","كل","بعض","غير","مثل","دون"
   ]);
 
-  const state = { currentCategory: "top", newsByCategory: {}, trends: [], allTitles: [] };
+  const state = {
+    currentCategory: "top",
+    newsByCategory: {},
+    trends: [],
+    allTitles: [],
+    workingModel: localStorage.getItem('gemini_working_model') || ''
+  };
 
   function switchTab(name) {
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -231,6 +248,9 @@
   function saveKey() {
     const val = document.getElementById('apiKeyInput').value.trim();
     localStorage.setItem('gemini_key', val);
+    localStorage.removeItem('gemini_models_cache');
+    localStorage.removeItem('gemini_working_model');
+    state.workingModel = '';
     document.getElementById('keyStatus').innerText = val ? "✅ تم حفظ المفتاح" : "⚠️ المفتاح فارغ";
   }
 
@@ -288,70 +308,206 @@
     }
   }
 
-  async function tryModel(model, key, prompt) {
+  /* ================== اكتشاف النماذج المتاحة تلقائياً ================== */
+  function scoreModel(name) {
+    const n = name.toLowerCase();
+    if (n === "gemini-3.5-flash-lite") return 100;
+    if (n.includes("3.5") && n.includes("lite")) return 98;
+    if (n.includes("lite") && n.includes("flash")) return 90;
+    if (n.includes("3.8") && n.includes("flash")) return 85;
+    if (n.includes("3.") && n.includes("flash")) return 80;
+    if (n.includes("2.0") && n.includes("flash-lite")) return 70;
+    if (n.includes("flash")) return 60;
+    return 10;
+  }
+
+  async function getAvailableModels(key, forceRefresh = false) {
+    const cacheKey = "gemini_models_cache";
+    if (!forceRefresh) {
+      try {
+        const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
+        if (cached && cached.key === key && (Date.now() - cached.ts < 6 * 3600 * 1000) && cached.models?.length) {
+          return cached.models;
+        }
+      } catch {}
+    }
+
+    try {
+      const res = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`, {}, 15000);
+      const data = await res.json();
+      if (res.ok && Array.isArray(data.models)) {
+        const names = data.models
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+          .map(m => m.name.replace(/^models\//, ""))
+          .filter(n => !/embedding|aqa|imagen|veo|tts|audio|learnlm/i.test(n))
+          .sort((a, b) => scoreModel(b) - scoreModel(a));
+
+        if (names.length) {
+          localStorage.setItem(cacheKey, JSON.stringify({ key, ts: Date.now(), models: names }));
+          return names;
+        }
+      }
+    } catch {}
+    return [];
+  }
+
+  async function buildModelQueue(key) {
+    const discovered = await getAvailableModels(key);
+    const queue = [];
+    const add = (m) => { if (m && !queue.includes(m)) queue.push(m); };
+
+    if (state.workingModel) add(state.workingModel);
+    FALLBACK_MODELS.forEach(add);
+    discovered.forEach(add);
+
+    return queue.slice(0, 6);
+  }
+
+  /* ================== استدعاء Gemini بشكل موثوق ================== */
+  async function tryModelOnce(model, key, prompt) {
     const res = await fetchWithTimeout(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { maxOutputTokens: 500, temperature: 0.3 }
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.3,
+            maxOutputTokens: 2048
+          }
         })
       },
       AI_TIMEOUT_MS
     );
-    const data = await res.json();
-    if (res.ok) {
-      if (data.promptFeedback?.blockReason) {
-        throw new Error("تم حظر الطلب (" + data.promptFeedback.blockReason + ")");
-      }
-      const candidate = data.candidates?.[0];
-      if (candidate?.finishReason === "SAFETY") {
-        throw new Error("المحتوى حساس ورفض النموذج تحليله.");
-      }
-      const text = candidate?.content?.parts?.map(p => p.text || "").join("").trim();
-      if (text) return text;
+
+    let data = {};
+    try { data = await res.json(); } catch {}
+
+    if (!res.ok) {
+      const msg = data.error?.message || `HTTP ${res.status}`;
+      const status = res.status;
+      const err = new Error(msg);
+      err.status = status;
+      err.isHighDemand = status === 503 || status === 429 || /high demand|overloaded|try again later/i.test(msg);
+      err.isKeyError = status === 400 && /API key not valid/i.test(msg) || status === 401 || status === 403;
+      err.isModelGone = status === 404 || /no longer available|not found|not supported/i.test(msg);
+      throw err;
     }
-    throw new Error(data.error?.message || `فشل ${model}`);
+
+    if (data.promptFeedback?.blockReason) {
+      throw new Error("تم حظر المحتوى لأسباب أمنية (" + data.promptFeedback.blockReason + ")");
+    }
+
+    const candidate = data.candidates?.[0];
+    if (candidate?.finishReason === "SAFETY") {
+      throw new Error("رفض النموذج تحليل هذا المحتوى الحساس.");
+    }
+
+    const parts = candidate?.content?.parts || [];
+    const text = parts
+      .filter(p => !p.thought)
+      .map(p => p.text || "")
+      .join("")
+      .trim();
+
+    if (text) return text;
+
+    const errEmpty = new Error(`لم يُرجع النموذج ${model} نصاً (${candidate?.finishReason || "فارغ"})`);
+    errEmpty.isModelGone = true;
+    throw errEmpty;
   }
 
-  // مؤقت مباشر أثناء التحليل لجعل التطبيق سريع الاستجابة بصرياً
-  async function callGeminiFast(prompt, onStatus) {
+  async function callGemini(prompt, onStatus) {
     const key = getKey();
     if (!key) {
-      alert("أدخل مفتاح Gemini في الإعدادات أولاً");
+      alert("الرجاء إدخال مفتاح Gemini في تبويب الإعدادات أولاً.");
       switchTab('settings');
       return null;
     }
 
+    const queue = await buildModelQueue(key);
     const start = Date.now();
-    let currentModel = PREFERRED_MODELS[0];
+    let currentModel = queue[0] || "gemini-3.5-flash-lite";
+    const errors = [];
+
     const timer = setInterval(() => {
       const sec = Math.floor((Date.now() - start) / 1000);
       if (onStatus) onStatus(`جاري التحليل عبر ${currentModel}... (${sec} ثانية)`);
     }, 1000);
 
-    const errors = [];
     try {
-      for (const model of PREFERRED_MODELS) {
+      for (let i = 0; i < queue.length; i++) {
+        const model = queue[i];
         currentModel = model;
+
         try {
           if (onStatus) onStatus(`جاري الاتصال بـ ${model}...`);
-          return await tryModel(model, key, prompt);
+          const text = await tryModelOnce(model, key, prompt);
+          state.workingModel = model;
+          localStorage.setItem('gemini_working_model', model);
+          return text;
         } catch (e) {
-          const msg = e.name === "AbortError"
-            ? `انتهت المهلة (${AI_TIMEOUT_MS / 1000} ثانية)`
-            : e.message;
-          errors.push(`${model}: ${msg}`);
+          if (e.isKeyError) {
+            throw new Error("مفتاح API غير صالح أو غير مفعّل. راجع المفتاح في الإعدادات.");
+          }
+
+          if (e.isModelGone) {
+            // احذف النموذج غير المتاح من الكاش المحلي
+            try {
+              const cached = JSON.parse(localStorage.getItem('gemini_models_cache') || "null");
+              if (cached?.models) {
+                cached.models = cached.models.filter(m => m !== model);
+                localStorage.setItem('gemini_models_cache', JSON.stringify(cached));
+              }
+            } catch {}
+          }
+
+          const shortMsg = e.name === "AbortError"
+            ? `انتهت المهلة (${AI_TIMEOUT_MS / 1000} ث)`
+            : (e.isHighDemand ? "ضغط مؤقت على النموذج" : e.message);
+          errors.push(`${model}: ${shortMsg}`);
+
+          // إذا كان النموذج مزدحماً، انتظر قليلاً قبل تجربة التالي
+          if (e.isHighDemand && i < queue.length - 1) {
+            await new Promise(r => setTimeout(r, 800));
+          }
         }
       }
-      throw new Error(errors.join(" | "));
+
+      throw new Error("تعذر الحصول على رد من الذكاء الاصطناعي حالياً.\n" + errors.slice(0, 3).join("\n"));
     } finally {
       clearInterval(timer);
     }
   }
 
+  /* ================== زر اختبار الاتصال في الإعدادات ================== */
+  async function testConnection(btn) {
+    const key = getKey();
+    const box = document.getElementById('testResult');
+    if (!key) {
+      box.innerHTML = `<div class="error-box">⚠️ أدخل مفتاح API واحفظه أولاً.</div>`;
+      return;
+    }
+
+    if (btn) { btn.disabled = true; btn.innerText = "جاري اختبار الاتصال..."; }
+    box.innerHTML = `<div class="spinner-text">جاري فحص النماذج المتاحة...</div>`;
+
+    try {
+      const models = await getAvailableModels(key, true);
+      const result = await callGemini("اكتب كلمة واحدة فقط: جاهز", (st) => {
+        box.innerHTML = `<div class="spinner-text">${escapeHtml(st)}</div>`;
+      });
+
+      box.innerHTML = `<div class="ok-box">✅ الاتصال ناجح!<br>النموذج العامل: <strong>${escapeHtml(state.workingModel || "تلقائي")}</strong><br>الرد: ${escapeHtml(result || "")}<br>النماذج المكتشفة: ${models.slice(0, 5).map(escapeHtml).join("، ") || "غير متوفر"}</div>`;
+    } catch (e) {
+      box.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`;
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerText = "🧪 اختبار الاتصال والنماذج المتاحة"; }
+    }
+  }
+
+  /* ================== جلب الأخبار ================== */
   function parseRssXml(xmlText, category) {
     const parser = new DOMParser();
     const doc = parser.parseFromString(xmlText, "text/xml");
@@ -372,7 +528,7 @@
   }
 
   async function fetchRssFeed(category) {
-    const cacheKey = `news_cache_v4_${category}`;
+    const cacheKey = `news_cache_v5_${category}`;
     const cachedRaw = localStorage.getItem(cacheKey);
     if (cachedRaw) {
       try {
@@ -386,7 +542,8 @@
     const encoded = encodeURIComponent(FEEDS[category]);
     const proxies = [
       { type: 'json', url: `https://api.rss2json.com/v1/api.json?rss_url=${encoded}` },
-      { type: 'xml', url: `https://api.allorigins.win/raw?url=${encoded}` }
+      { type: 'xml', url: `https://api.allorigins.win/raw?url=${encoded}` },
+      { type: 'xml', url: `https://corsproxy.io/?url=${encoded}` }
     ];
 
     let lastErr = "";
@@ -454,7 +611,7 @@
     const listEl = document.getElementById('newsList');
     listEl.innerHTML = `<div class="spinner-text">جاري جلب أخبار «${CATEGORY_LABELS[cat]}»...</div>`;
     if (forceRefresh) {
-      localStorage.removeItem(`news_cache_v4_${cat}`);
+      localStorage.removeItem(`news_cache_v5_${cat}`);
       delete state.newsByCategory[cat];
     }
     try {
@@ -503,7 +660,6 @@
     switchTab('verify');
   }
 
-  // تقرير سريع جداً: 4 عناوين فقط + طلب أقل من 100 كلمة
   async function dailyBriefing(btn) {
     const items = state.newsByCategory[state.currentCategory];
     if (!items?.length) return alert("اجلب الأخبار أولاً");
@@ -514,23 +670,23 @@
     setFormattedResult('briefingResult', "جاري الاتصال بالذكاء الاصطناعي...");
     copyBtn.style.display = 'none';
 
-    const headlinesText = items.slice(0, 4).map((it, i) =>
+    const headlinesText = items.slice(0, 5).map((it, i) =>
       `${i + 1}. ${it.title} (${it.source})`
     ).join("\n");
 
     const prompt = `
-لخص هذه العناوين باختصار شديد جداً بالعربية (أقل من 100 كلمة):
+لخص هذه العناوين الإخبارية باختصار شديد باللغة العربية:
 ${headlinesText}
 
 المطلوب:
-- أهم 3 عناوين مع المصدر.
+- أهم 4 عناوين مع المصدر.
 - تصنيف كل عنوان بكلمة واحدة (سياسة/اقتصاد/تقنية/مجتمع).
 - جملة واحدة عن الموضوع الأبرز.
-بدون مقدمات وبدون رموز Markdown.
+اكتب بنقاط مرقمة وبدون مقدمات وبدون رموز Markdown.
 `;
 
     try {
-      const result = await callGeminiFast(prompt, (st) => setFormattedResult('briefingResult', st));
+      const result = await callGemini(prompt, (st) => setFormattedResult('briefingResult', st));
       if (result) {
         setFormattedResult('briefingResult', result);
         copyBtn.style.display = 'block';
@@ -543,6 +699,7 @@ ${headlinesText}
     }
   }
 
+  /* ================== الترندات ================== */
   function normalizeArabic(word) {
     return word.replace(/[\u064B-\u065F\u0670]/g, "")
       .replace(/[إأآا]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
@@ -555,6 +712,7 @@ ${headlinesText}
       const words = clean.split(" ").filter(w => w.length > 1);
       const filteredWords = words.map(w => ({ raw: w, norm: normalizeArabic(w) }))
         .filter(w => !STOPWORDS.has(w.norm) && w.norm.length >= 2);
+
       for (let i = 0; i < filteredWords.length - 1; i++) {
         const a = filteredWords[i], b = filteredWords[i + 1];
         if (a.norm.length < 3 && b.norm.length < 3) continue;
@@ -573,6 +731,7 @@ ${headlinesText}
         if (phraseSamples.get(key).length < 2) phraseSamples.get(key).push(title);
       });
     });
+
     const results = [], seenNorm = new Set();
     Array.from(phraseCounts.entries())
       .filter(([key, count]) => count >= 2 && key.length >= 3)
@@ -592,9 +751,9 @@ ${headlinesText}
 
   async function loadTrends(forceRefresh) {
     const el = document.getElementById('trendsList');
-    el.innerHTML = `<div class="spinner-text">جاري تحليل الترندات...</div>`;
+    el.innerHTML = `<div class="spinner-text">جاري تحليل الترندات من الأخبار...</div>`;
     if (forceRefresh) {
-      Object.keys(FEEDS).forEach(cat => localStorage.removeItem(`news_cache_v4_${cat}`));
+      Object.keys(FEEDS).forEach(cat => localStorage.removeItem(`news_cache_v5_${cat}`));
     }
     const categories = Object.keys(FEEDS);
     const settled = await Promise.allSettled(categories.map(cat => fetchRssFeed(cat)));
@@ -616,7 +775,7 @@ ${headlinesText}
       return;
     }
     el.innerHTML = `
-      <div class="hint">تم تحليل ${state.allTitles.length} عنواناً.</div>
+      <div class="hint">تم تحليل ${state.allTitles.length} عنواناً من ${categories.length} أقسام.</div>
       ${state.trends.map((t, idx) => `
         <div class="trend-item">
           <div class="trend-info">
@@ -636,6 +795,7 @@ ${headlinesText}
     switchTab('suggest');
   }
 
+  /* ================== التحقق ================== */
   async function verifyNews(btn) {
     const text = document.getElementById('newsInput').value.trim();
     if (!text) return alert("الصق نص الخبر أولاً");
@@ -646,15 +806,18 @@ ${headlinesText}
     copyBtn.style.display = 'none';
 
     const prompt = `
-حلل هذا الخبر بإيجاز شديد بالعربية:
+أنت محلل تحقق من المعلومات. حلل النص التالي بموضوعية:
 "${text}"
-1. التصنيف: (مؤكد / صحيح جزئياً / مضلل / غير مثبت / خاطئ / لا أدلة كافية)
-2. 3 نقاط ملخص.
-3. سبب التصنيف بسطر.
-بدون مقدمات وبدون رموز Markdown.
+
+أعطني:
+1. التصنيف: (مؤكد بأدلة موثوقة / صحيح جزئياً / مضلل أو مجتزأ / غير مثبت / معلومات خاطئة / لا توجد أدلة كافية)
+2. ملخص الخبر في 3 نقاط قصيرة.
+3. أسباب التصنيف.
+4. ملاحظات هامة (غياب مصدر، مبالغة، اقتباس مجتزأ).
+اكتب بوضوح وبدون رموز Markdown.
 `;
     try {
-      const result = await callGeminiFast(prompt, (st) => setFormattedResult('verifyResult', st));
+      const result = await callGemini(prompt, (st) => setFormattedResult('verifyResult', st));
       if (result) { setFormattedResult('verifyResult', result); copyBtn.style.display = 'block'; }
     } catch (e) {
       out.style.display = 'block';
@@ -664,6 +827,7 @@ ${headlinesText}
     }
   }
 
+  /* ================== اقتراح المنشورات ================== */
   async function suggestPosts(btn) {
     const platform = document.getElementById('platformSelect').value;
     const topic = document.getElementById('topicInput').value.trim() || "مواضيع عامة مفيدة";
@@ -674,23 +838,29 @@ ${headlinesText}
     copyBtn.style.display = 'none';
 
     const trendsText = state.trends.length
-      ? "ترندات: " + state.trends.slice(0, 4).map(t => t.word).join("، ")
-      : "";
+      ? "أبرز الترندات الحالية: " + state.trends.slice(0, 5).map(t => t.word).join("، ")
+      : (state.allTitles.length ? "عناوين متداولة: " + state.allTitles.slice(0, 4).join(" | ") : "");
 
     const prompt = `
-اقترح فكرتي منشور قصيرتين جداً بالعربية لمنصة (${platform}) حول: ${topic}.
-${trendsText}
-لكل فكرة: عنوان، نص جاهز للنسخ، 3 هاشتاقات.
-بدون مقدمات وبدون رموز Markdown.
+أنت مستشار محتوى لمنصات التواصل الاجتماعي.
+المنصة: ${platform}
+الموضوع: ${topic}
+${trendsText ? trendsText + "\n" : ""}
+اقترح فكرتي منشور جاهزتين للنشر، لكل فكرة:
+- عنوان جذاب
+- نص المنشور جاهزاً للنسخ
+- 3 هاشتاقات مناسبة
+- أفضل وقت للنشر
+اكتب بشكل مرتب وواضح وبدون رموز Markdown.
 `;
     try {
-      const result = await callGeminiFast(prompt, (st) => setFormattedResult('suggestResult', st));
+      const result = await callGemini(prompt, (st) => setFormattedResult('suggestResult', st));
       if (result) { setFormattedResult('suggestResult', result); copyBtn.style.display = 'block'; }
     } catch (e) {
       out.style.display = 'block';
       out.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`;
     } finally {
-      if (btn) { btn.disabled = false; btn.innerText = "اقترح لي منشورين سريعين"; }
+      if (btn) { btn.disabled = false; btn.innerText = "اقترح لي منشورات جاهزة"; }
     }
   }
 
