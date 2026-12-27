@@ -9,16 +9,16 @@
       --bg: #0f172a; --card: #1e293b; --card2: #162033;
       --text: #f8fafc; --muted: #94a3b8; --primary: #3b82f6;
       --accent: #0ea5e9; --success: #22c55e; --border: #334155;
-      --warn: #f59e0b; --danger: #ef4444;
+      --warn: #f59e0b; --danger: #ef4444; --purple: #8b5cf6;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 82px; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
     header {
       background: #1e293b; padding: 12px 14px; text-align: center;
       font-size: 18px; font-weight: bold; border-bottom: 1px solid var(--border);
       position: sticky; top: 0; z-index: 20;
     }
-    .container { padding: 11px; max-width: 720px; margin: auto; }
+    .container { padding: 11px; max-width: 740px; margin: auto; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
     .card {
@@ -45,6 +45,7 @@
     .btn-secondary { background: #475569; }
     .btn-success { background: #15803d; }
     .btn-danger { background: #b91c1c; }
+    .btn-purple { background: var(--purple); }
     .btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: 7px; width: auto; }
     .row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
     .result {
@@ -55,7 +56,7 @@
     }
     .result strong { color: #93c5fd; }
     .hint { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; line-height: 1.6; }
-    .news-item, .account-item {
+    .news-item, .account-item, .draft-item, .ana-item {
       background: var(--card2); border: 1px solid var(--border);
       border-radius: 10px; padding: 11px; margin-bottom: 10px;
     }
@@ -66,6 +67,10 @@
     .badge-trend { background: #7c2d12; color: #fed7aa; }
     .badge-platform { background: #4c1d95; color: #ede9fe; }
     .badge-account-news { background: #92400e; color: #fef3c7; }
+    .badge-scheduled { background: #1e40af; color: #dbeafe; }
+    .badge-published { background: #166534; color: #bbf7d0; }
+    .badge-draft { background: #475569; color: #e2e8f0; }
+    .badge-due { background: #b91c1c; color: #fee2e2; }
     .news-actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .news-actions a {
       text-decoration: none; color: #93c5fd; font-size: 12.5px;
@@ -87,13 +92,15 @@
       user-select: none;
     }
     .chip.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .sub-content { display: none; }
+    .sub-content.active { display: block; }
     .nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b;
       display: flex; border-top: 1px solid var(--border); z-index: 30;
     }
     .nav button {
-      flex: 1; background: none; border-radius: 0; padding: 9px 2px;
-      font-size: 11px; color: var(--muted); margin: 0; font-weight: 600;
+      flex: 1; background: none; border-radius: 0; padding: 8px 1px;
+      font-size: 10.5px; color: var(--muted); margin: 0; font-weight: 600;
     }
     .nav button.active { color: #60a5fa; border-top: 3px solid #3b82f6; background: #162033; }
     .spinner-text { color: var(--muted); font-size: 13.5px; text-align: center; padding: 14px; }
@@ -103,6 +110,24 @@
     .account-head { display: flex; justify-content: space-between; align-items: start; gap: 8px; margin-bottom: 6px; }
     .account-name { font-weight: bold; font-size: 15px; }
     .account-meta { font-size: 12px; color: var(--muted); line-height: 1.5; margin-bottom: 8px; }
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi-box {
+      background: var(--card2); border: 1px solid var(--border);
+      border-radius: 9px; padding: 10px; text-align: center;
+    }
+    .kpi-val { font-size: 20px; font-weight: bold; color: #60a5fa; }
+    .kpi-label { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    /* CSS Bars */
+    .bar-row { margin-bottom: 9px; }
+    .bar-label { font-size: 12.5px; color: #cbd5e1; margin-bottom: 3px; display: flex; justify-content: space-between; }
+    .bar-track { background: #0f172a; border-radius: 6px; height: 14px; overflow: hidden; border: 1px solid #334155; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #0ea5e9); border-radius: 6px; }
+    .draft-content {
+      background: #0f172a; padding: 9px; border-radius: 7px;
+      font-size: 13.5px; line-height: 1.6; white-space: pre-wrap;
+      max-height: 140px; overflow-y: auto; margin-bottom: 8px;
+    }
   </style>
 </head>
 <body>
@@ -161,33 +186,150 @@
     <button id="copyVerifyBtn" class="w100 btn-accent" style="display:none; margin-top:8px;" onclick="copyText('verifyResult')">📋 نسخ النتيجة</button>
   </div>
 
-  <!-- 4. تبويب اقتراح أفكار المحتوى -->
-  <div id="tab-suggest" class="tab-content">
+  <!-- 4. تبويب المحتوى (أفكار + تخصيص منصات + مسودات وجدول) -->
+  <div id="tab-content" class="tab-content">
     <div class="card">
-      <h2>💡 أفكار محتوى تناسب طبعي</h2>
-      <p class="hint">الأفكار تُبنى تلقائياً على طبعك (ظهور أمام الكاميرا أم بدون وجه) واهتماماتك وترنداتك.</p>
-      <select id="platformSelect">
-        <option value="X (تويتر) - منشور قصير وجذاب">منصة X (تويتر)</option>
-        <option value="فيسبوك - منشور اجتماعي">فيسبوك</option>
-        <option value="كلتا المنصتين معاً">كلتا المنصتين معاً</option>
-      </select>
-      <select id="formatSelect">
-        <option value="تلقائي حسب طبعي">نوع المحتوى: تلقائي حسب طبعي</option>
-        <option value="صورة شخصية + كلام مباشر">صورة شخصية + كلام</option>
-        <option value="تصميم أو صورة + نص مكتوب">صورة/تصميم + نص</option>
-        <option value="مقطع صوتي على صورة">صوت على صورة</option>
-        <option value="فيديو قصير">فيديو قصير</option>
-        <option value="منشور نصي تحليلي">منشور نصي</option>
-        <option value="إعادة نشر خبر مع تعليق">إعادة نشر مع تعليق</option>
-      </select>
-      <input id="topicInput" placeholder="موضوع محدد (اختياري - أو اختر من الأخبار/الترندات)">
-      <button id="suggestBtn" class="w100" onclick="suggestPosts(this)">اقترح لي 3 أفكار تنفيذية</button>
+      <div class="chips" id="contentSubTabs">
+        <button class="chip active" onclick="switchContentSub('ideas', this)">💡 اقتراح أفكار</button>
+        <button class="chip" onclick="switchContentSub('multi', this)">🎯 تخصيص لكل منصة</button>
+        <button class="chip" onclick="switchContentSub('drafts', this)">📝 مسوداتي وجدولي</button>
+      </div>
     </div>
-    <div id="suggestResult" class="result" style="display:none;"></div>
-    <button id="copySuggestBtn" class="w100 btn-accent" style="display:none; margin-top:8px;" onclick="copyText('suggestResult')">📋 نسخ الأفكار</button>
+
+    <!-- 4.1 أفكار المحتوى -->
+    <div id="sub-ideas" class="sub-content active">
+      <div class="card">
+        <h2>💡 أفكار محتوى تناسب طبعي</h2>
+        <p class="hint">الأفكار تُبنى على طبعك (ظهور أمام الكاميرا أم بدون وجه) واهتماماتك وترنداتك.</p>
+        <select id="platformSelect">
+          <option value="X (تويتر) - منشور قصير وجذاب">منصة X (تويتر)</option>
+          <option value="فيسبوك - منشور اجتماعي">فيسبوك</option>
+          <option value="كلتا المنصتين معاً">كلتا المنصتين معاً</option>
+        </select>
+        <select id="formatSelect">
+          <option value="تلقائي حسب طبعي">نوع المحتوى: تلقائي حسب طبعي</option>
+          <option value="صورة شخصية + كلام مباشر">صورة شخصية + كلام</option>
+          <option value="تصميم أو صورة + نص مكتوب">صورة/تصميم + نص</option>
+          <option value="مقطع صوتي على صورة">صوت على صورة</option>
+          <option value="فيديو قصير">فيديو قصير</option>
+          <option value="منشور نصي تحليلي">منشور نصي</option>
+          <option value="إعادة نشر خبر مع تعليق">إعادة نشر مع تعليق</option>
+        </select>
+        <input id="topicInput" placeholder="موضوع محدد (اختياري)">
+        <button id="suggestBtn" class="w100" onclick="suggestPosts(this)">اقترح لي 3 أفكار تنفيذية</button>
+      </div>
+      <div id="suggestResult" class="result" style="display:none;"></div>
+      <div class="row" style="margin-top:8px;">
+        <button id="copySuggestBtn" class="btn-accent btn-sm" style="display:none;" onclick="copyText('suggestResult')">📋 نسخ الأفكار</button>
+        <button id="saveSuggestDraftBtn" class="btn-purple btn-sm" style="display:none;" onclick="saveSuggestAsDraft()">💾 حفظ كمسودة</button>
+      </div>
+    </div>
+
+    <!-- 4.2 تخصيص لكل منصة -->
+    <div id="sub-multi" class="sub-content">
+      <div class="card">
+        <h2>🎯 تخصيص فكرة واحدة لكل المنصات</h2>
+        <p class="hint">اكتب فكرة أو خبراً واحداً، وسيولّد التطبيق نسخة مخصصة لـ X، فيسبوك، إنستغرام/تيك توك، ويوتيوب مع احترام طبعك.</p>
+        <textarea id="multiTopicInput" placeholder="مثال: خبر عن تطور جديد في الذكاء الاصطناعي... أو فكرة نصيحة تقنية..."></textarea>
+        <button id="multiBtn" class="w100 btn-success" onclick="generateMultiPlatform(this)">توليد نسخ لجميع المنصات</button>
+      </div>
+      <div id="multiResult" class="result" style="display:none;"></div>
+      <div class="row" style="margin-top:8px;">
+        <button id="copyMultiBtn" class="btn-accent btn-sm" style="display:none;" onclick="copyText('multiResult')">📋 نسخ كل النسخ</button>
+        <button id="saveMultiDraftBtn" class="btn-purple btn-sm" style="display:none;" onclick="saveMultiAsDraft()">💾 حفظ كمسودة</button>
+      </div>
+    </div>
+
+    <!-- 4.3 المسودات والجدول -->
+    <div id="sub-drafts" class="sub-content">
+      <div class="card">
+        <h2>📝 مسودة / جدولة منشور</h2>
+        <input id="draftTitle" placeholder="عنوان مختصر للمنشور">
+        <select id="draftPlatform">
+          <option value="X (تويتر)">X (تويتر)</option>
+          <option value="فيسبوك">فيسبوك</option>
+          <option value="إنستغرام / تيك توك">إنستغرام / تيك توك</option>
+          <option value="يوتيوب">يوتيوب</option>
+        </select>
+        <textarea id="draftContent" placeholder="نص المنشور الجاهز..."></textarea>
+        <label>موعد النشر (اختياري للجدولة):</label>
+        <input id="draftDateTime" type="datetime-local">
+        <div class="row">
+          <button class="btn-purple btn-sm" onclick="saveManualDraft(false)">💾 حفظ كمسودة</button>
+          <button class="btn-success btn-sm" onclick="saveManualDraft(true)">⏰ جدولة النشر</button>
+          <button class="btn-accent btn-sm" onclick="requestNotifPermission()">🔔 تفعيل التنبيهات</button>
+        </div>
+        <div id="notifStatus" class="hint" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>📋 قائمة المسودات والمواعيد</h2>
+        <div class="chips" id="draftFilterChips">
+          <button class="chip active" onclick="setDraftFilter('all', this)">الكل</button>
+          <button class="chip" onclick="setDraftFilter('draft', this)">مسودات</button>
+          <button class="chip" onclick="setDraftFilter('scheduled', this)">مجدولة</button>
+          <button class="chip" onclick="setDraftFilter('published', this)">منشورة</button>
+        </div>
+        <div id="draftsList"></div>
+      </div>
+    </div>
   </div>
 
-  <!-- 5. تبويب حسابي -->
+  <!-- 5. تبويب التحليلات والإحصائيات -->
+  <div id="tab-analytics" class="tab-content">
+    <div class="card">
+      <h2>📊 إضافة أرقام منشور (تحليل الأداء)</h2>
+      <p class="hint">أدخل أرقام أداء منشوراتك يدوياً من إكس/فيسبوك وسيحللها التطبيق ويرسم لك مؤشراتك.</p>
+      <select id="anaPlatform">
+        <option value="X (تويتر)">X (تويتر)</option>
+        <option value="فيسبوك">فيسبوك</option>
+        <option value="إنستغرام / تيك توك">إنستغرام / تيك توك</option>
+        <option value="يوتيوب">يوتيوب</option>
+      </select>
+      <select id="anaType">
+        <option value="نصي">نوع المحتوى: نصي</option>
+        <option value="صورة شخصية + كلام">صورة شخصية + كلام</option>
+        <option value="تصميم/صورة + نص">تصميم/صورة + نص</option>
+        <option value="صوت على صورة">صوت على صورة</option>
+        <option value="فيديو قصير">فيديو قصير</option>
+        <option value="إعادة نشر مع تعليق">إعادة نشر مع تعليق</option>
+      </select>
+      <input id="anaTitle" placeholder="عنوان أو وصف مختصر للمنشور">
+      <div class="row" style="margin-bottom:9px;">
+        <input id="anaViews" type="number" placeholder="المشاهدات" style="flex:1;">
+        <input id="anaLikes" type="number" placeholder="الإعجابات" style="flex:1;">
+      </div>
+      <div class="row" style="margin-bottom:9px;">
+        <input id="anaComments" type="number" placeholder="التعليقات" style="flex:1;">
+        <input id="anaShares" type="number" placeholder="المشاركات" style="flex:1;">
+      </div>
+      <div class="row" style="margin-bottom:9px;">
+        <input id="anaFollowersGained" type="number" placeholder="متابعون جدد من هذا المنشور" style="flex:1;">
+        <input id="anaDate" type="date" style="flex:1;">
+      </div>
+      <button class="w100 btn-purple" onclick="addAnalyticsEntry()">➕ حفظ في لوحة التحليلات</button>
+    </div>
+
+    <div class="card">
+      <h2>📈 ملخص الأداء والمؤشرات</h2>
+      <div id="analyticsSummary"></div>
+    </div>
+
+    <div class="card">
+      <h2>🤖 تحليل أدائي بالذكاء الاصطناعي</h2>
+      <p class="hint">يحلل أرقامك مع طبعك واهتماماتك ليعطيك أفضل نوع محتوى وأفضل وقت وخطوات زيادة المتابعين.</p>
+      <button class="btn-success w100" onclick="analyzeAnalytics(this)">توليد تحليل الأداء والتوصيات</button>
+      <div id="analyticsAiResult" class="result" style="display:none;"></div>
+      <button id="copyAnaAiBtn" class="w100 btn-accent" style="display:none; margin-top:8px;" onclick="copyText('analyticsAiResult')">📋 نسخ التحليل</button>
+    </div>
+
+    <div class="card">
+      <h2>🗂️ سجل المنشورات المحللة</h2>
+      <div id="analyticsList"></div>
+    </div>
+  </div>
+
+  <!-- 6. تبويب حسابي -->
   <div id="tab-accounts" class="tab-content">
     <div class="card">
       <h2>🎯 اهتماماتي</h2>
@@ -267,15 +409,13 @@
 
     <div class="card">
       <h2>👀 ماذا أتابع وماذا يعجبني وأعلق؟</h2>
-      <p class="hint">الصق 3–5 منشورات أو فيديوهات أعجبتك أو تعليقاتك عليها، وسيحلل التطبيق نمط اهتماماتك وتفاعلك.</p>
-      <textarea id="engagementInput" placeholder="مثال:&#10;- فيديو عن الذكاء الاصطناعي علقت عليه: هذا تطور خطير...&#10;- خبر اقتصادي أعجبني عن الأسواق...&#10;- منشور رياضي عن مباراة..."></textarea>
+      <textarea id="engagementInput" placeholder="مثال:&#10;- فيديو عن الذكاء الاصطناعي علقت عليه: هذا تطور خطير...&#10;- خبر اقتصادي أعجبني عن الأسواق..."></textarea>
       <button class="w100 btn-accent" onclick="saveEngagement()">💾 حفظ وتحليل تفاعلي</button>
       <div id="engagementStatus" class="hint"></div>
     </div>
 
     <div class="card">
       <h2>🚀 مدير حسابي الكامل (تقرير وخطة نمو)</h2>
-      <p class="hint">يجمع طبعك + اهتماماتك + بيانات صفحتك + تفاعلك، ويعطيك خطة كاملة لزيادة المتابعين وتعديل الصفحة.</p>
       <button class="btn-success w100" onclick="fullAccountManager(this)">🧠 توليد تقرير مدير الحساب الكامل</button>
       <div id="fullManagerResult" class="result" style="display:none;"></div>
       <button id="copyManagerBtn" class="w100 btn-accent" style="display:none; margin-top:8px;" onclick="copyText('fullManagerResult')">📋 نسخ خطة إدارة الحساب</button>
@@ -289,7 +429,7 @@
     </div>
   </div>
 
-  <!-- 6. تبويب الإعدادات -->
+  <!-- 7. تبويب الإعدادات -->
   <div id="tab-settings" class="tab-content">
     <div class="card">
       <h2>⚙️ الإعدادات ومفتاح API</h2>
@@ -312,9 +452,10 @@
   <button id="nav-news" class="active" onclick="switchTab('news')">الأخبار</button>
   <button id="nav-trends" onclick="switchTab('trends')">الترندات</button>
   <button id="nav-verify" onclick="switchTab('verify')">تحقق</button>
-  <button id="nav-suggest" onclick="switchTab('suggest')">اقترح لي</button>
+  <button id="nav-content" onclick="switchTab('content')">المحتوى</button>
+  <button id="nav-analytics" onclick="switchTab('analytics')">تحليلات</button>
   <button id="nav-accounts" onclick="switchTab('accounts')">حسابي</button>
-  <button id="nav-settings" onclick="switchTab('settings')">الإعدادات</button>
+  <button id="nav-settings" onclick="switchTab('settings')">إعدادات</button>
 </div>
 
 <script>
@@ -339,11 +480,7 @@
   };
 
   const CATEGORY_LABELS = {
-    top: "أهم الأخبار",
-    world: "العالم",
-    business: "الاقتصاد",
-    tech: "التقنية",
-    account: "أخبار حسابك"
+    top: "أهم الأخبار", world: "العالم", business: "الاقتصاد", tech: "التقنية", account: "أخبار حسابك"
   };
 
   const STOPWORDS = new Set([
@@ -366,7 +503,11 @@
     allInterests: [...DEFAULT_INTERESTS],
     accounts: [],
     persona: {},
-    engagement: ""
+    engagement: "",
+    drafts: [],
+    analytics: [],
+    draftFilter: "all",
+    contentSub: "ideas"
   };
 
   function switchTab(name) {
@@ -380,9 +521,21 @@
     if (name === 'news' && !state.newsByCategory[state.currentCategory]) loadNews(false);
     if (name === 'trends' && state.trends.length === 0) loadTrends(false);
     if (name === 'accounts') renderAccounts();
+    if (name === 'content') { renderDrafts(); checkDraftReminders(); }
+    if (name === 'analytics') renderAnalytics();
   }
 
-  /* ====== الاهتمامات والطبع والحسابات ====== */
+  function switchContentSub(name, el) {
+    state.contentSub = name;
+    document.querySelectorAll('#contentSubTabs .chip').forEach(c => c.classList.remove('active'));
+    if (el) el.classList.add('active');
+    document.querySelectorAll('.sub-content').forEach(s => s.classList.remove('active'));
+    const sub = document.getElementById('sub-' + name);
+    if (sub) sub.classList.add('active');
+    if (name === 'drafts') renderDrafts();
+  }
+
+  /* ====== الاهتمامات ====== */
   function loadInterests() {
     try {
       const saved = JSON.parse(localStorage.getItem("user_interests") || "[]");
@@ -444,6 +597,7 @@
     delete state.newsByCategory.account;
   }
 
+  /* ====== الطبع والتفاعل والحسابات ====== */
   function loadPersona() {
     try {
       const saved = JSON.parse(localStorage.getItem("user_persona") || "{}");
@@ -475,7 +629,7 @@
     state.engagement = val;
     localStorage.setItem("user_engagement", val);
     document.getElementById('engagementStatus').innerText =
-      val ? "✅ تم حفظ نمط تفاعلك وسيُستخدم في تقرير مدير الحساب" : "⚠️ الحقل فارغ";
+      val ? "✅ تم حفظ نمط تفاعلك وسيُستخدم في التحليلات والتوصيات" : "⚠️ الحقل فارغ";
     clearAccountNewsCache();
   }
 
@@ -561,7 +715,8 @@
     const acc = state.accounts.find(a => a.id === id);
     if (!acc) return;
     document.getElementById('topicInput').value = `محتوى مناسب لحساب ${acc.name} في مجال ${acc.niche || "العام"}`;
-    switchTab('suggest');
+    switchTab('content');
+    switchContentSub('ideas', document.querySelectorAll('#contentSubTabs .chip')[0]);
   }
 
   /* ====== أدوات عامة ====== */
@@ -722,7 +877,7 @@
     }
   }
 
-  /* ====== جلب الأخبار ====== */
+  /* ====== الأخبار (مع تبويب أخبار حسابك) ====== */
   function parseRssXml(xmlText, category, matchedLabel = "") {
     const parser = new DOMParser();
     const doc = parser.parseFromString(xmlText, "text/xml");
@@ -785,7 +940,7 @@
   }
 
   async function fetchRssFeed(category) {
-    const cacheKey = `news_cache_v9_${category}`;
+    const cacheKey = `news_cache_v10_${category}`;
     const cachedRaw = localStorage.getItem(cacheKey);
     if (cachedRaw) {
       try {
@@ -793,13 +948,11 @@
         if (cached?.timestamp && (Date.now() - cached.timestamp < 10 * 60 * 1000) && cached.items?.length) return cached.items;
       } catch {}
     }
-
     const items = await fetchRssUrlWithProxies(FEEDS[category], category);
     localStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), items }));
     return items;
   }
 
-  /* ====== جلب «أخبار حسابك» المخصصة ====== */
   function extractAccountKeywords() {
     const keywords = [];
     const add = (k) => {
@@ -808,26 +961,19 @@
       const norm = clean.replace(/[،,.]/g, " ");
       if (!keywords.includes(norm)) keywords.push(norm);
     };
-
-    // 1. مجالات الحسابات أولاً
     state.accounts.forEach(a => {
       if (a.niche) {
-        const parts = a.niche.split(/[،,\/|]/).map(s => s.trim()).filter(Boolean);
-        parts.forEach(p => add(p));
+        a.niche.split(/[،,\/|]/).map(s => s.trim()).filter(Boolean).forEach(add);
         add(a.niche);
       }
     });
-
-    // 2. الاهتمامات المختارة
     state.interests.forEach(add);
-
-    // تنظيف الكلمات العامة جداً
     const generic = new Set(["عام", "عامة", "مختلط", "متنوع", "كل شيء", "حسابي", "صفحتي"]);
     return keywords.filter(k => !generic.has(k)).slice(0, 6);
   }
 
   async function fetchAccountRssFeed() {
-    const cacheKey = "news_cache_v9_account";
+    const cacheKey = "news_cache_v10_account";
     const cachedRaw = localStorage.getItem(cacheKey);
     if (cachedRaw) {
       try {
@@ -835,50 +981,35 @@
         if (cached?.timestamp && (Date.now() - cached.timestamp < 5 * 60 * 1000) && cached.items?.length) return cached.items;
       } catch {}
     }
-
     const keywords = extractAccountKeywords();
     if (!keywords.length) {
-      // لا توجد حسابات أو اهتمامات: جلب أهم الأخبار مع تنبيه
       const fallback = await fetchRssUrlWithProxies(FEEDS.top, 'account', 'أهم الأخبار (أضف حسابك أو اهتماماتك لتخصيصها)');
       const items = fallback.slice(0, 15);
       localStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), items }));
       return items;
     }
-
     const queries = keywords.slice(0, 3);
     const promises = queries.map(q => {
       const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(q + " when:3d")}&hl=ar&gl=SA&ceid=SA:ar`;
       return fetchRssUrlWithProxies(rssUrl, 'account', q).catch(() => []);
     });
-
     const results = await Promise.all(promises);
     const merged = [];
     const seen = new Set();
-
     results.forEach((items, idx) => {
       const label = queries[idx];
       items.forEach(item => {
         const key = item.title.slice(0, 60);
-        if (!seen.has(key)) {
-          seen.add(key);
-          merged.push({ ...item, matchedLabel: label });
-        }
+        if (!seen.has(key)) { seen.add(key); merged.push({ ...item, matchedLabel: label }); }
       });
     });
-
     if (!merged.length) {
       const fallback = await fetchRssUrlWithProxies(FEEDS.top, 'account', 'أهم الأخبار');
       const items = fallback.slice(0, 15);
       localStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), items }));
       return items;
     }
-
-    const sorted = merged.sort((a, b) => {
-      const da = new Date(a.pubDate).getTime() || 0;
-      const db = new Date(b.pubDate).getTime() || 0;
-      return db - da;
-    }).slice(0, 24);
-
+    const sorted = merged.sort((a, b) => (new Date(b.pubDate).getTime() || 0) - (new Date(a.pubDate).getTime() || 0)).slice(0, 24);
     localStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), items: sorted }));
     return sorted;
   }
@@ -917,16 +1048,11 @@
     const cat = state.currentCategory;
     const listEl = document.getElementById('newsList');
     listEl.innerHTML = `<div class="spinner-text">جاري جلب أخبار «${CATEGORY_LABELS[cat]}»...</div>`;
-
     if (forceRefresh) {
-      if (cat === 'account') {
-        localStorage.removeItem('news_cache_v9_account');
-      } else {
-        localStorage.removeItem(`news_cache_v9_${cat}`);
-      }
+      if (cat === 'account') localStorage.removeItem('news_cache_v10_account');
+      else localStorage.removeItem(`news_cache_v10_${cat}`);
       delete state.newsByCategory[cat];
     }
-
     try {
       const items = (cat === 'account') ? await fetchAccountRssFeed() : await fetchRssFeed(cat);
       state.newsByCategory[cat] = items.slice(0, 24);
@@ -974,7 +1100,8 @@
     const item = state.newsByCategory[state.currentCategory]?.[idx];
     if (!item) return;
     document.getElementById('topicInput').value = item.title;
-    switchTab('suggest');
+    switchTab('content');
+    switchContentSub('ideas', document.querySelectorAll('#contentSubTabs .chip')[0]);
   }
 
   function sendToVerifyByIndex(idx) {
@@ -1078,7 +1205,7 @@ ${state.currentCategory === 'account' ? "ركز على الأخبار المرت
   async function loadTrends(forceRefresh) {
     const el = document.getElementById('trendsList');
     el.innerHTML = `<div class="spinner-text">جاري تحليل الترندات من الأخبار...</div>`;
-    if (forceRefresh) Object.keys(FEEDS).forEach(cat => localStorage.removeItem(`news_cache_v9_${cat}`));
+    if (forceRefresh) Object.keys(FEEDS).forEach(cat => localStorage.removeItem(`news_cache_v10_${cat}`));
     const categories = Object.keys(FEEDS);
     const settled = await Promise.allSettled(categories.map(cat => fetchRssFeed(cat)));
     const allTitles = [];
@@ -1116,7 +1243,8 @@ ${state.currentCategory === 'account' ? "ركز على الأخبار المرت
     const t = state.trends[idx];
     if (!t) return;
     document.getElementById('topicInput').value = `الترند: ${t.word}`;
-    switchTab('suggest');
+    switchTab('content');
+    switchContentSub('ideas', document.querySelectorAll('#contentSubTabs .chip')[0]);
   }
 
   /* ====== التحقق ====== */
@@ -1149,7 +1277,7 @@ ${state.currentCategory === 'account' ? "ركز على الأخبار المرت
     }
   }
 
-  /* ====== اقتراح أفكار المحتوى ====== */
+  /* ====== أفكار المحتوى ====== */
   async function suggestPosts(btn) {
     const platform = document.getElementById('platformSelect').value;
     const format = document.getElementById('formatSelect').value;
@@ -1157,9 +1285,11 @@ ${state.currentCategory === 'account' ? "ركز على الأخبار المرت
 
     const out = document.getElementById('suggestResult');
     const copyBtn = document.getElementById('copySuggestBtn');
+    const draftBtn = document.getElementById('saveSuggestDraftBtn');
     if (btn) { btn.disabled = true; btn.innerText = "جاري توليد الأفكار..."; }
     setFormattedResult('suggestResult', "جاري التفكير في أفكار تناسب طبعك...");
     copyBtn.style.display = 'none';
+    draftBtn.style.display = 'none';
 
     const p = state.persona || {};
     const personaText = p.camera ? `طبع المستخدم: ${p.camera} | الصوت: ${p.voice || "غير محدد"} | الأسلوب: ${p.tone || "غير محدد"} | التكرار: ${p.freq || "غير محدد"}` : "";
@@ -1195,7 +1325,11 @@ ${trendsText}
 
     try {
       const result = await callGemini(prompt, (st) => setFormattedResult('suggestResult', st), 1600);
-      if (result) { setFormattedResult('suggestResult', result); copyBtn.style.display = 'block'; }
+      if (result) {
+        setFormattedResult('suggestResult', result);
+        copyBtn.style.display = 'inline-block';
+        draftBtn.style.display = 'inline-block';
+      }
     } catch (e) {
       out.style.display = 'block';
       out.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`;
@@ -1204,7 +1338,471 @@ ${trendsText}
     }
   }
 
-  /* ====== مدير الحساب الكامل ====== */
+  function saveSuggestAsDraft() {
+    const resEl = document.getElementById('suggestResult');
+    const text = (resEl.innerText || "").trim();
+    if (!text) return alert("لا توجد نتيجة لحفظها");
+    const title = document.getElementById('topicInput').value.trim() || "أفكار محتوى مقترحة";
+    const platform = document.getElementById('platformSelect').value.includes("فيسبوك") ? "فيسبوك" : "X (تويتر)";
+
+    state.drafts.unshift({
+      id: Date.now(), title, platform, content: text,
+      scheduleTime: "", status: "draft", createdAt: Date.now(), notified: false
+    });
+    persistDrafts();
+    alert("✅ تم حفظ النتيجة في «مسوداتي وجدولي»");
+  }
+
+  /* ====== تخصيص لكل منصة ====== */
+  async function generateMultiPlatform(btn) {
+    const topic = document.getElementById('multiTopicInput').value.trim();
+    if (!topic) return alert("اكتب الفكرة أو الخبر أولاً");
+
+    const out = document.getElementById('multiResult');
+    const copyBtn = document.getElementById('copyMultiBtn');
+    const draftBtn = document.getElementById('saveMultiDraftBtn');
+    if (btn) { btn.disabled = true; btn.innerText = "جاري التخصيص لكل منصة..."; }
+    setFormattedResult('multiResult', "جاري توليد نسخة مخصصة لكل منصة...");
+    copyBtn.style.display = 'none';
+    draftBtn.style.display = 'none';
+
+    const p = state.persona || {};
+    const personaText = p.camera ? `طبع المستخدم: ${p.camera} | الصوت: ${p.voice || "غير محدد"} | الأسلوب: ${p.tone || "غير محدد"}` : "";
+    const interestsText = state.interests.length ? "اهتماماته: " + state.interests.join("، ") : "";
+
+    const prompt = `
+أنت خبير تخصيص محتوى لكل منصة.
+الفكرة الأساسية: ${topic}
+${personaText}
+${interestsText}
+
+مهم: احترم طبع المستخدم؛ إذا كان لا يحب تصوير نفسه فلا تقترح عليه الظهور أمام الكاميرا، واقترح بدلاً منها تصميماً أو صوتاً على صورة أو لقطات شاشة أو إعادة نشر مع تعليق.
+
+ولّد نسخاً مخصصة بالعربية بهذا التنسيق بالضبط:
+
+=== منصة X (تويتر) ===
+النص (قصير وجذاب):
+الهاشتاقات:
+أفضل توقيت:
+
+=== فيسبوك ===
+النص (اجتماعي مع سؤال تفاعلي):
+أفضل توقيت:
+
+=== إنستغرام / تيك توك ===
+فكرة المرئي (تناسب طبعي):
+السكربت القصير أو التعليق الصوتي:
+الهاشتاقات:
+
+=== يوتيوب ===
+عنوان الفيديو:
+سكربت مختصر (مقدمة + 3 نقاط + خاتمة):
+
+بدون رموز Markdown.
+`;
+
+    try {
+      const result = await callGemini(prompt, (st) => setFormattedResult('multiResult', st), 2200);
+      if (result) {
+        setFormattedResult('multiResult', result);
+        copyBtn.style.display = 'inline-block';
+        draftBtn.style.display = 'inline-block';
+      }
+    } catch (e) {
+      out.style.display = 'block';
+      out.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`;
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerText = "توليد نسخ لجميع المنصات"; }
+    }
+  }
+
+  function saveMultiAsDraft() {
+    const resEl = document.getElementById('multiResult');
+    const text = (resEl.innerText || "").trim();
+    if (!text) return alert("لا توجد نتيجة لحفظها");
+    const title = document.getElementById('multiTopicInput').value.trim().slice(0, 60) || "منشور متعدد المنصات";
+
+    state.drafts.unshift({
+      id: Date.now(), title, platform: "كل المنصات", content: text,
+      scheduleTime: "", status: "draft", createdAt: Date.now(), notified: false
+    });
+    persistDrafts();
+    alert("✅ تم حفظ النسخ المتعددة في المسودات");
+  }
+
+  /* ====== المسودات والجدولة ====== */
+  function loadDrafts() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("user_drafts_v1") || "[]");
+      state.drafts = Array.isArray(saved) ? saved : [];
+    } catch { state.drafts = []; }
+  }
+
+  function persistDrafts() {
+    localStorage.setItem("user_drafts_v1", JSON.stringify(state.drafts));
+    renderDrafts();
+  }
+
+  function saveManualDraft(shouldSchedule) {
+    const title = document.getElementById('draftTitle').value.trim();
+    const platform = document.getElementById('draftPlatform').value;
+    const content = document.getElementById('draftContent').value.trim();
+    const dt = document.getElementById('draftDateTime').value;
+
+    if (!content) return alert("اكتب نص المنشور أولاً");
+    if (shouldSchedule && !dt) return alert("حدد تاريخ ووقت النشر للجدولة");
+
+    state.drafts.unshift({
+      id: Date.now(),
+      title: title || content.slice(0, 40),
+      platform, content,
+      scheduleTime: shouldSchedule ? dt : "",
+      status: shouldSchedule ? "scheduled" : "draft",
+      createdAt: Date.now(),
+      notified: false
+    });
+
+    document.getElementById('draftTitle').value = "";
+    document.getElementById('draftContent').value = "";
+    document.getElementById('draftDateTime').value = "";
+    persistDrafts();
+    alert(shouldSchedule ? "⏰ تم جدولة المنشور" : "✅ تم حفظ المسودة");
+  }
+
+  function setDraftFilter(filter, el) {
+    state.draftFilter = filter;
+    document.querySelectorAll('#draftFilterChips .chip').forEach(c => c.classList.remove('active'));
+    if (el) el.classList.add('active');
+    renderDrafts();
+  }
+
+  function renderDrafts() {
+    const box = document.getElementById('draftsList');
+    if (!box) return;
+
+    let list = [...state.drafts];
+    if (state.draftFilter !== 'all') {
+      list = list.filter(d => d.status === state.draftFilter);
+    }
+
+    if (!list.length) {
+      box.innerHTML = `<div class="hint">لا توجد عناصر في هذا القسم.</div>`;
+      return;
+    }
+
+    box.innerHTML = list.map(d => {
+      let statusBadge = `<span class="badge badge-draft">مسودة</span>`;
+      let dueBadge = "";
+
+      if (d.status === 'scheduled') {
+        const due = d.scheduleTime ? new Date(d.scheduleTime) : null;
+        const isDue = due && due.getTime() <= Date.now();
+        statusBadge = `<span class="badge badge-scheduled">مجدول: ${escapeHtml(formatDateTime(d.scheduleTime))}</span>`;
+        if (isDue) dueBadge = `<span class="badge badge-due">⏰ حان وقت النشر</span>`;
+      } else if (d.status === 'published') {
+        statusBadge = `<span class="badge badge-published">✅ تم النشر</span>`;
+      }
+
+      return `
+        <div class="draft-item">
+          <div class="account-head">
+            <div>
+              <div class="account-name">${escapeHtml(d.title || "منشور")}</div>
+              <div style="margin-top:4px;">${statusBadge} ${dueBadge} <span class="badge badge-platform">${escapeHtml(d.platform || "")}</span></div>
+            </div>
+          </div>
+          <div class="draft-content">${escapeHtml(d.content)}</div>
+          <div class="row">
+            <button class="btn-accent btn-sm" onclick="copyDraft(${d.id})">📋 نسخ</button>
+            ${d.status !== 'published' ? `<button class="btn-success btn-sm" onclick="markDraftPublished(${d.id})">✅ تم النشر</button>` : ""}
+            <button class="btn-secondary btn-sm" onclick="editDraft(${d.id})">✏️ تعديل</button>
+            <button class="btn-danger btn-sm" onclick="deleteDraft(${d.id})">🗑️ حذف</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function formatDateTime(dt) {
+    if (!dt) return "";
+    const d = new Date(dt);
+    if (isNaN(d.getTime())) return dt;
+    return d.toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' });
+  }
+
+  function copyDraft(id) {
+    const d = state.drafts.find(x => x.id === id);
+    if (!d) return;
+    navigator.clipboard.writeText(d.content).then(() => alert("✅ تم نسخ نص المنشور"))
+      .catch(() => alert("تعذر النسخ التلقائي"));
+  }
+
+  function markDraftPublished(id) {
+    const d = state.drafts.find(x => x.id === id);
+    if (!d) return;
+    d.status = "published";
+    d.publishedAt = Date.now();
+    persistDrafts();
+  }
+
+  function deleteDraft(id) {
+    state.drafts = state.drafts.filter(x => x.id !== id);
+    persistDrafts();
+  }
+
+  function editDraft(id) {
+    const d = state.drafts.find(x => x.id === id);
+    if (!d) return;
+    document.getElementById('draftTitle').value = d.title || "";
+    document.getElementById('draftContent').value = d.content || "";
+    if (d.platform && [...document.getElementById('draftPlatform').options].some(o => o.value === d.platform)) {
+      document.getElementById('draftPlatform').value = d.platform;
+    }
+    document.getElementById('draftDateTime').value = d.scheduleTime || "";
+    // حذف النسخة القديمة بعد تحميلها للتعديل
+    deleteDraft(id);
+    switchContentSub('drafts', document.querySelectorAll('#contentSubTabs .chip')[2]);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ====== التنبيهات والمواعيد ====== */
+  function requestNotifPermission() {
+    const st = document.getElementById('notifStatus');
+    if (!("Notification" in window)) {
+      st.innerText = "⚠️ متصفحك لا يدعم التنبيهات.";
+      return;
+    }
+    Notification.requestPermission().then(perm => {
+      if (perm === "granted") st.innerText = "✅ تم تفعيل التنبيهات بنجاح";
+      else st.innerText = "⚠️ لم يتم السماح بالتنبيهات، سيعمل التطبيق بتنبية داخلي عند فتحه.";
+    }).catch(() => {
+      st.innerText = "⚠️ تعذر طلب إذن التنبيهات.";
+    });
+  }
+
+  function checkDraftReminders() {
+    const now = Date.now();
+    let changed = false;
+    state.drafts.forEach(d => {
+      if (d.status === 'scheduled' && d.scheduleTime && !d.notified) {
+        const t = new Date(d.scheduleTime).getTime();
+        if (!isNaN(t) && t <= now) {
+          d.notified = true;
+          changed = true;
+          if ("Notification" in window && Notification.permission === "granted") {
+            try {
+              new Notification("المدير الذكي ⏰", {
+                body: `حان موعد نشر: ${d.title || "منشور"} (${d.platform})`
+              });
+            } catch {}
+          }
+        }
+      }
+    });
+    if (changed) persistDrafts();
+  }
+
+  /* ====== التحليلات والإحصائيات ====== */
+  function loadAnalytics() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("user_analytics_v1") || "[]");
+      state.analytics = Array.isArray(saved) ? saved : [];
+    } catch { state.analytics = []; }
+  }
+
+  function persistAnalytics() {
+    localStorage.setItem("user_analytics_v1", JSON.stringify(state.analytics));
+    renderAnalytics();
+  }
+
+  function addAnalyticsEntry() {
+    const platform = document.getElementById('anaPlatform').value;
+    const type = document.getElementById('anaType').value;
+    const title = document.getElementById('anaTitle').value.trim() || "منشور بدون عنوان";
+    const views = Number(document.getElementById('anaViews').value) || 0;
+    const likes = Number(document.getElementById('anaLikes').value) || 0;
+    const comments = Number(document.getElementById('anaComments').value) || 0;
+    const shares = Number(document.getElementById('anaShares').value) || 0;
+    const followersGained = Number(document.getElementById('anaFollowersGained').value) || 0;
+    const date = document.getElementById('anaDate').value || new Date().toISOString().slice(0, 10);
+
+    if (!views && !likes && !comments && !shares && !followersGained) {
+      return alert("أدخل رقماً واحداً على الأقل (مشاهدات، إعجابات، إلخ)");
+    }
+
+    state.analytics.unshift({
+      id: Date.now(), platform, type, title, date,
+      views, likes, comments, shares, followersGained
+    });
+
+    ["anaTitle","anaViews","anaLikes","anaComments","anaShares","anaFollowersGained"].forEach(id => {
+      document.getElementById(id).value = "";
+    });
+    persistAnalytics();
+    alert("✅ تمت إضافة المنشور إلى لوحة التحليلات");
+  }
+
+  function calcEngagement(item) {
+    const interactions = item.likes + item.comments + item.shares;
+    if (item.views > 0) return (interactions / item.views) * 100;
+    return interactions;
+  }
+
+  function renderAnalytics() {
+    const sumBox = document.getElementById('analyticsSummary');
+    const listBox = document.getElementById('analyticsList');
+    if (!sumBox || !listBox) return;
+
+    const data = state.analytics;
+    if (!data.length) {
+      sumBox.innerHTML = `<div class="hint">لم تضف أي منشور بعد. أضف أرقام منشورك الأول لتظهر لك المؤشرات.</div>`;
+      listBox.innerHTML = `<div class="hint">السجل فارغ.</div>`;
+      return;
+    }
+
+    let totalViews = 0, totalLikes = 0, totalComments = 0, totalShares = 0, totalFollowers = 0;
+    data.forEach(d => {
+      totalViews += d.views; totalLikes += d.likes;
+      totalComments += d.comments; totalShares += d.shares;
+      totalFollowers += d.followersGained;
+    });
+    const totalInteractions = totalLikes + totalComments + totalShares;
+    const avgEng = totalViews > 0 ? ((totalInteractions / totalViews) * 100).toFixed(2) : totalInteractions.toFixed(0);
+
+    // تجميع حسب نوع المحتوى
+    const byType = {};
+    data.forEach(d => {
+      const key = d.type || "غير محدد";
+      if (!byType[key]) byType[key] = { count: 0, views: 0, interactions: 0, followers: 0 };
+      byType[key].count++;
+      byType[key].views += d.views;
+      byType[key].interactions += (d.likes + d.comments + d.shares);
+      byType[key].followers += d.followersGained;
+    });
+
+    const typeRows = Object.entries(byType).map(([type, v]) => ({
+      type, count: v.count, views: v.views, interactions: v.interactions,
+      followers: v.followers,
+      eng: v.views > 0 ? (v.interactions / v.views) * 100 : v.interactions
+    })).sort((a, b) => b.eng - a.eng);
+
+    const maxTypeEng = Math.max(...typeRows.map(r => r.eng), 1);
+
+    // تجميع حسب المنصة
+    const byPlat = {};
+    data.forEach(d => {
+      const key = d.platform || "غير محدد";
+      if (!byPlat[key]) byPlat[key] = { count: 0, views: 0, interactions: 0, followers: 0 };
+      byPlat[key].count++;
+      byPlat[key].views += d.views;
+      byPlat[key].interactions += (d.likes + d.comments + d.shares);
+      byPlat[key].followers += d.followersGained;
+    });
+    const platRows = Object.entries(byPlat).map(([plat, v]) => ({
+      plat, count: v.count, views: v.views, interactions: v.interactions,
+      followers: v.followers,
+      eng: v.views > 0 ? (v.interactions / v.views) * 100 : v.interactions
+    })).sort((a, b) => b.eng - a.eng);
+    const maxPlatEng = Math.max(...platRows.map(r => r.eng), 1);
+
+    sumBox.innerHTML = `
+      <div class="kpi-grid">
+        <div class="kpi-box"><div class="kpi-val">${data.length}</div><div class="kpi-label">منشورات محللة</div></div>
+        <div class="kpi-box"><div class="kpi-val">${totalViews.toLocaleString('ar-EG')}</div><div class="kpi-label">إجمالي المشاهدات</div></div>
+        <div class="kpi-box"><div class="kpi-val">${avgEng}%</div><div class="kpi-label">نسبة التفاعل</div></div>
+        <div class="kpi-box"><div class="kpi-val">${totalFollowers.toLocaleString('ar-EG')}</div><div class="kpi-label">متابعون جدد</div></div>
+        <div class="kpi-box"><div class="kpi-val">${totalLikes.toLocaleString('ar-EG')}</div><div class="kpi-label">إجمالي الإعجابات</div></div>
+        <div class="kpi-box"><div class="kpi-val">${(totalComments + totalShares).toLocaleString('ar-EG')}</div><div class="kpi-label">تعليقات ومشاركات</div></div>
+      </div>
+
+      <h3>أداء أنواع المحتوى (نسبة التفاعل)</h3>
+      ${typeRows.map(r => `
+        <div class="bar-row">
+          <div class="bar-label"><span>${escapeHtml(r.type)} (${r.count} منشور)</span><span>${r.eng.toFixed(1)}%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.max(6, (r.eng / maxTypeEng) * 100)}%"></div></div>
+        </div>
+      `).join("")}
+
+      <h3 style="margin-top:12px;">أداء المنصات (نسبة التفاعل)</h3>
+      ${platRows.map(r => `
+        <div class="bar-row">
+          <div class="bar-label"><span>${escapeHtml(r.plat)} (${r.count} منشور)</span><span>${r.eng.toFixed(1)}%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.max(6, (r.eng / maxPlatEng) * 100)}%"></div></div>
+        </div>
+      `).join("")}
+    `;
+
+    listBox.innerHTML = data.map(d => `
+      <div class="ana-item">
+        <div class="account-head">
+          <div>
+            <div class="account-name">${escapeHtml(d.title)}</div>
+            <div style="margin-top:4px;">
+              <span class="badge badge-platform">${escapeHtml(d.platform)}</span>
+              <span class="badge">${escapeHtml(d.type)}</span>
+              <span class="badge badge-draft">${escapeHtml(d.date)}</span>
+            </div>
+          </div>
+          <button class="btn-danger btn-sm" onclick="deleteAnalyticsEntry(${d.id})">حذف</button>
+        </div>
+        <div class="account-meta">
+          👁️ ${d.views.toLocaleString('ar-EG')} • 👍 ${d.likes.toLocaleString('ar-EG')} • 💬 ${d.comments.toLocaleString('ar-EG')} • 🔁 ${d.shares.toLocaleString('ar-EG')} • ➕ ${d.followersGained.toLocaleString('ar-EG')} متابع
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function deleteAnalyticsEntry(id) {
+    state.analytics = state.analytics.filter(x => x.id !== id);
+    persistAnalytics();
+  }
+
+  async function analyzeAnalytics(btn) {
+    if (!state.analytics.length) return alert("أضف أرقام منشوراتك أولاً في لوحة التحليلات");
+
+    const box = document.getElementById('analyticsAiResult');
+    const copyBtn = document.getElementById('copyAnaAiBtn');
+    if (btn) { btn.disabled = true; btn.innerText = "جاري تحليل الأداء..."; }
+    setFormattedResult('analyticsAiResult', "جاري تحليل أرقام أدائك...");
+    copyBtn.style.display = 'none';
+
+    const p = state.persona || {};
+    const lines = state.analytics.slice(0, 15).map((d, i) =>
+      `${i + 1}. [${d.platform}] (${d.type}) "${d.title}": مشاهدات=${d.views}, إعجابات=${d.likes}, تعليقات=${d.comments}, مشاركات=${d.shares}, متابعون جدد=${d.followersGained}, التاريخ=${d.date}`
+    ).join("\n");
+
+    const prompt = `
+أنت محلل أداء محترف لمنصات التواصل الاجتماعي.
+بيانات أداء منشورات المستخدم:
+${lines}
+
+طبع المستخدم: ${p.camera || "غير محدد"} | الصوت: ${p.voice || "غير محدد"} | الأسلوب: ${p.tone || "غير محدد"}
+اهتماماته: ${state.interests.join("، ") || "غير محددة"}
+
+أعطني تحليلاً عملياً ومختصراً بالعربية:
+1. أفضل نوع محتوى لديك ولماذا.
+2. أفضل منصة لديك.
+3. ما الذي يجب التوقف عنه أو تقليله.
+4. أفضل توقيتات/تكرار للنشر بناءً على النمط.
+5. 3 خطوات عملية لزيادة التفاعل والمتابعين هذا الأسبوع (مع احترام طبعك إن كنت لا تحب تصوير نفسك).
+بدون رموز Markdown.
+`;
+
+    try {
+      const result = await callGemini(prompt, (st) => setFormattedResult('analyticsAiResult', st), 1500);
+      if (result) {
+        setFormattedResult('analyticsAiResult', result);
+        copyBtn.style.display = 'block';
+      }
+    } catch (e) {
+      box.style.display = 'block';
+      box.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`;
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerText = "توليد تحليل الأداء والتوصيات"; }
+    }
+  }
+
+  /* ====== مدير الحساب الكامل وتحليل منشور ====== */
   async function fullAccountManager(btn) {
     const box = document.getElementById('fullManagerResult');
     const copyBtn = document.getElementById('copyManagerBtn');
@@ -1218,7 +1816,7 @@ ${trendsText}
     ).join("\n");
 
     const prompt = `
-أنت "المدير الذكي" الكامل لحسابات التواصل الاجتماعي. حلل وضع المستخدم التالي وأعطني خطة عملية شاملة:
+أنت "المدير الذكي" الكامل لحسابات التواصل الاجتماعي. حلل وضع المستخدم التالي:
 
 1) طبع المستخدم:
 الظهور أمام الكاميرا: ${p.camera || "غير محدد"}
@@ -1234,14 +1832,13 @@ ${accs || "لم يضف حسابات"}
 4) ماذا يتابع ويعجب ويتفاعل معه:
 ${state.engagement || "لم يدخل بيانات تفاعل"}
 
-أعطني تقريراً عملياً بدون مقدمات طويلة بهذه الأقسام:
-أ) تحليل طبعك: هل تناسبك الكاميرا أم المحتوى بدون وجه؟ وكيف تستغل طبعك؟
-ب) تحليل اهتماماتك وتفاعلك: نوع المحتوى الذي يجذبك وكيف تحوله لمحتوى يخدم متابعيك.
-ج) تعديلات فورية على الصفحة والإعدادات: الاسم، البايو الجاهز المقترح، الصورة، الغلاف، المنشور المثبت، وإعدادات الاكتشاف والخصوصية.
-د) خطة زيادة المتابعين والوصول: نوع المحتوى الأنسب، تكرار النشر، أفضل الأوقات، واستراتيجية التعليق والتفاعل مع الحسابات الكبيرة.
-هـ) 3 أفكار محتوى أولى تناسب طبعك ولا تخالف تفضيلاتك.
-
-اكتب بالعربية وبنقاط مرقمة وبدون رموز Markdown.
+أعطني تقريراً عملياً بأقسام مختصرة:
+أ) تحليل طبعك.
+ب) تحليل اهتماماتك وتفاعلك.
+ج) تعديلات فورية على الصفحة والإعدادات (الاسم، البايو المقترح، الصورة، الغلاف، المنشور المثبت).
+د) خطة زيادة المتابعين والوصول (نوع المحتوى، التكرار، الأوقات، استراتيجية التعليق).
+هـ) 3 أفكار محتوى أولى تناسب طبعك.
+بدون رموز Markdown.
 `;
 
     try {
@@ -1258,7 +1855,6 @@ ${state.engagement || "لم يدخل بيانات تفاعل"}
     }
   }
 
-  /* ====== تحليل منشور المستخدم ====== */
   async function analyzeMyPost(btn) {
     const text = document.getElementById('myPostInput').value.trim();
     if (!text) return alert("الصق منشورك أولاً");
@@ -1276,7 +1872,7 @@ ${state.engagement || "لم يدخل بيانات تفاعل"}
 أعطني:
 1. تقييم سريع (قوة/ضعف).
 2. نسخة محسنة جاهزة للنشر.
-3. فكرة تنفيذية أقوى تناسب طبعي (بدون إجبار على الظهور أمام الكاميرا إذا كنت لا تحب ذلك).
+3. فكرة تنفيذية أقوى تناسب طبعي.
 4. 3 هاشتاقات.
 بدون رموز Markdown.
 `;
@@ -1297,8 +1893,16 @@ ${state.engagement || "لم يدخل بيانات تفاعل"}
   loadInterests();
   loadPersona();
   loadAccounts();
+  loadDrafts();
+  loadAnalytics();
   renderAccounts();
+  renderDrafts();
+  renderAnalytics();
+  document.getElementById('anaDate').value = new Date().toISOString().slice(0, 10);
   loadNews(false);
+
+  // فحص مواعيد النشر كل دقيقة
+  setInterval(checkDraftReminders, 60000);
 </script>
 </body>
 </html>
