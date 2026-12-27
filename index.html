@@ -27,12 +27,13 @@
     }
     h2 { font-size: 16px; margin-bottom: 9px; color: #e2e8f0; }
     h3 { font-size: 14px; margin: 8px 0 6px; color: #cbd5e1; }
+    label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
     textarea, input, select {
       width: 100%; background: #0f172a; color: var(--text);
       border: 1px solid #475569; border-radius: 8px; padding: 10px;
       font-size: 14.5px; margin-bottom: 9px;
     }
-    textarea { min-height: 88px; resize: vertical; }
+    textarea { min-height: 85px; resize: vertical; }
     button {
       background: var(--primary); color: white; border: none;
       padding: 10px 12px; border-radius: 8px; font-size: 14.5px; font-weight: bold;
@@ -161,19 +162,19 @@
   <!-- 4. تبويب اقتراح أفكار المحتوى -->
   <div id="tab-suggest" class="tab-content">
     <div class="card">
-      <h2>💡 أفكار محتوى تنفيذية</h2>
-      <p class="hint">يقترح أفكاراً مثل: صورة شخصية + كلام، تصميم، صوت مع صورة، إعادة نشر مع تعليق... مبنية على اهتماماتك وحساباتك والترندات.</p>
+      <h2>💡 أفكار محتوى تناسب طبعي</h2>
+      <p class="hint">الأفكار تُبنى تلقائياً على طبعك (ظهور أمام الكاميرا أم بدون وجه) واهتماماتك وترنداتك.</p>
       <select id="platformSelect">
         <option value="X (تويتر) - منشور قصير وجذاب">منصة X (تويتر)</option>
         <option value="فيسبوك - منشور اجتماعي">فيسبوك</option>
         <option value="كلتا المنصتين معاً">كلتا المنصتين معاً</option>
       </select>
       <select id="formatSelect">
-        <option value="تلقائي / أنسب نوع للموضوع">نوع المحتوى: تلقائي</option>
-        <option value="صورة شخصية + كلام مباشر (سيلفي/ريلز/ستوري)">صورة شخصية + كلام</option>
+        <option value="تلقائي حسب طبعي">نوع المحتوى: تلقائي حسب طبعي</option>
+        <option value="صورة شخصية + كلام مباشر">صورة شخصية + كلام</option>
         <option value="تصميم أو صورة + نص مكتوب">صورة/تصميم + نص</option>
-        <option value="مقطع صوتي أو تسجيل صوتي على صورة">صوت على صورة</option>
-        <option value="فيديو قصير (تيك توك/ريلز)">فيديو قصير</option>
+        <option value="مقطع صوتي على صورة">صوت على صورة</option>
+        <option value="فيديو قصير">فيديو قصير</option>
         <option value="منشور نصي تحليلي">منشور نصي</option>
         <option value="إعادة نشر خبر مع تعليق">إعادة نشر مع تعليق</option>
       </select>
@@ -184,11 +185,10 @@
     <button id="copySuggestBtn" class="w100 btn-accent" style="display:none; margin-top:8px;" onclick="copyText('suggestResult')">📋 نسخ الأفكار</button>
   </div>
 
-  <!-- 5. تبويب حساباتي واهتماماتي -->
+  <!-- 5. تبويب حسابي (مدير الحساب الكامل) -->
   <div id="tab-accounts" class="tab-content">
     <div class="card">
-      <h2>🎯 اهتماماتي (تخصيص ذكي)</h2>
-      <p class="hint">اختر المجالات التي تهمك لتخصيص الأخبار والاقتراحات:</p>
+      <h2>🎯 اهتماماتي</h2>
       <div class="chips" id="interestChips"></div>
       <div class="row">
         <input id="customInterestInput" placeholder="أضف اهتماماً مخصصاً..." style="flex:1; min-width:150px; margin-bottom:0;">
@@ -199,33 +199,89 @@
     </div>
 
     <div class="card">
-      <h2>🔗 إدارة حساباتي</h2>
-      <div class="info-box">
-        💡 ملاحظة تقنية: القراءة التلقائية لتغذية X/فيسبوك الخاصة تتطلب موافقة API رسمية وسيرفر خلفي. في هذه النسخة السحابية المجانية، يخزن التطبيق ملفات حساباتك، يحلل استراتيجيتها بالذكاء الاصطناعي، ويطابق الأخبار العامة مع مجالك، مع إمكانية لصق أي منشور من حسابك لتحليله.
-      </div>
+      <h2>🧬 طبعي ونمط ظهوري (شخصيتي الرقمية)</h2>
+      <p class="hint">هذا القسم يجعل التطبيق يعرف شخصيتك ولا يقترح عليك ما لا تحبه.</p>
+      <label>هل تحب الظهور أمام الكاميرا؟</label>
+      <select id="personaCamera">
+        <option value="أحب تصوير نفسي والظهور أمام الكاميرا">أحب تصوير نفسي والظهور أمام الكاميرا</option>
+        <option value="لا أحب تصوير نفسي (محتوى بدون وجه)">لا أحب تصوير نفسي (محتوى بدون وجه)</option>
+        <option value="أحياناً حسب الموضوع">أحياناً حسب الموضوع</option>
+      </select>
+
+      <label>هل تحب التعليق بالصوت؟</label>
+      <select id="personaVoice">
+        <option value="أحب التعليق الصوتي وتسجيل صوتي">أحب التعليق الصوتي</option>
+        <option value="لا أحب صوتي وأفضل الكتابة والتصاميم">لا أحب صوتي (أفضل الكتابة/التصاميم)</option>
+        <option value="أحياناً">أحياناً</option>
+      </select>
+
+      <label>أسلوبك المفضل في الكتابة</label>
+      <select id="personaTone">
+        <option value="بسيط وحواري قريب من الناس">بسيط وحواري</option>
+        <option value="رسمي وتحليلي عميق">رسمي وتحليلي</option>
+        <option value="ساخر وخفيف">ساخر وخفيف</option>
+        <option value="مباشر وسريع ومركز">مباشر وسريع</option>
+      </select>
+
+      <label>موقفك من كثرة النشر</label>
+      <select id="personaFreq">
+        <option value="منشور أو اثنان يومياً">منشور أو اثنان يومياً</option>
+        <option value="3 إلى 5 منشورات يومياً">3 إلى 5 يومياً</option>
+        <option value="أسبوعياً فقط">أسبوعياً فقط</option>
+        <option value="حسب المناسبات والأحداث">حسب المناسبات</option>
+      </select>
+
+      <button class="w100 btn-success" onclick="savePersona()">💾 حفظ طبعي</button>
+      <div id="personaStatus" class="hint"></div>
+    </div>
+
+    <div class="card">
+      <h2>🔗 بيانات حسابي وصفحتي</h2>
+      <p class="hint">أدخل بيانات حسابك الحالية ليفحصها التطبيق ويعطيك تعديلات لزيادة المتابعين.</p>
       <select id="accPlatform">
         <option value="X (تويتر)">X (تويتر)</option>
         <option value="فيسبوك">فيسبوك</option>
       </select>
       <input id="accName" placeholder="اسم الحساب أو الصفحة">
       <input id="accHandle" placeholder="المعرّف @username أو رابط الحساب">
-      <input id="accNiche" placeholder="مجال الحساب (مثال: أخبار تقنية، رياضة، تحليل سياسي)">
-      <input id="accFollowers" placeholder="عدد المتابعين (اختياري)">
-      <button class="w100" onclick="addAccount()">➕ إضافة الحساب</button>
+      <input id="accNiche" placeholder="مجال الحساب (أخبار تقنية، سياسة، رياضة...)">
+      <div class="row" style="margin-bottom:9px;">
+        <input id="accFollowers" placeholder="عدد المتابعين" style="flex:1;">
+        <input id="accFollowing" placeholder="عدد من تتابعهم" style="flex:1;">
+      </div>
+      <textarea id="accBio" placeholder="الصق البايو / الوصف الحالي لصفحتك..."></textarea>
+      <select id="accHasPhoto">
+        <option value="نعم لدي صورة شخصية واضحة">هل لديك صورة شخصية واضحة؟ نعم</option>
+        <option value="لا أستخدم صورة شخصية">هل لديك صورة شخصية واضحة؟ لا</option>
+        <option value="لدي شعار أو صورة رمزية">لدي شعار/رمزية</option>
+      </select>
+      <select id="accHasCover">
+        <option value="نعم لدي غلاف مميز">هل لديك غلاف مميز؟ نعم</option>
+        <option value="لا يوجد غلاف أو غلاف عادي">لا يوجد غلاف مميز</option>
+      </select>
+      <button class="w100" onclick="addAccount()">➕ حفظ الحساب في إدارتي</button>
       <div id="accountsList"></div>
     </div>
 
     <div class="card">
-      <h2>🧠 محلل استراتيجية الحسابات</h2>
-      <p class="hint">يحلل حساباتك واهتماماتك ويقترح خطة محتوى وأفضل أوقات نشر.</p>
-      <button class="btn-success w100" onclick="analyzeMyAccounts(this)">تحليل حساباتي بالذكاء الاصطناعي</button>
-      <div id="accountAnalysisResult" class="result" style="display:none;"></div>
+      <h2>👀 ماذا أتابع وماذا يعجبني وأعلق؟</h2>
+      <p class="hint">الصق 3–5 منشورات أو فيديوهات أعجبتك أو تعليقاتك عليها، وسيحلل التطبيق نمط اهتماماتك وتفاعلك.</p>
+      <textarea id="engagementInput" placeholder="مثال:&#10;- فيديو عن الذكاء الاصطناعي علقت عليه: هذا تطور خطير...&#10;- خبر اقتصادي أعجبني عن الأسواق...&#10;- منشور رياضي عن مباراة..."></textarea>
+      <button class="w100 btn-accent" onclick="saveEngagement()">💾 حفظ وتحليل تفاعلي</button>
+      <div id="engagementStatus" class="hint"></div>
+    </div>
+
+    <div class="card">
+      <h2>🚀 مدير حسابي الكامل (تقرير وخطة نمو)</h2>
+      <p class="hint">يجمع طبعك + اهتماماتك + بيانات صفحتك + تفاعلك، ويعطيك خطة كاملة لزيادة المتابعين وتعديل الصفحة.</p>
+      <button class="btn-success w100" onclick="fullAccountManager(this)">🧠 توليد تقرير مدير الحساب الكامل</button>
+      <div id="fullManagerResult" class="result" style="display:none;"></div>
+      <button id="copyManagerBtn" class="w100 btn-accent" style="display:none; margin-top:8px;" onclick="copyText('fullManagerResult')">📋 نسخ خطة إدارة الحساب</button>
     </div>
 
     <div class="card">
       <h2>📋 تحليل منشور من حسابي</h2>
-      <p class="hint">الصق منشوراً أو فكرة من حسابك لتحليلها وتحويلها لأفكار أفضل:</p>
-      <textarea id="myPostInput" placeholder="الصق نص منشورك الأخير أو موضوعاً تفكر بنشره..."></textarea>
+      <textarea id="myPostInput" placeholder="الصق نص منشورك الأخير لتحسينه..."></textarea>
       <button class="btn-accent w100" onclick="analyzeMyPost(this)">تحليل وتحسين المنشور</button>
       <div id="myPostResult" class="result" style="display:none;"></div>
     </div>
@@ -255,7 +311,7 @@
   <button id="nav-trends" onclick="switchTab('trends')">الترندات</button>
   <button id="nav-verify" onclick="switchTab('verify')">تحقق</button>
   <button id="nav-suggest" onclick="switchTab('suggest')">اقترح لي</button>
-  <button id="nav-accounts" onclick="switchTab('accounts')">حساباتي</button>
+  <button id="nav-accounts" onclick="switchTab('accounts')">حسابي</button>
   <button id="nav-settings" onclick="switchTab('settings')">الإعدادات</button>
 </div>
 
@@ -299,7 +355,9 @@
     allTitles: [],
     interests: [],
     allInterests: [...DEFAULT_INTERESTS],
-    accounts: []
+    accounts: [],
+    persona: {},
+    engagement: ""
   };
 
   function switchTab(name) {
@@ -315,16 +373,14 @@
     if (name === 'accounts') renderAccounts();
   }
 
-  /* ====== الاهتمامات والحسابات (localStorage) ====== */
+  /* ====== الاهتمامات والطبع والحسابات ====== */
   function loadInterests() {
     try {
       const saved = JSON.parse(localStorage.getItem("user_interests") || "[]");
       state.interests = Array.isArray(saved) ? saved : [];
       const custom = JSON.parse(localStorage.getItem("user_custom_interests") || "[]");
       state.allInterests = [...new Set([...DEFAULT_INTERESTS, ...custom])];
-    } catch {
-      state.interests = [];
-    }
+    } catch { state.interests = []; }
     renderInterestChips();
   }
 
@@ -353,7 +409,7 @@
     if (!val) return;
     if (!state.allInterests.includes(val)) {
       state.allInterests.push(val);
-      const custom = [...new Set([...state.allInterests.filter(x => !DEFAULT_INTERESTS.includes(x))])];
+      const custom = [...new Set(state.allInterests.filter(x => !DEFAULT_INTERESTS.includes(x)))];
       localStorage.setItem("user_custom_interests", JSON.stringify(custom));
     }
     if (!state.interests.includes(val)) state.interests.push(val);
@@ -366,9 +422,41 @@
     localStorage.setItem("user_interests", JSON.stringify(state.interests));
     document.getElementById('interestStatus').innerText =
       state.interests.length ? `✅ تم حفظ ${state.interests.length} اهتمامات` : "⚠️ لم تختر أي اهتمام";
-    if (state.newsByCategory[state.currentCategory]) {
-      renderNews(state.newsByCategory[state.currentCategory]);
-    }
+    if (state.newsByCategory[state.currentCategory]) renderNews(state.newsByCategory[state.currentCategory]);
+  }
+
+  function loadPersona() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("user_persona") || "{}");
+      state.persona = saved && typeof saved === "object" ? saved : {};
+    } catch { state.persona = {}; }
+
+    if (state.persona.camera) document.getElementById('personaCamera').value = state.persona.camera;
+    if (state.persona.voice) document.getElementById('personaVoice').value = state.persona.voice;
+    if (state.persona.tone) document.getElementById('personaTone').value = state.persona.tone;
+    if (state.persona.freq) document.getElementById('personaFreq').value = state.persona.freq;
+
+    state.engagement = localStorage.getItem("user_engagement") || "";
+    if (state.engagement) document.getElementById('engagementInput').value = state.engagement;
+  }
+
+  function savePersona() {
+    state.persona = {
+      camera: document.getElementById('personaCamera').value,
+      voice: document.getElementById('personaVoice').value,
+      tone: document.getElementById('personaTone').value,
+      freq: document.getElementById('personaFreq').value
+    };
+    localStorage.setItem("user_persona", JSON.stringify(state.persona));
+    document.getElementById('personaStatus').innerText = "✅ تم حفظ طبعك ونمط ظهورك بنجاح";
+  }
+
+  function saveEngagement() {
+    const val = document.getElementById('engagementInput').value.trim();
+    state.engagement = val;
+    localStorage.setItem("user_engagement", val);
+    document.getElementById('engagementStatus').innerText =
+      val ? "✅ تم حفظ نمط تفاعلك واهتماماتك وسيُستخدم في تقرير مدير الحساب" : "⚠️ الحقل فارغ";
   }
 
   function loadAccounts() {
@@ -384,15 +472,22 @@
     const handle = document.getElementById('accHandle').value.trim();
     const niche = document.getElementById('accNiche').value.trim();
     const followers = document.getElementById('accFollowers').value.trim();
+    const following = document.getElementById('accFollowing').value.trim();
+    const bio = document.getElementById('accBio').value.trim();
+    const hasPhoto = document.getElementById('accHasPhoto').value;
+    const hasCover = document.getElementById('accHasCover').value;
 
     if (!name || !handle) return alert("أدخل اسم الحساب والمعرّف أو الرابط");
 
-    state.accounts.push({ id: Date.now(), platform, name, handle, niche, followers });
+    state.accounts.push({
+      id: Date.now(), platform, name, handle, niche,
+      followers, following, bio, hasPhoto, hasCover
+    });
     localStorage.setItem("user_accounts", JSON.stringify(state.accounts));
-    document.getElementById('accName').value = "";
-    document.getElementById('accHandle').value = "";
-    document.getElementById('accNiche').value = "";
-    document.getElementById('accFollowers').value = "";
+
+    ["accName","accHandle","accNiche","accFollowers","accFollowing","accBio"].forEach(id => {
+      document.getElementById(id).value = "";
+    });
     renderAccounts();
   }
 
@@ -425,7 +520,10 @@
             <button class="btn-danger btn-sm" onclick="deleteAccount(${acc.id})">حذف</button>
           </div>
           <div class="account-meta">
-            المعرّف: ${escapeHtml(acc.handle)}${acc.niche ? ` • المجال: ${escapeHtml(acc.niche)}` : ""}${acc.followers ? ` • المتابعون: ${escapeHtml(acc.followers)}` : ""}
+            المعرّف: ${escapeHtml(acc.handle)}${acc.niche ? ` • المجال: ${escapeHtml(acc.niche)}` : ""}<br>
+            ${acc.followers ? `المتابعون: ${escapeHtml(acc.followers)}` : ""}${acc.following ? ` • تتابع: ${escapeHtml(acc.following)}` : ""}<br>
+            ${acc.hasPhoto ? escapeHtml(acc.hasPhoto) + " • " : ""}${acc.hasCover ? escapeHtml(acc.hasCover) : ""}
+            ${acc.bio ? `<br>البايو: ${escapeHtml(acc.bio)}` : ""}
           </div>
           <div class="row">
             <a href="${escapeHtml(profileUrl)}" target="_blank" rel="noopener" style="text-decoration:none;color:#93c5fd;font-size:12.5px;border:1px solid #3b82f6;padding:6px 9px;border-radius:7px;">🔗 فتح الحساب</a>
@@ -507,10 +605,10 @@
   }
 
   /* ====== محرك Gemini ====== */
-  async function tryModelOnce(model, key, prompt) {
+  async function tryModelOnce(model, key, prompt, maxTokens = 2048) {
     const body = {
       contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: { maxOutputTokens: 1200 }
+      generationConfig: { maxOutputTokens: maxTokens }
     };
     if (model.includes("3.")) body.generationConfig.thinking_level = "MINIMAL";
 
@@ -545,7 +643,7 @@
     throw new Error("لم يُرجع النموذج نصاً.");
   }
 
-  async function callGemini(prompt, onStatus) {
+  async function callGemini(prompt, onStatus, maxTokens = 2048) {
     const key = getKey();
     if (!key) {
       alert("أدخل مفتاح Gemini في الإعدادات أولاً");
@@ -567,7 +665,7 @@
         currentModel = model;
         try {
           if (onStatus) onStatus(`جاري الاتصال بـ ${model}...`);
-          return await tryModelOnce(model, key, prompt);
+          return await tryModelOnce(model, key, prompt, maxTokens);
         } catch (e) {
           const shortMsg = e.name === "AbortError" ? `انتهت المهلة` : (e.isHighDemand ? "ضغط مؤقت" : e.message);
           errors.push(`${model}: ${shortMsg}`);
@@ -592,7 +690,7 @@
     try {
       const result = await callGemini("اكتب كلمة واحدة فقط: جاهز", (st) => {
         box.innerHTML = `<div class="spinner-text">${escapeHtml(st)}</div>`;
-      });
+      }, 50);
       box.innerHTML = `<div class="ok-box">✅ الاتصال ناجح!<br>الرد: ${escapeHtml(result || "")}</div>`;
     } catch (e) {
       box.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`;
@@ -622,7 +720,7 @@
   }
 
   async function fetchRssFeed(category) {
-    const cacheKey = `news_cache_v7_${category}`;
+    const cacheKey = `news_cache_v8_${category}`;
     const cachedRaw = localStorage.getItem(cacheKey);
     if (cachedRaw) {
       try {
@@ -693,9 +791,9 @@
     if (!state.interests.length) return false;
     const t = title.toLowerCase();
     return state.interests.some(interest => {
-      const cleanInterest = interest.toLowerCase().replace(/[إأآا]/g, "ا");
-      const cleanTitle = t.replace(/[إأآآ]/g, "ا");
-      return cleanTitle.includes(cleanInterest);
+      const ci = interest.toLowerCase().replace(/[إأآا]/g, "ا");
+      const ct = t.replace(/[إأآآ]/g, "ا");
+      return ct.includes(ci);
     });
   }
 
@@ -712,7 +810,7 @@
     const listEl = document.getElementById('newsList');
     listEl.innerHTML = `<div class="spinner-text">جاري جلب أخبار «${CATEGORY_LABELS[cat]}»...</div>`;
     if (forceRefresh) {
-      localStorage.removeItem(`news_cache_v7_${cat}`);
+      localStorage.removeItem(`news_cache_v8_${cat}`);
       delete state.newsByCategory[cat];
     }
     try {
@@ -731,11 +829,7 @@
       listEl.innerHTML = `<div class="spinner-text">لا توجد أخبار.</div>`;
       return;
     }
-    const sorted = [...items].sort((a, b) => {
-      const aMatch = matchesInterests(a.title) ? 1 : 0;
-      const bMatch = matchesInterests(b.title) ? 1 : 0;
-      return bMatch - aMatch;
-    });
+    const sorted = [...items].sort((a, b) => (matchesInterests(b.title) ? 1 : 0) - (matchesInterests(a.title) ? 1 : 0));
 
     listEl.innerHTML = sorted.map((item, idx) => {
       const matched = matchesInterests(item.title);
@@ -788,7 +882,6 @@
 لخص هذه العناوين الإخبارية بالعربية باختصار مفيد:
 ${headlinesText}
 ${interestsText ? interestsText + "\nوركز أكثر على ما يطابق الاهتمامات." : ""}
-
 المطلوب:
 - أهم 4 عناوين مع المصدر.
 - تصنيف كل عنوان بكلمة واحدة.
@@ -797,7 +890,7 @@ ${interestsText ? interestsText + "\nوركز أكثر على ما يطابق ا
 `;
 
     try {
-      const result = await callGemini(prompt, (st) => setFormattedResult('briefingResult', st));
+      const result = await callGemini(prompt, (st) => setFormattedResult('briefingResult', st), 800);
       if (result) { setFormattedResult('briefingResult', result); copyBtn.style.display = 'block'; }
     } catch (e) {
       out.style.display = 'block';
@@ -860,7 +953,7 @@ ${interestsText ? interestsText + "\nوركز أكثر على ما يطابق ا
   async function loadTrends(forceRefresh) {
     const el = document.getElementById('trendsList');
     el.innerHTML = `<div class="spinner-text">جاري تحليل الترندات من الأخبار...</div>`;
-    if (forceRefresh) Object.keys(FEEDS).forEach(cat => localStorage.removeItem(`news_cache_v7_${cat}`));
+    if (forceRefresh) Object.keys(FEEDS).forEach(cat => localStorage.removeItem(`news_cache_v8_${cat}`));
     const categories = Object.keys(FEEDS);
     const settled = await Promise.allSettled(categories.map(cat => fetchRssFeed(cat)));
     const allTitles = [];
@@ -921,7 +1014,7 @@ ${interestsText ? interestsText + "\nوركز أكثر على ما يطابق ا
 بدون رموز Markdown.
 `;
     try {
-      const result = await callGemini(prompt, (st) => setFormattedResult('verifyResult', st));
+      const result = await callGemini(prompt, (st) => setFormattedResult('verifyResult', st), 900);
       if (result) { setFormattedResult('verifyResult', result); copyBtn.style.display = 'block'; }
     } catch (e) {
       out.style.display = 'block';
@@ -931,7 +1024,7 @@ ${interestsText ? interestsText + "\nوركز أكثر على ما يطابق ا
     }
   }
 
-  /* ====== اقتراح أفكار المحتوى التنفيذية ====== */
+  /* ====== اقتراح أفكار المحتوى (تحترم الطبع) ====== */
   async function suggestPosts(btn) {
     const platform = document.getElementById('platformSelect').value;
     const format = document.getElementById('formatSelect').value;
@@ -940,46 +1033,43 @@ ${interestsText ? interestsText + "\nوركز أكثر على ما يطابق ا
     const out = document.getElementById('suggestResult');
     const copyBtn = document.getElementById('copySuggestBtn');
     if (btn) { btn.disabled = true; btn.innerText = "جاري توليد الأفكار..."; }
-    setFormattedResult('suggestResult', "جاري التفكير في أفكار تنفيذية...");
+    setFormattedResult('suggestResult', "جاري التفكير في أفكار تناسب طبعك...");
     copyBtn.style.display = 'none';
 
+    const p = state.persona || {};
+    const personaText = p.camera ? `طبع المستخدم: ${p.camera} | الصوت: ${p.voice || "غير محدد"} | الأسلوب: ${p.tone || "غير محدد"} | التكرار: ${p.freq || "غير محدد"}` : "";
     const interestsText = state.interests.length ? "اهتمامات المستخدم: " + state.interests.join("، ") : "";
     const accountsText = state.accounts.length
-      ? "حسابات المستخدم: " + state.accounts.map(a => `${a.platform} (${a.name} - مجال: ${a.niche || "عام"})`).join(" | ")
+      ? "حسابات المستخدم: " + state.accounts.map(a => `${a.platform} (${a.name} - ${a.niche || "عام"})`).join(" | ")
       : "";
-    const trendsText = state.trends.length ? "الترندات الحالية: " + state.trends.slice(0, 5).map(t => t.word).join("، ") : "";
+    const trendsText = state.trends.length ? "الترندات: " + state.trends.slice(0, 5).map(t => t.word).join("، ") : "";
 
     const prompt = `
 أنت مدير محتوى إبداعي لمنصات التواصل الاجتماعي.
-المنصة المستهدفة: ${platform}
-نوع المحتوى المطلوب: ${format}
+المنصة: ${platform}
+نوع المحتوى: ${format}
 الموضوع: ${topic}
+${personaText}
 ${interestsText}
 ${accountsText}
 ${trendsText}
 
-اقترح 3 أفكار محتوى تنفيذية وليس مجرد نصوص. يجب أن تكون الفكرة عملية مثل:
-- "صور نفسك وتكلم عن..."
-- "نزّل هذه الصورة واكتب عليها..."
-- "انشر هذا الصوت على هذه الصورة..."
-- "أعد نشر هذا الخبر مع تعليق..."
-- "اصنع تصميم إنفوجرافيك يوضح..."
+مهم جداً: التزم بطبع المستخدم. إذا كان لا يحب تصوير نفسه فلا تقترح عليه تصوير نفسه أبداً، بل اقترح تصاميم أو صوت على صورة أو لقطات أو إعادة نشر مع تعليق.
 
-لكل فكرة اكتب بالتنسيق التالي:
-الفكرة 1: [عنوان الفكرة التنفيذية]
-نوع التنفيذ: [صورة شخصية + كلام / تصميم / صوت على صورة / فيديو قصير / إعادة نشر مع تعليق / نص]
-ماذا تفعل بالضبط: [خطوة عملية واضحة]
-المرئي أو الصوت المقترح: [وصف الصورة أو التصميم أو الصوت]
-النص الجاهز للنشر: [نص كامل جاهز للنسخ]
-الهاشتاقات: [3 إلى 5]
-أفضل وقت للنشر: [وقت مقترح]
-لماذا هذه الفكرة: [سطر واحد]
-
-اكتب بالعربية وبوضوح وبدون رموز Markdown.
+اقترح 3 أفكار تنفيذية عملية:
+الفكرة 1: [عنوان]
+نوع التنفيذ: [...]
+ماذا تفعل بالضبط: [...]
+المرئي أو الصوت: [...]
+النص الجاهز: [...]
+الهاشتاقات: [3-5]
+أفضل وقت: [...]
+لماذا: [سطر]
+بدون رموز Markdown.
 `;
 
     try {
-      const result = await callGemini(prompt, (st) => setFormattedResult('suggestResult', st));
+      const result = await callGemini(prompt, (st) => setFormattedResult('suggestResult', st), 1600);
       if (result) { setFormattedResult('suggestResult', result); copyBtn.style.display = 'block'; }
     } catch (e) {
       out.style.display = 'block';
@@ -989,46 +1079,61 @@ ${trendsText}
     }
   }
 
-  /* ====== تحليل حساباتي واستراتيجيتها ====== */
-  async function analyzeMyAccounts(btn) {
-    const box = document.getElementById('accountAnalysisResult');
-    if (!state.accounts.length) return alert("أضف حساباً واحداً على الأقل أولاً");
+  /* ====== مدير الحساب الكامل ====== */
+  async function fullAccountManager(btn) {
+    const box = document.getElementById('fullManagerResult');
+    const copyBtn = document.getElementById('copyManagerBtn');
+    if (btn) { btn.disabled = true; btn.innerText = "جاري إعداد تقرير المدير..."; }
+    setFormattedResult('fullManagerResult', "جاري تحليل شخصيتك وحساباتك...");
+    copyBtn.style.display = 'none';
 
-    if (btn) { btn.disabled = true; btn.innerText = "جاري تحليل الحسابات..."; }
-    setFormattedResult('accountAnalysisResult', "جاري تحليل حساباتك...");
-
+    const p = state.persona || {};
     const accs = state.accounts.map((a, i) =>
-      `${i + 1}. ${a.platform} - الاسم: ${a.name} - المعرّف: ${a.handle} - المجال: ${a.niche || "غير محدد"} - المتابعون: ${a.followers || "غير محدد"}`
+      `${i + 1}. ${a.platform} - الاسم: ${a.name} - ${a.handle} - المجال: ${a.niche || "غير محدد"} - متابعون: ${a.followers || "?"} - يتابع: ${a.following || "?"} - صورة: ${a.hasPhoto || "?"} - غلاف: ${a.hasCover || "?"} - بايو: ${a.bio || "فارغ"}`
     ).join("\n");
 
     const prompt = `
-أنت مستشار استراتيجي لمنصات التواصل الاجتماعي.
-هذه حسابات المستخدم:
-${accs}
-اهتماماته: ${state.interests.join("، ") || "غير محددة"}
+أنت "المدير الذكي" الكامل لحسابات التواصل الاجتماعي. حلل وضع المستخدم التالي وأعطني خطة عملية شاملة:
 
-أعطني تحليلاً عملياً مختصراً:
-1. نقاط قوة كل حساب ونقطة تحسين واحدة.
-2. أفضل 3 محاور محتوى ينبغي التركيز عليها.
-3. نوع المحتوى الأفضل لكل منصة (صور شخصية مع كلام / تصميم / صوت / فيديو / إعادة نشر مع تعليق).
-4. أفضل أوقات نشر مقترحة.
-5. 3 أفكار محتوى فورية قابلة للتنفيذ هذا الأسبوع.
+1) طبع المستخدم:
+الظهور أمام الكاميرا: ${p.camera || "غير محدد"}
+الصوت: ${p.voice || "غير محدد"}
+الأسلوب: ${p.tone || "غير محدد"}
+التكرار: ${p.freq || "غير محدد"}
 
-بدون مقدمات طويلة وبدون رموز Markdown.
+2) اهتماماته: ${state.interests.join("، ") || "غير محددة"}
+
+3) حساباته:
+${accs || "لم يضف حسابات"}
+
+4) ماذا يتابع ويعجب ويتفاعل معه (من إدخاله):
+${state.engagement || "لم يدخل بيانات تفاعل"}
+
+أعطني تقريراً عملياً بدون مقدمات طويلة بهذه الأقسام:
+أ) تحليل طبعك: هل تناسبك الكاميرا أم المحتوى بدون وجه؟ وكيف تستغل طبعك؟
+ب) تحليل اهتماماتك وتفاعلك: نوع المحتوى الذي يجذبك وكيف تحوله لمحتوى يخدم متابعيك.
+ج) تعديلات فورية على الصفحة والإعدادات: الاسم، البايو الجاهز المقترح، الصورة، الغلاف، المنشور المثبت، وإعدادات الاكتشاف والخصوصية.
+د) خطة زيادة المتابعين والوصول: نوع المحتوى الأنسب، تكرار النشر، أفضل الأوقات، واستراتيجية التعليق والتفاعل مع الحسابات الكبيرة.
+هـ) 3 أفكار محتوى أولى تناسب طبعك ولا تخالف تفضيلاتك.
+
+اكتب بالعربية وبنقاط مرقمة وبدون رموز Markdown.
 `;
 
     try {
-      const result = await callGemini(prompt, (st) => setFormattedResult('accountAnalysisResult', st));
-      if (result) setFormattedResult('accountAnalysisResult', result);
+      const result = await callGemini(prompt, (st) => setFormattedResult('fullManagerResult', st), 2500);
+      if (result) {
+        setFormattedResult('fullManagerResult', result);
+        copyBtn.style.display = 'block';
+      }
     } catch (e) {
       box.style.display = 'block';
       box.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`;
     } finally {
-      if (btn) { btn.disabled = false; btn.innerText = "تحليل حساباتي بالذكاء الاصطناعي"; }
+      if (btn) { btn.disabled = false; btn.innerText = "🧠 توليد تقرير مدير الحساب الكامل"; }
     }
   }
 
-  /* ====== تحليل منشور من حساب المستخدم ====== */
+  /* ====== تحليل منشور المستخدم ====== */
   async function analyzeMyPost(btn) {
     const text = document.getElementById('myPostInput').value.trim();
     if (!text) return alert("الصق منشورك أولاً");
@@ -1036,23 +1141,23 @@ ${accs}
     if (btn) { btn.disabled = true; btn.innerText = "جاري التحليل..."; }
     setFormattedResult('myPostResult', "جاري تحليل المنشور وتحسينه...");
 
+    const p = state.persona || {};
     const prompt = `
-أنت مدير محتوى خبير. حلل منشور المستخدم التالي:
+أنت مدير محتوى خبير. حلل منشور المستخدم:
 "${text}"
-
+طبع المستخدم: ${p.camera || "غير محدد"} | ${p.tone || "غير محدد"}
 اهتماماته: ${state.interests.join("، ") || "غير محددة"}
-حساباته: ${state.accounts.map(a => a.platform + " (" + (a.niche || "عام") + ")").join(" | ") || "غير محددة"}
 
 أعطني:
-1. تقييم سريع للمنشور (قوة / ضعف).
-2. نسخة محسنة من النص جاهزة للنشر.
-3. فكرة تنفيذية لتحويله لمحتوى أقوى (مثل صورة شخصية + كلام، أو صوت على صورة، أو تصميم).
-4. 3 هاشتاقات مناسبة.
+1. تقييم سريع (قوة/ضعف).
+2. نسخة محسنة جاهزة للنشر.
+3. فكرة تنفيذية أقوى تناسب طبعي (بدون إجبار على الظهور أمام الكاميرا إذا كنت لا تحب ذلك).
+4. 3 هاشتاقات.
 بدون رموز Markdown.
 `;
 
     try {
-      const result = await callGemini(prompt, (st) => setFormattedResult('myPostResult', st));
+      const result = await callGemini(prompt, (st) => setFormattedResult('myPostResult', st), 1200);
       if (result) setFormattedResult('myPostResult', result);
     } catch (e) {
       box.style.display = 'block';
@@ -1065,6 +1170,7 @@ ${accs}
   /* ====== بدء التشغيل ====== */
   initSettings();
   loadInterests();
+  loadPersona();
   loadAccounts();
   renderAccounts();
   loadNews(false);
