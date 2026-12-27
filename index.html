@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>المدير الذكي - Social AI Manager</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#1e293b">
+  <link rel="apple-touch-icon" href="./icon.svg">
   <style>
     :root {
       --bg: #0f172a; --card: #1e293b; --card2: #162033;
@@ -110,7 +113,6 @@
     .account-head { display: flex; justify-content: space-between; align-items: start; gap: 8px; margin-bottom: 6px; }
     .account-name { font-weight: bold; font-size: 15px; }
     .account-meta { font-size: 12px; color: var(--muted); line-height: 1.5; margin-bottom: 8px; }
-    /* KPI Grid */
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
     .kpi-box {
       background: var(--card2); border: 1px solid var(--border);
@@ -118,7 +120,6 @@
     }
     .kpi-val { font-size: 20px; font-weight: bold; color: #60a5fa; }
     .kpi-label { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
-    /* CSS Bars */
     .bar-row { margin-bottom: 9px; }
     .bar-label { font-size: 12.5px; color: #cbd5e1; margin-bottom: 3px; display: flex; justify-content: space-between; }
     .bar-track { background: #0f172a; border-radius: 6px; height: 14px; overflow: hidden; border: 1px solid #334155; }
@@ -133,6 +134,14 @@
 <body>
 
 <header>المدير الذكي 🧠</header>
+
+<div id="installBanner" style="display:none; position:fixed; bottom:92px; left:10px; right:10px; background:#1e40af; padding:12px; border-radius:10px; box-shadow:0 4px 20px rgba(0,0,0,0.4); z-index:40; direction:rtl;">
+  <div style="display:flex; align-items:center; gap:10px;">
+    <span style="flex:1; font-size:13.5px; color:white;">📲 ثبّت التطبيق على هاتفك!</span>
+    <button onclick="installApp()" style="padding:8px 14px; background:#22c55e;">تثبيت</button>
+    <button onclick="dismissInstallBanner()" style="background:transparent; padding:8px; border:1px solid #475569;">✕</button>
+  </div>
+</div>
 
 <div class="container">
 
@@ -186,7 +195,7 @@
     <button id="copyVerifyBtn" class="w100 btn-accent" style="display:none; margin-top:8px;" onclick="copyText('verifyResult')">📋 نسخ النتيجة</button>
   </div>
 
-  <!-- 4. تبويب المحتوى (أفكار + تخصيص منصات + مسودات وجدول) -->
+  <!-- 4. تبويب المحتوى -->
   <div id="tab-content" class="tab-content">
     <div class="card">
       <div class="chips" id="contentSubTabs">
@@ -196,7 +205,6 @@
       </div>
     </div>
 
-    <!-- 4.1 أفكار المحتوى -->
     <div id="sub-ideas" class="sub-content active">
       <div class="card">
         <h2>💡 أفكار محتوى تناسب طبعي</h2>
@@ -225,12 +233,11 @@
       </div>
     </div>
 
-    <!-- 4.2 تخصيص لكل منصة -->
     <div id="sub-multi" class="sub-content">
       <div class="card">
         <h2>🎯 تخصيص فكرة واحدة لكل المنصات</h2>
         <p class="hint">اكتب فكرة أو خبراً واحداً، وسيولّد التطبيق نسخة مخصصة لـ X، فيسبوك، إنستغرام/تيك توك، ويوتيوب مع احترام طبعك.</p>
-        <textarea id="multiTopicInput" placeholder="مثال: خبر عن تطور جديد في الذكاء الاصطناعي... أو فكرة نصيحة تقنية..."></textarea>
+        <textarea id="multiTopicInput" placeholder="مثال: خبر عن تطور جديد في الذكاء الاصطناعي..."></textarea>
         <button id="multiBtn" class="w100 btn-success" onclick="generateMultiPlatform(this)">توليد نسخ لجميع المنصات</button>
       </div>
       <div id="multiResult" class="result" style="display:none;"></div>
@@ -240,7 +247,6 @@
       </div>
     </div>
 
-    <!-- 4.3 المسودات والجدول -->
     <div id="sub-drafts" class="sub-content">
       <div class="card">
         <h2>📝 مسودة / جدولة منشور</h2>
@@ -275,7 +281,7 @@
     </div>
   </div>
 
-  <!-- 5. تبويب التحليلات والإحصائيات -->
+  <!-- 5. تبويب التحليلات -->
   <div id="tab-analytics" class="tab-content">
     <div class="card">
       <h2>📊 إضافة أرقام منشور (تحليل الأداء)</h2>
@@ -351,14 +357,12 @@
         <option value="لا أحب تصوير نفسي (محتوى بدون وجه)">لا أحب تصوير نفسي (محتوى بدون وجه)</option>
         <option value="أحياناً حسب الموضوع">أحياناً حسب الموضوع</option>
       </select>
-
       <label>هل تحب التعليق بالصوت؟</label>
       <select id="personaVoice">
         <option value="أحب التعليق الصوتي وتسجيل صوتي">أحب التعليق الصوتي</option>
         <option value="لا أحب صوتي وأفضل الكتابة والتصاميم">لا أحب صوتي (أفضل الكتابة/التصاميم)</option>
         <option value="أحياناً">أحياناً</option>
       </select>
-
       <label>أسلوبك المفضل في الكتابة</label>
       <select id="personaTone">
         <option value="بسيط وحواري قريب من الناس">بسيط وحواري</option>
@@ -366,7 +370,6 @@
         <option value="ساخر وخفيف">ساخر وخفيف</option>
         <option value="مباشر وسريع ومركز">مباشر وسريع</option>
       </select>
-
       <label>موقفك من كثرة النشر</label>
       <select id="personaFreq">
         <option value="منشور أو اثنان يومياً">منشور أو اثنان يومياً</option>
@@ -374,7 +377,6 @@
         <option value="أسبوعياً فقط">أسبوعياً فقط</option>
         <option value="حسب المناسبات والأحداث">حسب المناسبات</option>
       </select>
-
       <button class="w100 btn-success" onclick="savePersona()">💾 حفظ طبعي</button>
       <div id="personaStatus" class="hint"></div>
     </div>
@@ -388,7 +390,7 @@
       </select>
       <input id="accName" placeholder="اسم الحساب أو الصفحة">
       <input id="accHandle" placeholder="المعرّف @username أو رابط الحساب">
-      <input id="accNiche" placeholder="مجال الحساب (مثال: أخبار تقنية، تحليل سياسي، رياضة)">
+      <input id="accNiche" placeholder="مجال الحساب (أخبار تقنية، تحليل سياسي، رياضة)">
       <div class="row" style="margin-bottom:9px;">
         <input id="accFollowers" placeholder="عدد المتابعين" style="flex:1;">
         <input id="accFollowing" placeholder="عدد من تتابعهم" style="flex:1;">
@@ -590,7 +592,7 @@
 
   function clearAccountNewsCache() {
     Object.keys(localStorage).forEach(key => {
-      if (key.startsWith('news_cache_v9_account') || key === 'news_cache_v9_account') {
+      if (key.startsWith('news_cache_v10_account') || key === 'news_cache_v10_account') {
         localStorage.removeItem(key);
       }
     });
@@ -877,7 +879,7 @@
     }
   }
 
-  /* ====== الأخبار (مع تبويب أخبار حسابك) ====== */
+  /* ====== الأخبار ====== */
   function parseRssXml(xmlText, category, matchedLabel = "") {
     const parser = new DOMParser();
     const doc = parser.parseFromString(xmlText, "text/xml");
@@ -1559,13 +1561,11 @@ ${interestsText}
       document.getElementById('draftPlatform').value = d.platform;
     }
     document.getElementById('draftDateTime').value = d.scheduleTime || "";
-    // حذف النسخة القديمة بعد تحميلها للتعديل
     deleteDraft(id);
     switchContentSub('drafts', document.querySelectorAll('#contentSubTabs .chip')[2]);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  /* ====== التنبيهات والمواعيد ====== */
   function requestNotifPermission() {
     const st = document.getElementById('notifStatus');
     if (!("Notification" in window)) {
@@ -1602,7 +1602,7 @@ ${interestsText}
     if (changed) persistDrafts();
   }
 
-  /* ====== التحليلات والإحصائيات ====== */
+  /* ====== التحليلات ====== */
   function loadAnalytics() {
     try {
       const saved = JSON.parse(localStorage.getItem("user_analytics_v1") || "[]");
@@ -1642,12 +1642,6 @@ ${interestsText}
     alert("✅ تمت إضافة المنشور إلى لوحة التحليلات");
   }
 
-  function calcEngagement(item) {
-    const interactions = item.likes + item.comments + item.shares;
-    if (item.views > 0) return (interactions / item.views) * 100;
-    return interactions;
-  }
-
   function renderAnalytics() {
     const sumBox = document.getElementById('analyticsSummary');
     const listBox = document.getElementById('analyticsList');
@@ -1669,7 +1663,6 @@ ${interestsText}
     const totalInteractions = totalLikes + totalComments + totalShares;
     const avgEng = totalViews > 0 ? ((totalInteractions / totalViews) * 100).toFixed(2) : totalInteractions.toFixed(0);
 
-    // تجميع حسب نوع المحتوى
     const byType = {};
     data.forEach(d => {
       const key = d.type || "غير محدد";
@@ -1688,7 +1681,6 @@ ${interestsText}
 
     const maxTypeEng = Math.max(...typeRows.map(r => r.eng), 1);
 
-    // تجميع حسب المنصة
     const byPlat = {};
     data.forEach(d => {
       const key = d.platform || "غير محدد";
@@ -1901,8 +1893,62 @@ ${state.engagement || "لم يدخل بيانات تفاعل"}
   document.getElementById('anaDate').value = new Date().toISOString().slice(0, 10);
   loadNews(false);
 
-  // فحص مواعيد النشر كل دقيقة
   setInterval(checkDraftReminders, 60000);
+
+  /* ===== PWA: تسجيل Service Worker ===== */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(console.error);
+    });
+  }
+
+  /* ===== PWA: زر التثبيت ===== */
+  let deferredInstall = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstall = e;
+    const b = document.getElementById('installBanner');
+    if (b) b.style.display = 'block';
+  });
+  function installApp() {
+    if (!deferredInstall) {
+      return alert('التثبيت غير متاح حالياً. جرّب من قائمة المتصفح (⋮) → «إضافة إلى الشاشة الرئيسية»');
+    }
+    deferredInstall.prompt();
+    deferredInstall.userChoice.then((choice) => {
+      if (choice.outcome === 'accepted') {
+        const b = document.getElementById('installBanner');
+        if (b) b.style.display = 'none';
+      }
+      deferredInstall = null;
+    });
+  }
+  function dismissInstallBanner() {
+    const b = document.getElementById('installBanner');
+    if (b) b.style.display = 'none';
+  }
+
+  /* ===== PWA: استقبال المحتوى من المشاركة (Share Target) ===== */
+  (function handlePendingShare() {
+    const txt = localStorage.getItem('pending_share_text');
+    const when = Number(localStorage.getItem('pending_share_time') || 0);
+    if (txt && txt.trim() && (Date.now() - when < 5 * 60 * 1000)) {
+      localStorage.removeItem('pending_share_text');
+      localStorage.removeItem('pending_share_time');
+      const input = document.getElementById('newsInput');
+      if (input) {
+        input.value = txt.trim();
+        switchTab('verify');
+        setTimeout(() => {
+          const notice = document.createElement('div');
+          notice.className = 'ok-box';
+          notice.style.marginBottom = '8px';
+          notice.innerText = '✅ تم استقبال المحتوى من المشاركة. اضغط «تحليل الخبر» للتحقق منه.';
+          input.parentElement.insertBefore(notice, input);
+        }, 150);
+      }
+    }
+  })();
 </script>
 </body>
 </html>
