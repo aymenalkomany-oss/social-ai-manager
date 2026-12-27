@@ -9,60 +9,65 @@
       --bg: #0f172a; --card: #1e293b; --card2: #162033;
       --text: #f8fafc; --muted: #94a3b8; --primary: #3b82f6;
       --accent: #0ea5e9; --success: #22c55e; --border: #334155;
+      --warn: #f59e0b; --danger: #ef4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 78px; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 82px; }
     header {
-      background: #1e293b; padding: 13px 15px; text-align: center;
-      font-size: 19px; font-weight: bold; border-bottom: 1px solid var(--border);
+      background: #1e293b; padding: 12px 14px; text-align: center;
+      font-size: 18px; font-weight: bold; border-bottom: 1px solid var(--border);
       position: sticky; top: 0; z-index: 20;
     }
-    .container { padding: 12px; max-width: 700px; margin: auto; }
+    .container { padding: 11px; max-width: 720px; margin: auto; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
     .card {
-      background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px;
+      background: var(--card); border-radius: 12px; padding: 13px; margin-bottom: 12px;
       border: 1px solid var(--border);
     }
-    h2 { font-size: 17px; margin-bottom: 10px; color: #e2e8f0; }
+    h2 { font-size: 16px; margin-bottom: 9px; color: #e2e8f0; }
+    h3 { font-size: 14px; margin: 8px 0 6px; color: #cbd5e1; }
     textarea, input, select {
       width: 100%; background: #0f172a; color: var(--text);
-      border: 1px solid #475569; border-radius: 8px; padding: 11px;
-      font-size: 15px; margin-bottom: 10px;
+      border: 1px solid #475569; border-radius: 8px; padding: 10px;
+      font-size: 14.5px; margin-bottom: 9px;
     }
-    textarea { min-height: 95px; resize: vertical; }
+    textarea { min-height: 88px; resize: vertical; }
     button {
       background: var(--primary); color: white; border: none;
-      padding: 11px 12px; border-radius: 8px; font-size: 15px; font-weight: bold;
+      padding: 10px 12px; border-radius: 8px; font-size: 14.5px; font-weight: bold;
       cursor: pointer;
     }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .w100 { width: 100%; margin-bottom: 8px; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .w100 { width: 100%; margin-bottom: 7px; }
     .btn-accent { background: var(--accent); }
     .btn-secondary { background: #475569; }
     .btn-success { background: #15803d; }
-    .btn-sm { padding: 7px 10px; font-size: 13px; border-radius: 7px; width: auto; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn-danger { background: #b91c1c; }
+    .btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: 7px; width: auto; }
+    .row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
     .result {
       background: #0f172a; border-right: 4px solid var(--primary);
-      padding: 12px; border-radius: 8px; margin-top: 10px;
-      line-height: 1.7; font-size: 15px;
+      padding: 12px; border-radius: 8px; margin-top: 9px;
+      line-height: 1.75; font-size: 14.5px;
       word-wrap: break-word; overflow-wrap: break-word;
     }
     .result strong { color: #93c5fd; }
-    .hint { font-size: 13px; color: var(--muted); margin-bottom: 8px; line-height: 1.6; }
-    .news-item {
+    .hint { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; line-height: 1.6; }
+    .news-item, .account-item {
       background: var(--card2); border: 1px solid var(--border);
       border-radius: 10px; padding: 11px; margin-bottom: 10px;
     }
-    .news-title { font-size: 15px; font-weight: bold; line-height: 1.55; margin-bottom: 6px; color: #f1f5f9; }
-    .news-meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
-    .badge { display: inline-block; background: #1d4ed8; color: #dbeafe; border-radius: 999px; padding: 2px 9px; font-size: 11px; }
+    .news-title { font-size: 14.8px; font-weight: bold; line-height: 1.55; margin-bottom: 6px; color: #f1f5f9; }
+    .news-meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+    .badge { display: inline-block; background: #1d4ed8; color: #dbeafe; border-radius: 999px; padding: 2px 8px; font-size: 11px; }
+    .badge-match { background: #166534; color: #bbf7d0; }
     .badge-trend { background: #7c2d12; color: #fed7aa; }
+    .badge-platform { background: #4c1d95; color: #ede9fe; }
     .news-actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .news-actions a {
-      text-decoration: none; color: #93c5fd; font-size: 13px;
-      padding: 6px 10px; border: 1px solid #3b82f6; border-radius: 7px;
+      text-decoration: none; color: #93c5fd; font-size: 12.5px;
+      padding: 6px 9px; border: 1px solid #3b82f6; border-radius: 7px;
       display: inline-block;
     }
     .trend-item {
@@ -71,12 +76,13 @@
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
     .trend-info { flex: 1; min-width: 0; }
-    .trend-word { font-size: 15px; font-weight: bold; margin-bottom: 4px; }
+    .trend-word { font-size: 14.5px; font-weight: bold; margin-bottom: 4px; }
     .trend-samples { font-size: 12px; color: var(--muted); line-height: 1.5; }
     .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
     .chip {
       background: #1e293b; color: #cbd5e1; border: 1px solid #475569;
-      padding: 6px 12px; border-radius: 999px; font-size: 13px; cursor: pointer;
+      padding: 6px 11px; border-radius: 999px; font-size: 12.5px; cursor: pointer;
+      user-select: none;
     }
     .chip.active { background: var(--primary); color: white; border-color: var(--primary); }
     .nav {
@@ -84,13 +90,17 @@
       display: flex; border-top: 1px solid var(--border); z-index: 30;
     }
     .nav button {
-      flex: 1; background: none; border-radius: 0; padding: 11px 3px;
-      font-size: 12px; color: var(--muted); margin: 0; font-weight: 600;
+      flex: 1; background: none; border-radius: 0; padding: 9px 2px;
+      font-size: 11px; color: var(--muted); margin: 0; font-weight: 600;
     }
     .nav button.active { color: #60a5fa; border-top: 3px solid #3b82f6; background: #162033; }
-    .spinner-text { color: var(--muted); font-size: 14px; text-align: center; padding: 15px; }
-    .error-box { color: #fca5a5; background: #450a0a; border: 1px solid #7f1d1d; padding: 10px; border-radius: 8px; margin-top: 8px; font-size: 14px; line-height: 1.6; }
-    .ok-box { color: #86efac; background: #052e16; border: 1px solid #166534; padding: 10px; border-radius: 8px; margin-top: 8px; font-size: 14px; line-height: 1.6; }
+    .spinner-text { color: var(--muted); font-size: 13.5px; text-align: center; padding: 14px; }
+    .error-box { color: #fca5a5; background: #450a0a; border: 1px solid #7f1d1d; padding: 10px; border-radius: 8px; margin-top: 8px; font-size: 13.5px; line-height: 1.6; }
+    .ok-box { color: #86efac; background: #052e16; border: 1px solid #166534; padding: 10px; border-radius: 8px; margin-top: 8px; font-size: 13.5px; line-height: 1.6; }
+    .info-box { color: #bae6fd; background: #082f49; border: 1px solid #075985; padding: 10px; border-radius: 8px; margin-bottom: 10px; font-size: 12.5px; line-height: 1.6; }
+    .account-head { display: flex; justify-content: space-between; align-items: start; gap: 8px; margin-bottom: 6px; }
+    .account-name { font-weight: bold; font-size: 15px; }
+    .account-meta { font-size: 12px; color: var(--muted); line-height: 1.5; margin-bottom: 8px; }
   </style>
 </head>
 <body>
@@ -99,11 +109,11 @@
 
 <div class="container">
 
-  <!-- تبويب الأخبار -->
+  <!-- 1. تبويب الأخبار -->
   <div id="tab-news" class="tab-content active">
     <div class="card">
-      <h2>📰 الأخبار اليومية الحقيقية</h2>
-      <p class="hint">تُجلب من Google News RSS مع اسم المصدر الحقيقي. اضغط أي خبر لاقتراح منشور أو التحقق منه.</p>
+      <h2>📰 الأخبار اليومية المخصصة</h2>
+      <p class="hint">تُجلب من Google News RSS وتُرتّب حسب اهتماماتك وحساباتك.</p>
       <div class="chips" id="newsCategoryChips">
         <button class="chip active" onclick="selectNewsCategory('top', this)">أهم الأخبار</button>
         <button class="chip" onclick="selectNewsCategory('world', this)">العالم</button>
@@ -112,7 +122,7 @@
       </div>
       <div class="row">
         <button class="btn-accent btn-sm" onclick="loadNews(true)">🔄 تحديث الأخبار</button>
-        <button id="briefingBtn" class="btn-success btn-sm" onclick="dailyBriefing(this)">📝 تلخيص سريع بالذكاء الاصطناعي</button>
+        <button id="briefingBtn" class="btn-success btn-sm" onclick="dailyBriefing(this)">📝 تلخيص مخصص لاهتماماتي</button>
       </div>
     </div>
 
@@ -124,11 +134,11 @@
     </div>
   </div>
 
-  <!-- تبويب الترندات -->
+  <!-- 2. تبويب الترندات -->
   <div id="tab-trends" class="tab-content">
     <div class="card">
       <h2>🔥 الترندات الحالية</h2>
-      <p class="hint">يحلل تكرار الكلمات في عناوين الأخبار من 4 أقسام لاستخراج الأكثر تداولاً.</p>
+      <p class="hint">يحلل تكرار الكلمات في عناوين الأخبار لاستخراج الموضوعات الأكثر تداولاً.</p>
       <button class="btn-accent w100" onclick="loadTrends(true)">🔄 تحديث الترندات</button>
     </div>
     <div id="trendsList">
@@ -136,7 +146,7 @@
     </div>
   </div>
 
-  <!-- تبويب التحقق -->
+  <!-- 3. تبويب التحقق -->
   <div id="tab-verify" class="tab-content">
     <div class="card">
       <h2>🔍 التحقق من الأخبار</h2>
@@ -148,27 +158,84 @@
     <button id="copyVerifyBtn" class="w100 btn-accent" style="display:none; margin-top:8px;" onclick="copyText('verifyResult')">📋 نسخ النتيجة</button>
   </div>
 
-  <!-- تبويب اقتراح منشور -->
+  <!-- 4. تبويب اقتراح أفكار المحتوى -->
   <div id="tab-suggest" class="tab-content">
     <div class="card">
-      <h2>✍️ ماذا أنشر اليوم؟</h2>
-      <p class="hint">اقتراحات جاهزة للنشر مبنية على اهتمامك والترندات الحالية.</p>
+      <h2>💡 أفكار محتوى تنفيذية</h2>
+      <p class="hint">يقترح أفكاراً مثل: صورة شخصية + كلام، تصميم، صوت مع صورة، إعادة نشر مع تعليق... مبنية على اهتماماتك وحساباتك والترندات.</p>
       <select id="platformSelect">
-        <option value="منصة X (تويتر) - منشور قصير وجذاب">منصة X (تويتر)</option>
-        <option value="فيسبوك - منشور اجتماعي متوسط">فيسبوك</option>
+        <option value="X (تويتر) - منشور قصير وجذاب">منصة X (تويتر)</option>
+        <option value="فيسبوك - منشور اجتماعي">فيسبوك</option>
+        <option value="كلتا المنصتين معاً">كلتا المنصتين معاً</option>
       </select>
-      <input id="topicInput" placeholder="موضوع أو اهتمام (اختياري)">
-      <button id="suggestBtn" class="w100" onclick="suggestPosts(this)">اقترح لي منشورات جاهزة</button>
+      <select id="formatSelect">
+        <option value="تلقائي / أنسب نوع للموضوع">نوع المحتوى: تلقائي</option>
+        <option value="صورة شخصية + كلام مباشر (سيلفي/ريلز/ستوري)">صورة شخصية + كلام</option>
+        <option value="تصميم أو صورة + نص مكتوب">صورة/تصميم + نص</option>
+        <option value="مقطع صوتي أو تسجيل صوتي على صورة">صوت على صورة</option>
+        <option value="فيديو قصير (تيك توك/ريلز)">فيديو قصير</option>
+        <option value="منشور نصي تحليلي">منشور نصي</option>
+        <option value="إعادة نشر خبر مع تعليق">إعادة نشر مع تعليق</option>
+      </select>
+      <input id="topicInput" placeholder="موضوع محدد (اختياري - أو اختر من الأخبار/الترندات)">
+      <button id="suggestBtn" class="w100" onclick="suggestPosts(this)">اقترح لي 3 أفكار تنفيذية</button>
     </div>
     <div id="suggestResult" class="result" style="display:none;"></div>
-    <button id="copySuggestBtn" class="w100 btn-accent" style="display:none; margin-top:8px;" onclick="copyText('suggestResult')">📋 نسخ الاقتراحات</button>
+    <button id="copySuggestBtn" class="w100 btn-accent" style="display:none; margin-top:8px;" onclick="copyText('suggestResult')">📋 نسخ الأفكار</button>
   </div>
 
-  <!-- تبويب الإعدادات -->
+  <!-- 5. تبويب حساباتي واهتماماتي -->
+  <div id="tab-accounts" class="tab-content">
+    <div class="card">
+      <h2>🎯 اهتماماتي (تخصيص ذكي)</h2>
+      <p class="hint">اختر المجالات التي تهمك لتخصيص الأخبار والاقتراحات:</p>
+      <div class="chips" id="interestChips"></div>
+      <div class="row">
+        <input id="customInterestInput" placeholder="أضف اهتماماً مخصصاً..." style="flex:1; min-width:150px; margin-bottom:0;">
+        <button class="btn-accent btn-sm" onclick="addCustomInterest()">إضافة</button>
+      </div>
+      <button class="w100" style="margin-top:9px;" onclick="saveInterests()">💾 حفظ الاهتمامات</button>
+      <div id="interestStatus" class="hint"></div>
+    </div>
+
+    <div class="card">
+      <h2>🔗 إدارة حساباتي</h2>
+      <div class="info-box">
+        💡 ملاحظة تقنية: القراءة التلقائية لتغذية X/فيسبوك الخاصة تتطلب موافقة API رسمية وسيرفر خلفي. في هذه النسخة السحابية المجانية، يخزن التطبيق ملفات حساباتك، يحلل استراتيجيتها بالذكاء الاصطناعي، ويطابق الأخبار العامة مع مجالك، مع إمكانية لصق أي منشور من حسابك لتحليله.
+      </div>
+      <select id="accPlatform">
+        <option value="X (تويتر)">X (تويتر)</option>
+        <option value="فيسبوك">فيسبوك</option>
+      </select>
+      <input id="accName" placeholder="اسم الحساب أو الصفحة">
+      <input id="accHandle" placeholder="المعرّف @username أو رابط الحساب">
+      <input id="accNiche" placeholder="مجال الحساب (مثال: أخبار تقنية، رياضة، تحليل سياسي)">
+      <input id="accFollowers" placeholder="عدد المتابعين (اختياري)">
+      <button class="w100" onclick="addAccount()">➕ إضافة الحساب</button>
+      <div id="accountsList"></div>
+    </div>
+
+    <div class="card">
+      <h2>🧠 محلل استراتيجية الحسابات</h2>
+      <p class="hint">يحلل حساباتك واهتماماتك ويقترح خطة محتوى وأفضل أوقات نشر.</p>
+      <button class="btn-success w100" onclick="analyzeMyAccounts(this)">تحليل حساباتي بالذكاء الاصطناعي</button>
+      <div id="accountAnalysisResult" class="result" style="display:none;"></div>
+    </div>
+
+    <div class="card">
+      <h2>📋 تحليل منشور من حسابي</h2>
+      <p class="hint">الصق منشوراً أو فكرة من حسابك لتحليلها وتحويلها لأفكار أفضل:</p>
+      <textarea id="myPostInput" placeholder="الصق نص منشورك الأخير أو موضوعاً تفكر بنشره..."></textarea>
+      <button class="btn-accent w100" onclick="analyzeMyPost(this)">تحليل وتحسين المنشور</button>
+      <div id="myPostResult" class="result" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- 6. تبويب الإعدادات -->
   <div id="tab-settings" class="tab-content">
     <div class="card">
       <h2>⚙️ الإعدادات ومفتاح API</h2>
-      <p class="hint">ضع مفتاح Google Gemini API المجاني هنا (يُحفظ على جهازك فقط ولا يُرفع إلى GitHub):</p>
+      <p class="hint">مفتاح Google Gemini API (يُحفظ على جهازك فقط):</p>
       <input id="apiKeyInput" type="password" placeholder="AIza...">
       <button class="w100" onclick="saveKey()">حفظ المفتاح</button>
       <button class="btn-accent w100" onclick="testConnection(this)">🧪 اختبار الاتصال</button>
@@ -177,7 +244,7 @@
     </div>
     <div class="card">
       <h2>🧹 الصيانة</h2>
-      <button class="btn-secondary w100" onclick="clearCache()">مسح الكاش والأخبار المحفوظة</button>
+      <button class="btn-secondary w100" onclick="clearCache()">مسح كاش الأخبار</button>
     </div>
   </div>
 
@@ -188,19 +255,23 @@
   <button id="nav-trends" onclick="switchTab('trends')">الترندات</button>
   <button id="nav-verify" onclick="switchTab('verify')">تحقق</button>
   <button id="nav-suggest" onclick="switchTab('suggest')">اقترح لي</button>
+  <button id="nav-accounts" onclick="switchTab('accounts')">حساباتي</button>
   <button id="nav-settings" onclick="switchTab('settings')">الإعدادات</button>
 </div>
 
 <script>
-  // النماذج المؤكدة والمستقرة (بدون 2.5-flash الموقوف)
   const STABLE_MODELS = [
-    "gemini-3-flash-preview",     // الأفضل والأسرع حالياً
-    "gemini-3.5-flash-lite",      // بديل خفيف
-    "gemini-3.6-flash",           // بديل متوسط
-    "gemini-3.7-flash"            // بديل سريع
+    "gemini-3-flash-preview",
+    "gemini-3.5-flash-lite",
+    "gemini-3.6-flash",
+    "gemini-3.7-flash"
   ];
+  const AI_TIMEOUT_MS = 60000;
 
-  const AI_TIMEOUT_MS = 60000; // 60 ثانية مهلة
+  const DEFAULT_INTERESTS = [
+    "سياسة", "اقتصاد", "تقنية", "ذكاء اصطناعي", "رياضة",
+    "مجتمع", "صحة", "تعليم", "ريادة أعمال", "ثقافة وفن"
+  ];
 
   const FEEDS = {
     top: "https://news.google.com/rss?hl=ar&gl=SA&ceid=SA:ar",
@@ -225,7 +296,10 @@
     currentCategory: "top",
     newsByCategory: {},
     trends: [],
-    allTitles: []
+    allTitles: [],
+    interests: [],
+    allInterests: [...DEFAULT_INTERESTS],
+    accounts: []
   };
 
   function switchTab(name) {
@@ -238,8 +312,138 @@
 
     if (name === 'news' && !state.newsByCategory[state.currentCategory]) loadNews(false);
     if (name === 'trends' && state.trends.length === 0) loadTrends(false);
+    if (name === 'accounts') renderAccounts();
   }
 
+  /* ====== الاهتمامات والحسابات (localStorage) ====== */
+  function loadInterests() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("user_interests") || "[]");
+      state.interests = Array.isArray(saved) ? saved : [];
+      const custom = JSON.parse(localStorage.getItem("user_custom_interests") || "[]");
+      state.allInterests = [...new Set([...DEFAULT_INTERESTS, ...custom])];
+    } catch {
+      state.interests = [];
+    }
+    renderInterestChips();
+  }
+
+  function renderInterestChips() {
+    const box = document.getElementById('interestChips');
+    box.innerHTML = state.allInterests.map(item => `
+      <span class="chip ${state.interests.includes(item) ? 'active' : ''}" onclick="toggleInterest('${item.replace(/'/g, "\\'")}', this)">
+        ${escapeHtml(item)}
+      </span>
+    `).join("");
+  }
+
+  function toggleInterest(item, el) {
+    if (state.interests.includes(item)) {
+      state.interests = state.interests.filter(x => x !== item);
+      el.classList.remove('active');
+    } else {
+      state.interests.push(item);
+      el.classList.add('active');
+    }
+  }
+
+  function addCustomInterest() {
+    const input = document.getElementById('customInterestInput');
+    const val = input.value.trim();
+    if (!val) return;
+    if (!state.allInterests.includes(val)) {
+      state.allInterests.push(val);
+      const custom = [...new Set([...state.allInterests.filter(x => !DEFAULT_INTERESTS.includes(x))])];
+      localStorage.setItem("user_custom_interests", JSON.stringify(custom));
+    }
+    if (!state.interests.includes(val)) state.interests.push(val);
+    input.value = "";
+    renderInterestChips();
+    document.getElementById('interestStatus').innerText = "اضغط «حفظ الاهتمامات» لتثبيت التغييرات.";
+  }
+
+  function saveInterests() {
+    localStorage.setItem("user_interests", JSON.stringify(state.interests));
+    document.getElementById('interestStatus').innerText =
+      state.interests.length ? `✅ تم حفظ ${state.interests.length} اهتمامات` : "⚠️ لم تختر أي اهتمام";
+    if (state.newsByCategory[state.currentCategory]) {
+      renderNews(state.newsByCategory[state.currentCategory]);
+    }
+  }
+
+  function loadAccounts() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("user_accounts") || "[]");
+      state.accounts = Array.isArray(saved) ? saved : [];
+    } catch { state.accounts = []; }
+  }
+
+  function addAccount() {
+    const platform = document.getElementById('accPlatform').value;
+    const name = document.getElementById('accName').value.trim();
+    const handle = document.getElementById('accHandle').value.trim();
+    const niche = document.getElementById('accNiche').value.trim();
+    const followers = document.getElementById('accFollowers').value.trim();
+
+    if (!name || !handle) return alert("أدخل اسم الحساب والمعرّف أو الرابط");
+
+    state.accounts.push({ id: Date.now(), platform, name, handle, niche, followers });
+    localStorage.setItem("user_accounts", JSON.stringify(state.accounts));
+    document.getElementById('accName').value = "";
+    document.getElementById('accHandle').value = "";
+    document.getElementById('accNiche').value = "";
+    document.getElementById('accFollowers').value = "";
+    renderAccounts();
+  }
+
+  function deleteAccount(id) {
+    state.accounts = state.accounts.filter(a => a.id !== id);
+    localStorage.setItem("user_accounts", JSON.stringify(state.accounts));
+    renderAccounts();
+  }
+
+  function renderAccounts() {
+    const box = document.getElementById('accountsList');
+    if (!state.accounts.length) {
+      box.innerHTML = `<div class="hint">لم تضف حسابات بعد.</div>`;
+      return;
+    }
+    box.innerHTML = state.accounts.map(acc => {
+      const isUrl = /^https?:\/\//i.test(acc.handle);
+      const profileUrl = isUrl
+        ? acc.handle
+        : (acc.platform.includes("X")
+          ? `https://x.com/${acc.handle.replace(/^@/, '')}`
+          : `https://facebook.com/${acc.handle.replace(/^@/, '')}`);
+      return `
+        <div class="account-item">
+          <div class="account-head">
+            <div>
+              <div class="account-name">${escapeHtml(acc.name)}</div>
+              <span class="badge badge-platform">${escapeHtml(acc.platform)}</span>
+            </div>
+            <button class="btn-danger btn-sm" onclick="deleteAccount(${acc.id})">حذف</button>
+          </div>
+          <div class="account-meta">
+            المعرّف: ${escapeHtml(acc.handle)}${acc.niche ? ` • المجال: ${escapeHtml(acc.niche)}` : ""}${acc.followers ? ` • المتابعون: ${escapeHtml(acc.followers)}` : ""}
+          </div>
+          <div class="row">
+            <a href="${escapeHtml(profileUrl)}" target="_blank" rel="noopener" style="text-decoration:none;color:#93c5fd;font-size:12.5px;border:1px solid #3b82f6;padding:6px 9px;border-radius:7px;">🔗 فتح الحساب</a>
+            <button class="btn-accent btn-sm" onclick="prefillSuggestForAccount(${acc.id})">💡 اقترح محتوى لهذا الحساب</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function prefillSuggestForAccount(id) {
+    const acc = state.accounts.find(a => a.id === id);
+    if (!acc) return;
+    document.getElementById('topicInput').value = `محتوى مناسب لحساب ${acc.name} في مجال ${acc.niche || "العام"}`;
+    switchTab('suggest');
+  }
+
+  /* ====== أدوات عامة ====== */
   function getKey() { return localStorage.getItem('gemini_key') || ''; }
 
   function saveKey() {
@@ -261,7 +465,7 @@
       if (key.startsWith('news_cache_')) localStorage.removeItem(key);
     });
     state.newsByCategory = {}; state.trends = []; state.allTitles = [];
-    alert("✅ تم مسح الكاش");
+    alert("✅ تم مسح كاش الأخبار");
   }
 
   function escapeHtml(str) {
@@ -302,20 +506,13 @@
     }
   }
 
-  /* ====== استدعاء Gemini بشكل موثوق ====== */
+  /* ====== محرك Gemini ====== */
   async function tryModelOnce(model, key, prompt) {
     const body = {
       contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: {
-        maxOutputTokens: 1024
-        // ملاحظة: لا نضع temperature لتجنب الأخطاء مع 3.5-flash-lite
-      }
+      generationConfig: { maxOutputTokens: 1200 }
     };
-
-    // إضافة thinking_level منخفض لتسريع الاستجابة للنماذج الحديثة
-    if (model.includes("3.")) {
-      body.generationConfig.thinking_level = "MINIMAL";
-    }
+    if (model.includes("3.")) body.generationConfig.thinking_level = "MINIMAL";
 
     const res = await fetchWithTimeout(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
@@ -335,22 +532,15 @@
       const err = new Error(msg);
       err.status = res.status;
       err.isHighDemand = res.status === 503 || res.status === 429 || /high demand|overloaded|try again later/i.test(msg);
-      err.isModelGone = res.status === 404 || /no longer available|not found|not supported/i.test(msg);
       throw err;
     }
 
-    if (data.promptFeedback?.blockReason) {
-      throw new Error("تم حظر المحتوى (" + data.promptFeedback.blockReason + ")");
-    }
-
+    if (data.promptFeedback?.blockReason) throw new Error("تم حظر المحتوى (" + data.promptFeedback.blockReason + ")");
     const candidate = data.candidates?.[0];
-    if (candidate?.finishReason === "SAFETY") {
-      throw new Error("المحتوى حساس ورفض النموذج تحليله.");
-    }
+    if (candidate?.finishReason === "SAFETY") throw new Error("المحتوى حساس ورفض النموذج تحليله.");
 
     const parts = candidate?.content?.parts || [];
     const text = parts.filter(p => !p.thought).map(p => p.text || "").join("").trim();
-
     if (text) return text;
     throw new Error("لم يُرجع النموذج نصاً.");
   }
@@ -362,7 +552,6 @@
       switchTab('settings');
       return null;
     }
-
     const start = Date.now();
     let currentModel = STABLE_MODELS[0];
     const errors = [];
@@ -378,25 +567,19 @@
         currentModel = model;
         try {
           if (onStatus) onStatus(`جاري الاتصال بـ ${model}...`);
-          const text = await tryModelOnce(model, key, prompt);
-          return text;
+          return await tryModelOnce(model, key, prompt);
         } catch (e) {
-          const shortMsg = e.name === "AbortError"
-            ? `انتهت المهلة (${AI_TIMEOUT_MS / 1000} ث)`
-            : (e.isHighDemand ? "ضغط مؤقت" : e.message);
+          const shortMsg = e.name === "AbortError" ? `انتهت المهلة` : (e.isHighDemand ? "ضغط مؤقت" : e.message);
           errors.push(`${model}: ${shortMsg}`);
-          if (e.isHighDemand && i < STABLE_MODELS.length - 1) {
-            await new Promise(r => setTimeout(r, 1000));
-          }
+          if (e.isHighDemand && i < STABLE_MODELS.length - 1) await new Promise(r => setTimeout(r, 800));
         }
       }
-      throw new Error("تعذر الحصول على رد من الذكاء الاصطناعي.\n" + errors.slice(0, 3).join("\n"));
+      throw new Error("تعذر الحصول على رد.\n" + errors.slice(0, 3).join("\n"));
     } finally {
       clearInterval(timer);
     }
   }
 
-  /* ====== اختبار الاتصال ====== */
   async function testConnection(btn) {
     const key = getKey();
     const box = document.getElementById('testResult');
@@ -404,15 +587,12 @@
       box.innerHTML = `<div class="error-box">⚠️ أدخل مفتاح API واحفظه أولاً.</div>`;
       return;
     }
-
     if (btn) { btn.disabled = true; btn.innerText = "جاري اختبار الاتصال..."; }
     box.innerHTML = `<div class="spinner-text">جاري الاتصال بالنموذج...</div>`;
-
     try {
       const result = await callGemini("اكتب كلمة واحدة فقط: جاهز", (st) => {
         box.innerHTML = `<div class="spinner-text">${escapeHtml(st)}</div>`;
       });
-
       box.innerHTML = `<div class="ok-box">✅ الاتصال ناجح!<br>الرد: ${escapeHtml(result || "")}</div>`;
     } catch (e) {
       box.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`;
@@ -421,7 +601,7 @@
     }
   }
 
-  /* ====== جلب الأخبار ====== */
+  /* ====== الأخبار ====== */
   function parseRssXml(xmlText, category) {
     const parser = new DOMParser();
     const doc = parser.parseFromString(xmlText, "text/xml");
@@ -442,14 +622,12 @@
   }
 
   async function fetchRssFeed(category) {
-    const cacheKey = `news_cache_v6_${category}`;
+    const cacheKey = `news_cache_v7_${category}`;
     const cachedRaw = localStorage.getItem(cacheKey);
     if (cachedRaw) {
       try {
         const cached = JSON.parse(cachedRaw);
-        if (cached?.timestamp && (Date.now() - cached.timestamp < 10 * 60 * 1000) && cached.items?.length) {
-          return cached.items;
-        }
+        if (cached?.timestamp && (Date.now() - cached.timestamp < 10 * 60 * 1000) && cached.items?.length) return cached.items;
       } catch {}
     }
 
@@ -465,7 +643,6 @@
       try {
         const res = await fetchWithTimeout(proxy.url, {}, 15000);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
         if (proxy.type === 'xml') {
           const text = await res.text();
           if (!text.includes("<item")) throw new Error("استجابة غير صالحة");
@@ -512,6 +689,16 @@
     return `قبل ${Math.floor(hours / 24)} يوم`;
   }
 
+  function matchesInterests(title) {
+    if (!state.interests.length) return false;
+    const t = title.toLowerCase();
+    return state.interests.some(interest => {
+      const cleanInterest = interest.toLowerCase().replace(/[إأآا]/g, "ا");
+      const cleanTitle = t.replace(/[إأآآ]/g, "ا");
+      return cleanTitle.includes(cleanInterest);
+    });
+  }
+
   function selectNewsCategory(cat, chipEl) {
     state.currentCategory = cat;
     document.querySelectorAll('#newsCategoryChips .chip').forEach(c => c.classList.remove('active'));
@@ -525,12 +712,12 @@
     const listEl = document.getElementById('newsList');
     listEl.innerHTML = `<div class="spinner-text">جاري جلب أخبار «${CATEGORY_LABELS[cat]}»...</div>`;
     if (forceRefresh) {
-      localStorage.removeItem(`news_cache_v6_${cat}`);
+      localStorage.removeItem(`news_cache_v7_${cat}`);
       delete state.newsByCategory[cat];
     }
     try {
       const items = await fetchRssFeed(cat);
-      state.newsByCategory[cat] = items.slice(0, 20);
+      state.newsByCategory[cat] = items.slice(0, 22);
       state.allTitles = [...new Set([...state.allTitles, ...items.map(i => i.title)])];
       renderNews(state.newsByCategory[cat]);
     } catch (e) {
@@ -544,20 +731,30 @@
       listEl.innerHTML = `<div class="spinner-text">لا توجد أخبار.</div>`;
       return;
     }
-    listEl.innerHTML = items.map((item, idx) => `
+    const sorted = [...items].sort((a, b) => {
+      const aMatch = matchesInterests(a.title) ? 1 : 0;
+      const bMatch = matchesInterests(b.title) ? 1 : 0;
+      return bMatch - aMatch;
+    });
+
+    listEl.innerHTML = sorted.map((item, idx) => {
+      const matched = matchesInterests(item.title);
+      return `
       <div class="news-item">
         <div class="news-title">${escapeHtml(item.title)}</div>
         <div class="news-meta">
           <span class="badge">${escapeHtml(item.source)}</span>
+          ${matched ? `<span class="badge badge-match">🎯 مطابق لاهتماماتك</span>` : ""}
           <span>${escapeHtml(timeAgo(item.pubDate))}</span>
         </div>
         <div class="news-actions">
           ${item.link ? `<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener">🔗 قراءة الخبر</a>` : ""}
-          <button class="btn-accent btn-sm" onclick="sendToSuggestByIndex(${idx})">✍️ اقترح منشوراً</button>
+          <button class="btn-accent btn-sm" onclick="sendToSuggestByIndex(${idx})">💡 اقترح فكرة</button>
           <button class="btn-secondary btn-sm" onclick="sendToVerifyByIndex(${idx})">🔍 تحقق منه</button>
         </div>
       </div>
-    `).join("");
+    `;
+    }).join("");
   }
 
   function sendToSuggestByIndex(idx) {
@@ -584,35 +781,33 @@
     setFormattedResult('briefingResult', "جاري الاتصال بالذكاء الاصطناعي...");
     copyBtn.style.display = 'none';
 
-    const headlinesText = items.slice(0, 5).map((it, i) =>
-      `${i + 1}. ${it.title} (${it.source})`
-    ).join("\n");
+    const interestsText = state.interests.length ? "اهتمامات المستخدم: " + state.interests.join("، ") : "";
+    const headlinesText = items.slice(0, 6).map((it, i) => `${i + 1}. ${it.title} (${it.source})`).join("\n");
 
     const prompt = `
-لخص هذه العناوين الإخبارية باختصار شديد باللغة العربية:
+لخص هذه العناوين الإخبارية بالعربية باختصار مفيد:
 ${headlinesText}
+${interestsText ? interestsText + "\nوركز أكثر على ما يطابق الاهتمامات." : ""}
 
 المطلوب:
 - أهم 4 عناوين مع المصدر.
-- تصنيف كل عنوان بكلمة واحدة (سياسة/اقتصاد/تقنية/مجتمع).
-- جملة واحدة عن الموضوع الأبرز.
-اكتب بنقاط مرقمة وبدون مقدمات وبدون رموز Markdown.
+- تصنيف كل عنوان بكلمة واحدة.
+- جملة عن الموضوع الأبرز.
+بدون مقدمات وبدون رموز Markdown.
 `;
 
     try {
       const result = await callGemini(prompt, (st) => setFormattedResult('briefingResult', st));
-      if (result) {
-        setFormattedResult('briefingResult', result);
-        copyBtn.style.display = 'block';
-      }
+      if (result) { setFormattedResult('briefingResult', result); copyBtn.style.display = 'block'; }
     } catch (e) {
       out.style.display = 'block';
       out.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`;
     } finally {
-      if (btn) { btn.disabled = false; btn.innerText = "📝 تلخيص سريع بالذكاء الاصطناعي"; }
+      if (btn) { btn.disabled = false; btn.innerText = "📝 تلخيص مخصص لاهتماماتي"; }
     }
   }
 
+  /* ====== الترندات ====== */
   function normalizeArabic(word) {
     return word.replace(/[\u064B-\u065F\u0670]/g, "")
       .replace(/[إأآا]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
@@ -665,9 +860,7 @@ ${headlinesText}
   async function loadTrends(forceRefresh) {
     const el = document.getElementById('trendsList');
     el.innerHTML = `<div class="spinner-text">جاري تحليل الترندات من الأخبار...</div>`;
-    if (forceRefresh) {
-      Object.keys(FEEDS).forEach(cat => localStorage.removeItem(`news_cache_v6_${cat}`));
-    }
+    if (forceRefresh) Object.keys(FEEDS).forEach(cat => localStorage.removeItem(`news_cache_v7_${cat}`));
     const categories = Object.keys(FEEDS);
     const settled = await Promise.allSettled(categories.map(cat => fetchRssFeed(cat)));
     const allTitles = [];
@@ -688,14 +881,14 @@ ${headlinesText}
       return;
     }
     el.innerHTML = `
-      <div class="hint">تم تحليل ${state.allTitles.length} عنواناً من ${categories.length} أقسام.</div>
+      <div class="hint">تم تحليل ${state.allTitles.length} عنواناً.</div>
       ${state.trends.map((t, idx) => `
         <div class="trend-item">
           <div class="trend-info">
             <div class="trend-word">${idx + 1}. ${escapeHtml(t.word)} <span class="badge badge-trend">${t.count} تكرار</span></div>
             <div class="trend-samples">${t.samples.map(s => "• " + escapeHtml(s)).join("<br>")}</div>
           </div>
-          <button class="btn-accent btn-sm" onclick="useTrend(${idx})">✍️ انشر عنه</button>
+          <button class="btn-accent btn-sm" onclick="useTrend(${idx})">💡 اقترح</button>
         </div>
       `).join("")}
     `;
@@ -708,6 +901,7 @@ ${headlinesText}
     switchTab('suggest');
   }
 
+  /* ====== التحقق ====== */
   async function verifyNews(btn) {
     const text = document.getElementById('newsInput').value.trim();
     if (!text) return alert("الصق نص الخبر أولاً");
@@ -718,15 +912,13 @@ ${headlinesText}
     copyBtn.style.display = 'none';
 
     const prompt = `
-أنت محلل تحقق من المعلومات. حلل النص التالي بموضوعية:
+حلل هذا الخبر بموضوعية:
 "${text}"
-
-أعطني:
 1. التصنيف: (مؤكد بأدلة موثوقة / صحيح جزئياً / مضلل أو مجتزأ / غير مثبت / معلومات خاطئة / لا توجد أدلة كافية)
-2. ملخص الخبر في 3 نقاط قصيرة.
+2. ملخص في 3 نقاط.
 3. أسباب التصنيف.
-4. ملاحظات هامة (غياب مصدر، مبالغة، اقتباس مجتزأ).
-اكتب بوضوح وبدون رموز Markdown.
+4. ملاحظات هامة.
+بدون رموز Markdown.
 `;
     try {
       const result = await callGemini(prompt, (st) => setFormattedResult('verifyResult', st));
@@ -739,31 +931,53 @@ ${headlinesText}
     }
   }
 
+  /* ====== اقتراح أفكار المحتوى التنفيذية ====== */
   async function suggestPosts(btn) {
     const platform = document.getElementById('platformSelect').value;
-    const topic = document.getElementById('topicInput').value.trim() || "مواضيع عامة مفيدة";
+    const format = document.getElementById('formatSelect').value;
+    const topic = document.getElementById('topicInput').value.trim() || "أفضل موضوع مناسب لي الآن";
+
     const out = document.getElementById('suggestResult');
     const copyBtn = document.getElementById('copySuggestBtn');
-    if (btn) { btn.disabled = true; btn.innerText = "جاري الاقتراح..."; }
-    setFormattedResult('suggestResult', "جاري توليد الأفكار...");
+    if (btn) { btn.disabled = true; btn.innerText = "جاري توليد الأفكار..."; }
+    setFormattedResult('suggestResult', "جاري التفكير في أفكار تنفيذية...");
     copyBtn.style.display = 'none';
 
-    const trendsText = state.trends.length
-      ? "أبرز الترندات الحالية: " + state.trends.slice(0, 5).map(t => t.word).join("، ")
-      : (state.allTitles.length ? "عناوين متداولة: " + state.allTitles.slice(0, 4).join(" | ") : "");
+    const interestsText = state.interests.length ? "اهتمامات المستخدم: " + state.interests.join("، ") : "";
+    const accountsText = state.accounts.length
+      ? "حسابات المستخدم: " + state.accounts.map(a => `${a.platform} (${a.name} - مجال: ${a.niche || "عام"})`).join(" | ")
+      : "";
+    const trendsText = state.trends.length ? "الترندات الحالية: " + state.trends.slice(0, 5).map(t => t.word).join("، ") : "";
 
     const prompt = `
-أنت مستشار محتوى لمنصات التواصل الاجتماعي.
-المنصة: ${platform}
+أنت مدير محتوى إبداعي لمنصات التواصل الاجتماعي.
+المنصة المستهدفة: ${platform}
+نوع المحتوى المطلوب: ${format}
 الموضوع: ${topic}
-${trendsText ? trendsText + "\n" : ""}
-اقترح فكرتي منشور جاهزتين للنشر، لكل فكرة:
-- عنوان جذاب
-- نص المنشور جاهزاً للنسخ
-- 3 هاشتاقات مناسبة
-- أفضل وقت للنشر
-اكتب بشكل مرتب وواضح وبدون رموز Markdown.
+${interestsText}
+${accountsText}
+${trendsText}
+
+اقترح 3 أفكار محتوى تنفيذية وليس مجرد نصوص. يجب أن تكون الفكرة عملية مثل:
+- "صور نفسك وتكلم عن..."
+- "نزّل هذه الصورة واكتب عليها..."
+- "انشر هذا الصوت على هذه الصورة..."
+- "أعد نشر هذا الخبر مع تعليق..."
+- "اصنع تصميم إنفوجرافيك يوضح..."
+
+لكل فكرة اكتب بالتنسيق التالي:
+الفكرة 1: [عنوان الفكرة التنفيذية]
+نوع التنفيذ: [صورة شخصية + كلام / تصميم / صوت على صورة / فيديو قصير / إعادة نشر مع تعليق / نص]
+ماذا تفعل بالضبط: [خطوة عملية واضحة]
+المرئي أو الصوت المقترح: [وصف الصورة أو التصميم أو الصوت]
+النص الجاهز للنشر: [نص كامل جاهز للنسخ]
+الهاشتاقات: [3 إلى 5]
+أفضل وقت للنشر: [وقت مقترح]
+لماذا هذه الفكرة: [سطر واحد]
+
+اكتب بالعربية وبوضوح وبدون رموز Markdown.
 `;
+
     try {
       const result = await callGemini(prompt, (st) => setFormattedResult('suggestResult', st));
       if (result) { setFormattedResult('suggestResult', result); copyBtn.style.display = 'block'; }
@@ -771,11 +985,88 @@ ${trendsText ? trendsText + "\n" : ""}
       out.style.display = 'block';
       out.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`;
     } finally {
-      if (btn) { btn.disabled = false; btn.innerText = "اقترح لي منشورات جاهزة"; }
+      if (btn) { btn.disabled = false; btn.innerText = "اقترح لي 3 أفكار تنفيذية"; }
     }
   }
 
+  /* ====== تحليل حساباتي واستراتيجيتها ====== */
+  async function analyzeMyAccounts(btn) {
+    const box = document.getElementById('accountAnalysisResult');
+    if (!state.accounts.length) return alert("أضف حساباً واحداً على الأقل أولاً");
+
+    if (btn) { btn.disabled = true; btn.innerText = "جاري تحليل الحسابات..."; }
+    setFormattedResult('accountAnalysisResult', "جاري تحليل حساباتك...");
+
+    const accs = state.accounts.map((a, i) =>
+      `${i + 1}. ${a.platform} - الاسم: ${a.name} - المعرّف: ${a.handle} - المجال: ${a.niche || "غير محدد"} - المتابعون: ${a.followers || "غير محدد"}`
+    ).join("\n");
+
+    const prompt = `
+أنت مستشار استراتيجي لمنصات التواصل الاجتماعي.
+هذه حسابات المستخدم:
+${accs}
+اهتماماته: ${state.interests.join("، ") || "غير محددة"}
+
+أعطني تحليلاً عملياً مختصراً:
+1. نقاط قوة كل حساب ونقطة تحسين واحدة.
+2. أفضل 3 محاور محتوى ينبغي التركيز عليها.
+3. نوع المحتوى الأفضل لكل منصة (صور شخصية مع كلام / تصميم / صوت / فيديو / إعادة نشر مع تعليق).
+4. أفضل أوقات نشر مقترحة.
+5. 3 أفكار محتوى فورية قابلة للتنفيذ هذا الأسبوع.
+
+بدون مقدمات طويلة وبدون رموز Markdown.
+`;
+
+    try {
+      const result = await callGemini(prompt, (st) => setFormattedResult('accountAnalysisResult', st));
+      if (result) setFormattedResult('accountAnalysisResult', result);
+    } catch (e) {
+      box.style.display = 'block';
+      box.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`;
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerText = "تحليل حساباتي بالذكاء الاصطناعي"; }
+    }
+  }
+
+  /* ====== تحليل منشور من حساب المستخدم ====== */
+  async function analyzeMyPost(btn) {
+    const text = document.getElementById('myPostInput').value.trim();
+    if (!text) return alert("الصق منشورك أولاً");
+    const box = document.getElementById('myPostResult');
+    if (btn) { btn.disabled = true; btn.innerText = "جاري التحليل..."; }
+    setFormattedResult('myPostResult', "جاري تحليل المنشور وتحسينه...");
+
+    const prompt = `
+أنت مدير محتوى خبير. حلل منشور المستخدم التالي:
+"${text}"
+
+اهتماماته: ${state.interests.join("، ") || "غير محددة"}
+حساباته: ${state.accounts.map(a => a.platform + " (" + (a.niche || "عام") + ")").join(" | ") || "غير محددة"}
+
+أعطني:
+1. تقييم سريع للمنشور (قوة / ضعف).
+2. نسخة محسنة من النص جاهزة للنشر.
+3. فكرة تنفيذية لتحويله لمحتوى أقوى (مثل صورة شخصية + كلام، أو صوت على صورة، أو تصميم).
+4. 3 هاشتاقات مناسبة.
+بدون رموز Markdown.
+`;
+
+    try {
+      const result = await callGemini(prompt, (st) => setFormattedResult('myPostResult', st));
+      if (result) setFormattedResult('myPostResult', result);
+    } catch (e) {
+      box.style.display = 'block';
+      box.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`;
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerText = "تحليل وتحسين المنشور"; }
+    }
+  }
+
+  /* ====== بدء التشغيل ====== */
   initSettings();
+  loadInterests();
+  loadAccounts();
+  renderAccounts();
   loadNews(false);
 </script>
 </body>
