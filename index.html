@@ -65,6 +65,7 @@
     .badge-match { background: #166534; color: #bbf7d0; }
     .badge-trend { background: #7c2d12; color: #fed7aa; }
     .badge-platform { background: #4c1d95; color: #ede9fe; }
+    .badge-account-news { background: #92400e; color: #fef3c7; }
     .news-actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .news-actions a {
       text-decoration: none; color: #93c5fd; font-size: 12.5px;
@@ -120,10 +121,11 @@
         <button class="chip" onclick="selectNewsCategory('world', this)">العالم</button>
         <button class="chip" onclick="selectNewsCategory('business', this)">الاقتصاد</button>
         <button class="chip" onclick="selectNewsCategory('tech', this)">التقنية</button>
+        <button class="chip" onclick="selectNewsCategory('account', this)">👤 أخبار حسابك</button>
       </div>
       <div class="row">
         <button class="btn-accent btn-sm" onclick="loadNews(true)">🔄 تحديث الأخبار</button>
-        <button id="briefingBtn" class="btn-success btn-sm" onclick="dailyBriefing(this)">📝 تلخيص مخصص لاهتماماتي</button>
+        <button id="briefingBtn" class="btn-success btn-sm" onclick="dailyBriefing(this)">📝 تلخيص مخصص</button>
       </div>
     </div>
 
@@ -185,7 +187,7 @@
     <button id="copySuggestBtn" class="w100 btn-accent" style="display:none; margin-top:8px;" onclick="copyText('suggestResult')">📋 نسخ الأفكار</button>
   </div>
 
-  <!-- 5. تبويب حسابي (مدير الحساب الكامل) -->
+  <!-- 5. تبويب حسابي -->
   <div id="tab-accounts" class="tab-content">
     <div class="card">
       <h2>🎯 اهتماماتي</h2>
@@ -237,14 +239,14 @@
 
     <div class="card">
       <h2>🔗 بيانات حسابي وصفحتي</h2>
-      <p class="hint">أدخل بيانات حسابك الحالية ليفحصها التطبيق ويعطيك تعديلات لزيادة المتابعين.</p>
+      <p class="hint">أدخل بيانات حسابك الحالية ليفحصها التطبيق ويعطيك تعديلات لزيادة المتابعين، وتُستخدم تلقائياً في «أخبار حسابك».</p>
       <select id="accPlatform">
         <option value="X (تويتر)">X (تويتر)</option>
         <option value="فيسبوك">فيسبوك</option>
       </select>
       <input id="accName" placeholder="اسم الحساب أو الصفحة">
       <input id="accHandle" placeholder="المعرّف @username أو رابط الحساب">
-      <input id="accNiche" placeholder="مجال الحساب (أخبار تقنية، سياسة، رياضة...)">
+      <input id="accNiche" placeholder="مجال الحساب (مثال: أخبار تقنية، تحليل سياسي، رياضة)">
       <div class="row" style="margin-bottom:9px;">
         <input id="accFollowers" placeholder="عدد المتابعين" style="flex:1;">
         <input id="accFollowing" placeholder="عدد من تتابعهم" style="flex:1;">
@@ -336,7 +338,13 @@
     tech: "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=ar&gl=SA&ceid=SA:ar"
   };
 
-  const CATEGORY_LABELS = { top: "أهم الأخبار", world: "العالم", business: "الاقتصاد", tech: "التقنية" };
+  const CATEGORY_LABELS = {
+    top: "أهم الأخبار",
+    world: "العالم",
+    business: "الاقتصاد",
+    tech: "التقنية",
+    account: "أخبار حسابك"
+  };
 
   const STOPWORDS = new Set([
     "في","من","على","عن","إلى","الى","الذي","التي","الذين","مع","هذا","هذه","ذلك","تلك",
@@ -345,7 +353,8 @@
     "خبر","عاجل","اليوم","أمس","غدا","الآن","الان","صور","فيديو","تفاصيل","تعرف","أهم","اهم",
     "جديد","جديدة","مصدر","مصادر","وفق","حسب","تقرير","بيان","أعلن","اعلن","قال","قالت",
     "شهد","تشهد","يشهد","تسجيل","مباشر","عربي","عربية","عالمي","عالمية","دولي","دولية",
-    "هناك","هنا","بشأن","بسبب","أيضا","ايضا","فقط","جميع","كل","بعض","غير","مثل","دون"
+    "هناك","هنا","بشأن","بسبب","أيضا","ايضا","فقط","جميع","كل","بعض","غير","مثل","دون",
+    "حساب","حسابات","صفحة","صفحتي","محتوى","منشور","منشورات","أخبار","اخبار","عام","مختلط"
   ]);
 
   const state = {
@@ -422,7 +431,17 @@
     localStorage.setItem("user_interests", JSON.stringify(state.interests));
     document.getElementById('interestStatus').innerText =
       state.interests.length ? `✅ تم حفظ ${state.interests.length} اهتمامات` : "⚠️ لم تختر أي اهتمام";
+    clearAccountNewsCache();
     if (state.newsByCategory[state.currentCategory]) renderNews(state.newsByCategory[state.currentCategory]);
+  }
+
+  function clearAccountNewsCache() {
+    Object.keys(localStorage).forEach(key => {
+      if (key.startsWith('news_cache_v9_account') || key === 'news_cache_v9_account') {
+        localStorage.removeItem(key);
+      }
+    });
+    delete state.newsByCategory.account;
   }
 
   function loadPersona() {
@@ -456,7 +475,8 @@
     state.engagement = val;
     localStorage.setItem("user_engagement", val);
     document.getElementById('engagementStatus').innerText =
-      val ? "✅ تم حفظ نمط تفاعلك واهتماماتك وسيُستخدم في تقرير مدير الحساب" : "⚠️ الحقل فارغ";
+      val ? "✅ تم حفظ نمط تفاعلك وسيُستخدم في تقرير مدير الحساب" : "⚠️ الحقل فارغ";
+    clearAccountNewsCache();
   }
 
   function loadAccounts() {
@@ -488,12 +508,15 @@
     ["accName","accHandle","accNiche","accFollowers","accFollowing","accBio"].forEach(id => {
       document.getElementById(id).value = "";
     });
+
+    clearAccountNewsCache();
     renderAccounts();
   }
 
   function deleteAccount(id) {
     state.accounts = state.accounts.filter(a => a.id !== id);
     localStorage.setItem("user_accounts", JSON.stringify(state.accounts));
+    clearAccountNewsCache();
     renderAccounts();
   }
 
@@ -699,8 +722,8 @@
     }
   }
 
-  /* ====== الأخبار ====== */
-  function parseRssXml(xmlText, category) {
+  /* ====== جلب الأخبار ====== */
+  function parseRssXml(xmlText, category, matchedLabel = "") {
     const parser = new DOMParser();
     const doc = parser.parseFromString(xmlText, "text/xml");
     return Array.from(doc.querySelectorAll("item")).map(item => {
@@ -715,21 +738,12 @@
         title = parts.slice(0, -1).join(" - ").trim();
         if (maybeSource && maybeSource.length < 40) source = maybeSource;
       }
-      return { title, source, link, pubDate, category };
+      return { title, source, link, pubDate, category, matchedLabel };
     }).filter(x => x.title.length > 5);
   }
 
-  async function fetchRssFeed(category) {
-    const cacheKey = `news_cache_v8_${category}`;
-    const cachedRaw = localStorage.getItem(cacheKey);
-    if (cachedRaw) {
-      try {
-        const cached = JSON.parse(cachedRaw);
-        if (cached?.timestamp && (Date.now() - cached.timestamp < 10 * 60 * 1000) && cached.items?.length) return cached.items;
-      } catch {}
-    }
-
-    const encoded = encodeURIComponent(FEEDS[category]);
+  async function fetchRssUrlWithProxies(rssUrl, category, matchedLabel = "") {
+    const encoded = encodeURIComponent(rssUrl);
     const proxies = [
       { type: 'json', url: `https://api.rss2json.com/v1/api.json?rss_url=${encoded}` },
       { type: 'xml', url: `https://api.allorigins.win/raw?url=${encoded}` },
@@ -741,14 +755,12 @@
       try {
         const res = await fetchWithTimeout(proxy.url, {}, 15000);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
         if (proxy.type === 'xml') {
           const text = await res.text();
           if (!text.includes("<item")) throw new Error("استجابة غير صالحة");
-          const items = parseRssXml(text, category);
-          if (items.length) {
-            localStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), items }));
-            return items;
-          }
+          const items = parseRssXml(text, category, matchedLabel);
+          if (items.length) return items;
         } else {
           const data = await res.json();
           if (data.status === 'ok' && Array.isArray(data.items)) {
@@ -761,18 +773,114 @@
                 title = parts.slice(0, -1).join(" - ").trim();
                 if (maybeSource && maybeSource.length < 40) source = maybeSource;
               }
-              return { title, source, link: it.link || "", pubDate: it.pubDate || "", category };
+              return { title, source, link: it.link || "", pubDate: it.pubDate || "", category, matchedLabel };
             }).filter(x => x.title.length > 5);
-            if (items.length) {
-              localStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), items }));
-              return items;
-            }
+            if (items.length) return items;
           }
         }
         throw new Error("لم تُرجع أخبار");
       } catch (e) { lastErr = e.message; }
     }
     throw new Error("تعذر جلب الأخبار (" + lastErr + ")");
+  }
+
+  async function fetchRssFeed(category) {
+    const cacheKey = `news_cache_v9_${category}`;
+    const cachedRaw = localStorage.getItem(cacheKey);
+    if (cachedRaw) {
+      try {
+        const cached = JSON.parse(cachedRaw);
+        if (cached?.timestamp && (Date.now() - cached.timestamp < 10 * 60 * 1000) && cached.items?.length) return cached.items;
+      } catch {}
+    }
+
+    const items = await fetchRssUrlWithProxies(FEEDS[category], category);
+    localStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), items }));
+    return items;
+  }
+
+  /* ====== جلب «أخبار حسابك» المخصصة ====== */
+  function extractAccountKeywords() {
+    const keywords = [];
+    const add = (k) => {
+      const clean = (k || "").trim();
+      if (!clean || clean.length < 2) return;
+      const norm = clean.replace(/[،,.]/g, " ");
+      if (!keywords.includes(norm)) keywords.push(norm);
+    };
+
+    // 1. مجالات الحسابات أولاً
+    state.accounts.forEach(a => {
+      if (a.niche) {
+        const parts = a.niche.split(/[،,\/|]/).map(s => s.trim()).filter(Boolean);
+        parts.forEach(p => add(p));
+        add(a.niche);
+      }
+    });
+
+    // 2. الاهتمامات المختارة
+    state.interests.forEach(add);
+
+    // تنظيف الكلمات العامة جداً
+    const generic = new Set(["عام", "عامة", "مختلط", "متنوع", "كل شيء", "حسابي", "صفحتي"]);
+    return keywords.filter(k => !generic.has(k)).slice(0, 6);
+  }
+
+  async function fetchAccountRssFeed() {
+    const cacheKey = "news_cache_v9_account";
+    const cachedRaw = localStorage.getItem(cacheKey);
+    if (cachedRaw) {
+      try {
+        const cached = JSON.parse(cachedRaw);
+        if (cached?.timestamp && (Date.now() - cached.timestamp < 5 * 60 * 1000) && cached.items?.length) return cached.items;
+      } catch {}
+    }
+
+    const keywords = extractAccountKeywords();
+    if (!keywords.length) {
+      // لا توجد حسابات أو اهتمامات: جلب أهم الأخبار مع تنبيه
+      const fallback = await fetchRssUrlWithProxies(FEEDS.top, 'account', 'أهم الأخبار (أضف حسابك أو اهتماماتك لتخصيصها)');
+      const items = fallback.slice(0, 15);
+      localStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), items }));
+      return items;
+    }
+
+    const queries = keywords.slice(0, 3);
+    const promises = queries.map(q => {
+      const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(q + " when:3d")}&hl=ar&gl=SA&ceid=SA:ar`;
+      return fetchRssUrlWithProxies(rssUrl, 'account', q).catch(() => []);
+    });
+
+    const results = await Promise.all(promises);
+    const merged = [];
+    const seen = new Set();
+
+    results.forEach((items, idx) => {
+      const label = queries[idx];
+      items.forEach(item => {
+        const key = item.title.slice(0, 60);
+        if (!seen.has(key)) {
+          seen.add(key);
+          merged.push({ ...item, matchedLabel: label });
+        }
+      });
+    });
+
+    if (!merged.length) {
+      const fallback = await fetchRssUrlWithProxies(FEEDS.top, 'account', 'أهم الأخبار');
+      const items = fallback.slice(0, 15);
+      localStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), items }));
+      return items;
+    }
+
+    const sorted = merged.sort((a, b) => {
+      const da = new Date(a.pubDate).getTime() || 0;
+      const db = new Date(b.pubDate).getTime() || 0;
+      return db - da;
+    }).slice(0, 24);
+
+    localStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), items: sorted }));
+    return sorted;
   }
 
   function timeAgo(dateStr) {
@@ -809,13 +917,19 @@
     const cat = state.currentCategory;
     const listEl = document.getElementById('newsList');
     listEl.innerHTML = `<div class="spinner-text">جاري جلب أخبار «${CATEGORY_LABELS[cat]}»...</div>`;
+
     if (forceRefresh) {
-      localStorage.removeItem(`news_cache_v8_${cat}`);
+      if (cat === 'account') {
+        localStorage.removeItem('news_cache_v9_account');
+      } else {
+        localStorage.removeItem(`news_cache_v9_${cat}`);
+      }
       delete state.newsByCategory[cat];
     }
+
     try {
-      const items = await fetchRssFeed(cat);
-      state.newsByCategory[cat] = items.slice(0, 22);
+      const items = (cat === 'account') ? await fetchAccountRssFeed() : await fetchRssFeed(cat);
+      state.newsByCategory[cat] = items.slice(0, 24);
       state.allTitles = [...new Set([...state.allTitles, ...items.map(i => i.title)])];
       renderNews(state.newsByCategory[cat]);
     } catch (e) {
@@ -829,16 +943,21 @@
       listEl.innerHTML = `<div class="spinner-text">لا توجد أخبار.</div>`;
       return;
     }
+    const isAccountTab = state.currentCategory === 'account';
     const sorted = [...items].sort((a, b) => (matchesInterests(b.title) ? 1 : 0) - (matchesInterests(a.title) ? 1 : 0));
 
     listEl.innerHTML = sorted.map((item, idx) => {
       const matched = matchesInterests(item.title);
+      const accountBadge = isAccountTab && item.matchedLabel
+        ? `<span class="badge badge-account-news">👤 ${escapeHtml(item.matchedLabel)}</span>`
+        : "";
       return `
       <div class="news-item">
         <div class="news-title">${escapeHtml(item.title)}</div>
         <div class="news-meta">
           <span class="badge">${escapeHtml(item.source)}</span>
-          ${matched ? `<span class="badge badge-match">🎯 مطابق لاهتماماتك</span>` : ""}
+          ${accountBadge}
+          ${matched && !isAccountTab ? `<span class="badge badge-match">🎯 مطابق لاهتماماتك</span>` : ""}
           <span>${escapeHtml(timeAgo(item.pubDate))}</span>
         </div>
         <div class="news-actions">
@@ -876,12 +995,18 @@
     copyBtn.style.display = 'none';
 
     const interestsText = state.interests.length ? "اهتمامات المستخدم: " + state.interests.join("، ") : "";
+    const accNicheText = state.accounts.length
+      ? "مجالات الحسابات: " + state.accounts.map(a => a.niche).filter(Boolean).join("، ")
+      : "";
     const headlinesText = items.slice(0, 6).map((it, i) => `${i + 1}. ${it.title} (${it.source})`).join("\n");
 
     const prompt = `
-لخص هذه العناوين الإخبارية بالعربية باختصار مفيد:
+لخص هذه العناوين الإخبارية بالعربية باختصار مفيد (القسم الحالي: ${CATEGORY_LABELS[state.currentCategory]}):
 ${headlinesText}
-${interestsText ? interestsText + "\nوركز أكثر على ما يطابق الاهتمامات." : ""}
+${interestsText}
+${accNicheText}
+${state.currentCategory === 'account' ? "ركز على الأخبار المرتبطة بمجال حساب المستخدم." : "وركز أكثر على ما يطابق الاهتمامات."}
+
 المطلوب:
 - أهم 4 عناوين مع المصدر.
 - تصنيف كل عنوان بكلمة واحدة.
@@ -896,7 +1021,7 @@ ${interestsText ? interestsText + "\nوركز أكثر على ما يطابق ا
       out.style.display = 'block';
       out.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`;
     } finally {
-      if (btn) { btn.disabled = false; btn.innerText = "📝 تلخيص مخصص لاهتماماتي"; }
+      if (btn) { btn.disabled = false; btn.innerText = "📝 تلخيص مخصص"; }
     }
   }
 
@@ -953,7 +1078,7 @@ ${interestsText ? interestsText + "\nوركز أكثر على ما يطابق ا
   async function loadTrends(forceRefresh) {
     const el = document.getElementById('trendsList');
     el.innerHTML = `<div class="spinner-text">جاري تحليل الترندات من الأخبار...</div>`;
-    if (forceRefresh) Object.keys(FEEDS).forEach(cat => localStorage.removeItem(`news_cache_v8_${cat}`));
+    if (forceRefresh) Object.keys(FEEDS).forEach(cat => localStorage.removeItem(`news_cache_v9_${cat}`));
     const categories = Object.keys(FEEDS);
     const settled = await Promise.allSettled(categories.map(cat => fetchRssFeed(cat)));
     const allTitles = [];
@@ -1024,7 +1149,7 @@ ${interestsText ? interestsText + "\nوركز أكثر على ما يطابق ا
     }
   }
 
-  /* ====== اقتراح أفكار المحتوى (تحترم الطبع) ====== */
+  /* ====== اقتراح أفكار المحتوى ====== */
   async function suggestPosts(btn) {
     const platform = document.getElementById('platformSelect').value;
     const format = document.getElementById('formatSelect').value;
@@ -1106,7 +1231,7 @@ ${trendsText}
 3) حساباته:
 ${accs || "لم يضف حسابات"}
 
-4) ماذا يتابع ويعجب ويتفاعل معه (من إدخاله):
+4) ماذا يتابع ويعجب ويتفاعل معه:
 ${state.engagement || "لم يدخل بيانات تفاعل"}
 
 أعطني تقريراً عملياً بدون مقدمات طويلة بهذه الأقسام:
