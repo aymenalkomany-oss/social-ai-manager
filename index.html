@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>المدير الذكي - Social AI Manager</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --success: #22c55e;
+      --warning: #eab308;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    header {
+      background: #1e293b; padding: 15px; text-align: center;
+      font-size: 20px; font-weight: bold; border-bottom: 1px solid #334155;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .container { padding: 15px; max-width: 700px; margin: auto; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .card {
+      background: var(--card); border-radius: 12px; padding: 15px; margin-bottom: 15px;
+      border: 1px solid #334155;
+    }
+    h2 { font-size: 18px; margin-bottom: 12px; color: #e2e8f0; }
+    textarea, input, select {
+      width: 100%; background: #0f172a; color: var(--text);
+      border: 1px solid #475569; border-radius: 8px; padding: 12px;
+      font-size: 15px; margin-bottom: 10px;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    button {
+      width: 100%; background: var(--primary); color: white; border: none;
+      padding: 12px; border-radius: 8px; font-size: 16px; font-weight: bold;
+      cursor: pointer; margin-bottom: 8px;
+    }
+    button:disabled { opacity: 0.6; }
+    .btn-secondary { background: #475569; }
+    .result {
+      background: #0f172a; border-right: 4px solid var(--primary);
+      padding: 12px; border-radius: 8px; margin-top: 12px;
+      white-space: pre-wrap; line-height: 1.7; font-size: 15px;
+    }
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b;
+      display: flex; border-top: 1px solid #334155;
+    }
+    .nav button {
+      flex: 1; background: none; border-radius: 0; padding: 14px 5px;
+      font-size: 14px; color: var(--muted); margin: 0;
+    }
+    .nav button.active { color: #60a5fa; border-top: 3px solid #3b82f6; }
+    .hint { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+<header>المدير الذكي 🧠</header>
+
+<div class="container">
+
+  <!-- شاشة التحقق من خبر -->
+  <div id="tab-verify" class="tab-content active">
+    <div class="card">
+      <h2>🔍 التحقق من الأخبار</h2>
+      <p class="hint">الصق نص الخبر أو الادعاء الذي رأيته على إكس أو فيسبوك لتحليله:</p>
+      <textarea id="newsInput" placeholder="مثال: خبر عاجل يقول إن..."></textarea>
+      <button id="verifyBtn" onclick="verifyNews()">تحليل الخبر</button>
+    </div>
+    <div id="verifyResult" class="result" style="display:none;"></div>
+  </div>
+
+  <!-- شاشة اقتراح منشور -->
+  <div id="tab-suggest" class="tab-content">
+    <div class="card">
+      <h2>✍️ ماذا أنشر اليوم؟</h2>
+      <select id="platformSelect">
+        <option value="X (تويتر)">منصة X (تويتر)</option>
+        <option value="فيسبوك">فيسبوك</option>
+      </select>
+      <input id="topicInput" placeholder="موضوع أو اهتمام معين (اختياري)">
+      <button id="suggestBtn" onclick="suggestPosts()">اقترح لي أفكاراً للنشر</button>
+    </div>
+    <div id="suggestResult" class="result" style="display:none;"></div>
+  </div>
+
+  <!-- شاشة الإعدادات -->
+  <div id="tab-settings" class="tab-content">
+    <div class="card">
+      <h2>⚙️ الإعدادات ومفتاح API</h2>
+      <p class="hint">ضع مفتاح Google Gemini API المجاني هنا (يُحفظ على جهازك فقط):</p>
+      <input id="apiKeyInput" type="password" placeholder="AIza...">
+      <button onclick="saveKey()">حفظ المفتاح</button>
+      <div id="keyStatus" class="hint"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- شريط التنقل السفلي -->
+<div class="nav">
+  <button class="active" onclick="switchTab('verify', this)">تحقق من خبر</button>
+  <button onclick="switchTab('suggest', this)">اقترح لي</button>
+  <button onclick="switchTab('settings', this)">الإعدادات</button>
+</div>
+
+<script>
+  const MODEL = "gemini-2.0-flash";
+
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function getKey() {
+    return localStorage.getItem('gemini_key') || '';
+  }
+
+  function saveKey() {
+    const val = document.getElementById('apiKeyInput').value.trim();
+    localStorage.setItem('gemini_key', val);
+    document.getElementById('keyStatus').innerText = val ? "✅ تم حفظ المفتاح بنجاح" : "⚠️ المفتاح فارغ";
+  }
+
+  function initSettings() {
+    const k = getKey();
+    if (k) {
+      document.getElementById('apiKeyInput').value = k;
+      document.getElementById('keyStatus').innerText = "✅ المفتاح محفوظ";
+    }
+  }
+
+  async function callGemini(prompt) {
+    const key = getKey();
+    if (!key) {
+      alert("الرجاء إدخال مفتاح Gemini في تبويب الإعدادات أولاً.");
+      switchTab('settings', document.querySelectorAll('.nav button')[2]);
+      return null;
+    }
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${key}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }]
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error?.message || "خطأ في الاتصال بالذكاء الاصطناعي");
+    }
+    return data.candidates?.[0]?.content?.parts?.[0]?.text || "لم يتم الحصول على نتيجة.";
+  }
+
+  async function verifyNews() {
+    const text = document.getElementById('newsInput').value.trim();
+    if (!text) return alert("الصق نص الخبر أولاً");
+    const btn = document.getElementById('verifyBtn');
+    const out = document.getElementById('verifyResult');
+    btn.disabled = true; btn.innerText = "جاري التحليل والتحقق...";
+    out.style.display = 'block'; out.innerText = "يرجى الانتظار...";
+
+    const prompt = `
+أنت محلل تحقق من المعلومات والأخبار. حلل النص التالي بدقة وموضوعية:
+"${text}"
+
+أعطني النتيجة بهذا التنسيق الواضح:
+1. التصنيف: (اختر واحداً فقط: مؤكد بأدلة موثوقة / صحيح جزئياً / مضلل أو مجتزأ / غير مثبت / معلومات خاطئة / لا توجد أدلة كافية للحكم)
+2. ملخص الخبر في 3 نقاط قصيرة.
+3. أسباب التصنيف (لماذا؟).
+4. ملاحظات هامة (مثل غياب المصدر، مبالغة، اقتباس مجتزأ).
+`;
+
+    try {
+      const result = await callGemini(prompt);
+      out.innerText = result;
+    } catch (e) {
+      out.innerText = "❌ خطأ: " + e.message;
+    } finally {
+      btn.disabled = false; btn.innerText = "تحليل الخبر";
+    }
+  }
+
+  async function suggestPosts() {
+    const platform = document.getElementById('platformSelect').value;
+    const topic = document.getElementById('topicInput').value.trim() || "مواضيع عامة وتقنية واجتماعية هادفة";
+    const btn = document.getElementById('suggestBtn');
+    const out = document.getElementById('suggestResult');
+    btn.disabled = true; btn.innerText = "جاري اقتراح الأفكار...";
+    out.style.display = 'block'; out.innerText = "يرجى الانتظار...";
+
+    const prompt = `
+أنت مستشار محتوى محترف لمنصات التواصل الاجتماعي.
+المنصة: ${platform}
+المجال/الموضوع: ${topic}
+
+اقترح 3 أفكار منشورات جاهزة للنشر، لكل فكرة:
+- العنوان
+- نص المنشور جاهزاً للنسخ
+- الهاشتاقات
+- أفضل وقت للنشر
+- لماذا هذه الفكرة مناسبة؟
+`;
+
+    try {
+      const result = await callGemini(prompt);
+      out.innerText = result;
+    } catch (e) {
+      out.innerText = "❌ خطأ: " + e.message;
+    } finally {
+      btn.disabled = false; btn.innerText = "اقترح لي أفكاراً للنشر";
+    }
+  }
+
+  initSettings();
+</script>
+</body>
+</html>
