@@ -30,7 +30,7 @@
       border: 1px solid #475569; border-radius: 8px; padding: 11px;
       font-size: 15px; margin-bottom: 10px;
     }
-    textarea { min-height: 105px; resize: vertical; }
+    textarea { min-height: 95px; resize: vertical; }
     button {
       background: var(--primary); color: white; border: none;
       padding: 11px 12px; border-radius: 8px; font-size: 15px; font-weight: bold;
@@ -46,7 +46,7 @@
     .result {
       background: #0f172a; border-right: 4px solid var(--primary);
       padding: 12px; border-radius: 8px; margin-top: 10px;
-      line-height: 1.75; font-size: 15px;
+      line-height: 1.7; font-size: 15px;
       word-wrap: break-word; overflow-wrap: break-word;
     }
     .result strong { color: #93c5fd; }
@@ -104,22 +104,22 @@
       <h2>📰 الأخبار اليومية الحقيقية</h2>
       <p class="hint">تُجلب من Google News RSS. اضغط أي خبر لاقتراح منشور أو للتحقق منه.</p>
       <div class="chips" id="newsCategoryChips">
-        <button class="chip active" data-cat="top" onclick="selectNewsCategory('top', this)">أهم الأخبار</button>
-        <button class="chip" data-cat="world" onclick="selectNewsCategory('world', this)">العالم</button>
-        <button class="chip" data-cat="business" onclick="selectNewsCategory('business', this)">الاقتصاد</button>
-        <button class="chip" data-cat="tech" onclick="selectNewsCategory('tech', this)">التقنية</button>
+        <button class="chip active" onclick="selectNewsCategory('top', this)">أهم الأخبار</button>
+        <button class="chip" onclick="selectNewsCategory('world', this)">العالم</button>
+        <button class="chip" onclick="selectNewsCategory('business', this)">الاقتصاد</button>
+        <button class="chip" onclick="selectNewsCategory('tech', this)">التقنية</button>
       </div>
       <div class="row">
         <button class="btn-accent btn-sm" onclick="loadNews(true)">🔄 تحديث الأخبار</button>
-        <button id="briefingBtn" class="btn-success btn-sm" onclick="dailyBriefing(this)">📝 تلخيص الأخبار بالذكاء الاصطناعي</button>
+        <button id="briefingBtn" class="btn-success btn-sm" onclick="dailyBriefing(this)">📝 تلخيص سريع بالذكاء الاصطناعي</button>
       </div>
     </div>
 
     <div id="briefingResult" class="result" style="display:none;"></div>
-    <button id="copyBriefingBtn" class="w100 btn-accent" style="display:none; margin-top:8px;" onclick="copyText('briefingResult')">📋 نسخ التقرير اليومي</button>
+    <button id="copyBriefingBtn" class="w100 btn-accent" style="display:none; margin-top:8px;" onclick="copyText('briefingResult')">📋 نسخ التقرير</button>
 
     <div id="newsList">
-      <div class="spinner-text">اضغط «تحديث الأخبار» لجلب الأخبار الحقيقية...</div>
+      <div class="spinner-text">جاري جلب الأخبار...</div>
     </div>
   </div>
 
@@ -127,11 +127,11 @@
   <div id="tab-trends" class="tab-content">
     <div class="card">
       <h2>🔥 الترندات الحالية</h2>
-      <p class="hint">يحلل تكرار الكلمات والعبارات في عناوين الأخبار لاستخراج الموضوعات الأكثر تداولاً.</p>
+      <p class="hint">يحلل تكرار الكلمات في عناوين الأخبار لاستخراج الأكثر تداولاً.</p>
       <button class="btn-accent w100" onclick="loadTrends(true)">🔄 تحديث الترندات</button>
     </div>
     <div id="trendsList">
-      <div class="spinner-text">اضغط «تحديث الترندات» للبدء...</div>
+      <div class="spinner-text">اضغط «تحديث الترندات»...</div>
     </div>
   </div>
 
@@ -139,25 +139,25 @@
   <div id="tab-verify" class="tab-content">
     <div class="card">
       <h2>🔍 التحقق من الأخبار</h2>
-      <p class="hint">الصق نص الخبر أو الادعاء الذي رأيته على إكس أو فيسبوك لتحليله:</p>
+      <p class="hint">الصق نص الخبر أو الادعاء لتحليله:</p>
       <textarea id="newsInput" placeholder="مثال: خبر عاجل يقول إن..."></textarea>
       <button id="verifyBtn" class="w100" onclick="verifyNews(this)">تحليل الخبر</button>
     </div>
     <div id="verifyResult" class="result" style="display:none;"></div>
-    <button id="copyVerifyBtn" class="w100 btn-accent" style="display:none; margin-top:8px;" onclick="copyText('verifyResult')">📋 نسخ نتيجة التحليل</button>
+    <button id="copyVerifyBtn" class="w100 btn-accent" style="display:none; margin-top:8px;" onclick="copyText('verifyResult')">📋 نسخ النتيجة</button>
   </div>
 
   <!-- تبويب اقتراح منشور -->
   <div id="tab-suggest" class="tab-content">
     <div class="card">
       <h2>✍️ ماذا أنشر اليوم؟</h2>
-      <p class="hint">يستخدم التطبيق اهتمامك والترندات الحالية لاقتراح منشورات جاهزة.</p>
+      <p class="hint">اقتراحات سريعة وجاهزة للنشر حسب المنصة والترند.</p>
       <select id="platformSelect">
-        <option value="منصة X (تويتر) - منشور قصير وجذاب">منصة X (تويتر)</option>
-        <option value="فيسبوك - منشور اجتماعي متوسط الطول">فيسبوك</option>
+        <option value="منصة X (تويتر) - قصير وجذاب">منصة X (تويتر)</option>
+        <option value="فيسبوك - منشور اجتماعي">فيسبوك</option>
       </select>
-      <input id="topicInput" placeholder="موضوع أو اهتمام معين (اختياري - أو اختر من الترندات)">
-      <button id="suggestBtn" class="w100" onclick="suggestPosts(this)">اقترح لي أفكاراً للنشر</button>
+      <input id="topicInput" placeholder="موضوع أو اهتمام (اختياري)">
+      <button id="suggestBtn" class="w100" onclick="suggestPosts(this)">اقترح لي منشورين سريعين</button>
     </div>
     <div id="suggestResult" class="result" style="display:none;"></div>
     <button id="copySuggestBtn" class="w100 btn-accent" style="display:none; margin-top:8px;" onclick="copyText('suggestResult')">📋 نسخ الاقتراحات</button>
@@ -167,7 +167,7 @@
   <div id="tab-settings" class="tab-content">
     <div class="card">
       <h2>⚙️ الإعدادات ومفتاح API</h2>
-      <p class="hint">ضع مفتاح Google Gemini API المجاني هنا (يُحفظ على جهازك فقط):</p>
+      <p class="hint">مفتاح Google Gemini API (يُحفظ على جهازك فقط):</p>
       <input id="apiKeyInput" type="password" placeholder="AIza...">
       <button class="w100" onclick="saveKey()">حفظ المفتاح</button>
       <div id="keyStatus" class="hint"></div>
@@ -189,11 +189,9 @@
 </div>
 
 <script>
-  const PREFERRED_MODELS = [
-    "gemini-3.8-flash",
-    "gemini-2.5-flash",
-    "gemini-1.5-flash"
-  ];
+  // نموذجان فقط لتسريع المحاولة
+  const PREFERRED_MODELS = ["gemini-3.8-flash", "gemini-2.5-flash"];
+  const AI_TIMEOUT_MS = 45000; // 45 ثانية مهلة كافية
 
   const FEEDS = {
     top: "https://news.google.com/rss?hl=ar&gl=SA&ceid=SA:ar",
@@ -211,7 +209,7 @@
     "خبر","عاجل","اليوم","أمس","غدا","الآن","الان","صور","فيديو","تفاصيل","تعرف","أهم","اهم",
     "جديد","جديدة","مصدر","مصادر","وفق","حسب","تقرير","بيان","أعلن","اعلن","قال","قالت",
     "شهد","تشهد","يشهد","تسجيل","مباشر","عربي","عربية","عالمي","عالمية","دولي","دولية",
-    "هذا","هناك","هنا","بشأن","بسبب","أيضا","ايضا","فقط","جميع","كل","بعض","غير","مثل","دون"
+    "هناك","هنا","بشأن","بسبب","أيضا","ايضا","فقط","جميع","كل","بعض","غير","مثل","دون"
   ]);
 
   const state = { currentCategory: "top", newsByCategory: {}, trends: [], allTitles: [] };
@@ -233,7 +231,7 @@
   function saveKey() {
     const val = document.getElementById('apiKeyInput').value.trim();
     localStorage.setItem('gemini_key', val);
-    document.getElementById('keyStatus').innerText = val ? "✅ تم حفظ المفتاح بنجاح" : "⚠️ المفتاح فارغ";
+    document.getElementById('keyStatus').innerText = val ? "✅ تم حفظ المفتاح" : "⚠️ المفتاح فارغ";
   }
 
   function initSettings() {
@@ -249,12 +247,11 @@
       if (key.startsWith('news_cache_')) localStorage.removeItem(key);
     });
     state.newsByCategory = {}; state.trends = []; state.allTitles = [];
-    alert("✅ تم مسح الكاش.");
+    alert("✅ تم مسح الكاش");
   }
 
   function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;")
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
@@ -277,12 +274,11 @@
   function copyText(elementId) {
     const el = document.getElementById(elementId);
     const text = el.innerText || el.textContent;
-    navigator.clipboard.writeText(text).then(() => alert("✅ تم نسخ النتيجة"))
-      .catch(() => alert("تعذر النسخ التلقائي، حدد النص وانسخه يدوياً."));
+    navigator.clipboard.writeText(text).then(() => alert("✅ تم النسخ"))
+      .catch(() => alert("حدد النص وانسخه يدوياً"));
   }
 
-  /* ====== Gemini API مع مهلة زمنية ومعالجة الحظر ====== */
-  async function fetchWithTimeout(url, options = {}, timeoutMs = 14000) {
+  async function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
@@ -292,97 +288,79 @@
     }
   }
 
-  async function tryModel(model, key, prompt, version = "v1beta") {
+  async function tryModel(model, key, prompt) {
     const res = await fetchWithTimeout(
-      `https://generativelanguage.googleapis.com/${version}/models/${model}:generateContent?key=${key}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { maxOutputTokens: 1200, temperature: 0.4 }
+          generationConfig: { maxOutputTokens: 500, temperature: 0.3 }
         })
       },
-      14000
+      AI_TIMEOUT_MS
     );
     const data = await res.json();
     if (res.ok) {
       if (data.promptFeedback?.blockReason) {
-        throw new Error("تم حظر الطلب لأسباب أمنية (" + data.promptFeedback.blockReason + ")");
+        throw new Error("تم حظر الطلب (" + data.promptFeedback.blockReason + ")");
       }
       const candidate = data.candidates?.[0];
       if (candidate?.finishReason === "SAFETY") {
-        throw new Error("رفض النموذج تلخيص هذا المحتوى الحساس لأسباب أمنية.");
+        throw new Error("المحتوى حساس ورفض النموذج تحليله.");
       }
       const text = candidate?.content?.parts?.map(p => p.text || "").join("").trim();
       if (text) return text;
     }
-    throw new Error(data.error?.message || `فشل النموذج ${model}`);
+    throw new Error(data.error?.message || `فشل ${model}`);
   }
 
-  async function discoverModels(key) {
-    try {
-      const res = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`, {}, 8000);
-      const data = await res.json();
-      if (!res.ok || !Array.isArray(data.models)) return [];
-      return data.models
-        .filter(m => m.supportedGenerationMethods?.includes('generateContent'))
-        .map(m => m.name.replace(/^models\//, ''))
-        .filter(name => !name.includes('2.0'))
-        .sort((a, b) => {
-          const score = n => (n.includes('3.8') ? 3 : n.includes('2.5') ? 2 : n.includes('flash') ? 1 : 0);
-          return score(b) - score(a);
-        })
-        .slice(0, 4);
-    } catch { return []; }
-  }
-
-  async function callGemini(prompt, onStatus) {
+  // مؤقت مباشر أثناء التحليل لجعل التطبيق سريع الاستجابة بصرياً
+  async function callGeminiFast(prompt, onStatus) {
     const key = getKey();
     if (!key) {
-      alert("الرجاء إدخال مفتاح Gemini في تبويب الإعدادات أولاً.");
+      alert("أدخل مفتاح Gemini في الإعدادات أولاً");
       switchTab('settings');
       return null;
     }
 
+    const start = Date.now();
+    let currentModel = PREFERRED_MODELS[0];
+    const timer = setInterval(() => {
+      const sec = Math.floor((Date.now() - start) / 1000);
+      if (onStatus) onStatus(`جاري التحليل عبر ${currentModel}... (${sec} ثانية)`);
+    }, 1000);
+
     const errors = [];
-    for (const model of PREFERRED_MODELS) {
-      try {
-        if (onStatus) onStatus(`جاري التحليل عبر ${model}...`);
-        return await tryModel(model, key, prompt, "v1beta");
-      } catch (e) {
-        errors.push(`${model}: ${e.message}`);
+    try {
+      for (const model of PREFERRED_MODELS) {
+        currentModel = model;
+        try {
+          if (onStatus) onStatus(`جاري الاتصال بـ ${model}...`);
+          return await tryModel(model, key, prompt);
+        } catch (e) {
+          const msg = e.name === "AbortError"
+            ? `انتهت المهلة (${AI_TIMEOUT_MS / 1000} ثانية)`
+            : e.message;
+          errors.push(`${model}: ${msg}`);
+        }
       }
+      throw new Error(errors.join(" | "));
+    } finally {
+      clearInterval(timer);
     }
-
-    if (onStatus) onStatus("جاري البحث عن نموذج بديل متاح...");
-    const autoModels = await discoverModels(key);
-    for (const model of autoModels) {
-      if (PREFERRED_MODELS.includes(model)) continue;
-      try {
-        if (onStatus) onStatus(`جاري التحليل عبر ${model}...`);
-        return await tryModel(model, key, prompt, "v1beta");
-      } catch (e) {
-        errors.push(`${model}: ${e.message}`);
-      }
-    }
-
-    throw new Error("تعذر تشغيل النموذج. التفاصيل:\n" + errors.slice(0, 3).join("\n"));
   }
 
-  /* ====== جلب الأخبار وتحديد المصدر الحقيقي ====== */
   function parseRssXml(xmlText, category) {
     const parser = new DOMParser();
     const doc = parser.parseFromString(xmlText, "text/xml");
-    const items = Array.from(doc.querySelectorAll("item"));
-    return items.map(item => {
+    return Array.from(doc.querySelectorAll("item")).map(item => {
       const rawTitle = item.querySelector("title")?.textContent?.trim() || "";
       const sourceEl = item.querySelector("source")?.textContent?.trim() || "";
       const link = item.querySelector("link")?.textContent?.trim() || "";
       const pubDate = item.querySelector("pubDate")?.textContent?.trim() || "";
-
-      let title = rawTitle;
-      let source = sourceEl || "Google News";
+      let title = rawTitle, source = sourceEl || "Google News";
       const parts = rawTitle.split(" - ");
       if (parts.length >= 2) {
         const maybeSource = parts[parts.length - 1].trim();
@@ -394,7 +372,7 @@
   }
 
   async function fetchRssFeed(category) {
-    const cacheKey = `news_cache_v3_${category}`;
+    const cacheKey = `news_cache_v4_${category}`;
     const cachedRaw = localStorage.getItem(cacheKey);
     if (cachedRaw) {
       try {
@@ -405,12 +383,10 @@
       } catch {}
     }
 
-    const rssUrl = FEEDS[category];
-    const encoded = encodeURIComponent(rssUrl);
+    const encoded = encodeURIComponent(FEEDS[category]);
     const proxies = [
       { type: 'json', url: `https://api.rss2json.com/v1/api.json?rss_url=${encoded}` },
-      { type: 'xml', url: `https://api.allorigins.win/raw?url=${encoded}` },
-      { type: 'xml', url: `https://corsproxy.io/?url=${encoded}` }
+      { type: 'xml', url: `https://api.allorigins.win/raw?url=${encoded}` }
     ];
 
     let lastErr = "";
@@ -432,8 +408,7 @@
           if (data.status === 'ok' && Array.isArray(data.items)) {
             const items = data.items.map(it => {
               const rawTitle = (it.title || "").trim();
-              let title = rawTitle;
-              let source = it.author || "Google News";
+              let title = rawTitle, source = it.author || "Google News";
               const parts = rawTitle.split(" - ");
               if (parts.length >= 2) {
                 const maybeSource = parts[parts.length - 1].trim();
@@ -448,10 +423,10 @@
             }
           }
         }
-        throw new Error("لم تُرجع الوسيطة أخباراً");
+        throw new Error("لم تُرجع أخبار");
       } catch (e) { lastErr = e.message; }
     }
-    throw new Error("تعذر جلب الأخبار حالياً (" + lastErr + ")");
+    throw new Error("تعذر جلب الأخبار (" + lastErr + ")");
   }
 
   function timeAgo(dateStr) {
@@ -479,12 +454,12 @@
     const listEl = document.getElementById('newsList');
     listEl.innerHTML = `<div class="spinner-text">جاري جلب أخبار «${CATEGORY_LABELS[cat]}»...</div>`;
     if (forceRefresh) {
-      localStorage.removeItem(`news_cache_v3_${cat}`);
+      localStorage.removeItem(`news_cache_v4_${cat}`);
       delete state.newsByCategory[cat];
     }
     try {
       const items = await fetchRssFeed(cat);
-      state.newsByCategory[cat] = items.slice(0, 25);
+      state.newsByCategory[cat] = items.slice(0, 20);
       state.allTitles = [...new Set([...state.allTitles, ...items.map(i => i.title)])];
       renderNews(state.newsByCategory[cat]);
     } catch (e) {
@@ -495,7 +470,7 @@
   function renderNews(items) {
     const listEl = document.getElementById('newsList');
     if (!items?.length) {
-      listEl.innerHTML = `<div class="spinner-text">لا توجد أخبار حالياً.</div>`;
+      listEl.innerHTML = `<div class="spinner-text">لا توجد أخبار.</div>`;
       return;
     }
     listEl.innerHTML = items.map((item, idx) => `
@@ -528,36 +503,34 @@
     switchTab('verify');
   }
 
-  /* ====== التقرير اليومي (سريع ومقاوم للتعليق) ====== */
+  // تقرير سريع جداً: 4 عناوين فقط + طلب أقل من 100 كلمة
   async function dailyBriefing(btn) {
     const items = state.newsByCategory[state.currentCategory];
-    if (!items?.length) return alert("اجلب الأخبار أولاً ثم اضغط للتلخيص.");
+    if (!items?.length) return alert("اجلب الأخبار أولاً");
 
     const out = document.getElementById('briefingResult');
     const copyBtn = document.getElementById('copyBriefingBtn');
-    if (btn) { btn.disabled = true; btn.innerText = "جاري إعداد التقرير..."; }
+    if (btn) { btn.disabled = true; btn.innerText = "جاري التلخيص..."; }
     setFormattedResult('briefingResult', "جاري الاتصال بالذكاء الاصطناعي...");
     copyBtn.style.display = 'none';
 
-    const headlinesText = items.slice(0, 8).map((it, i) =>
+    const headlinesText = items.slice(0, 4).map((it, i) =>
       `${i + 1}. ${it.title} (${it.source})`
     ).join("\n");
 
     const prompt = `
-لخص العناوين الإخبارية التالية في تقرير يومي مختصر جداً باللغة العربية:
+لخص هذه العناوين باختصار شديد جداً بالعربية (أقل من 100 كلمة):
 ${headlinesText}
 
-المطلوب فقط:
-1. أهم 5 عناوين مع المصدر.
-2. تصنيف كل عنوان (سياسة/اقتصاد/تقنية/مجتمع).
-3. ملاحظة ختامية من سطر واحد عن أبرز موضوع متكرر.
-اكتب بأسلوب مباشر بدون رموز Markdown.
+المطلوب:
+- أهم 3 عناوين مع المصدر.
+- تصنيف كل عنوان بكلمة واحدة (سياسة/اقتصاد/تقنية/مجتمع).
+- جملة واحدة عن الموضوع الأبرز.
+بدون مقدمات وبدون رموز Markdown.
 `;
 
     try {
-      const result = await callGemini(prompt, (statusText) => {
-        setFormattedResult('briefingResult', statusText);
-      });
+      const result = await callGeminiFast(prompt, (st) => setFormattedResult('briefingResult', st));
       if (result) {
         setFormattedResult('briefingResult', result);
         copyBtn.style.display = 'block';
@@ -566,31 +539,22 @@ ${headlinesText}
       out.style.display = 'block';
       out.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`;
     } finally {
-      if (btn) { btn.disabled = false; btn.innerText = "📝 تلخيص الأخبار بالذكاء الاصطناعي"; }
+      if (btn) { btn.disabled = false; btn.innerText = "📝 تلخيص سريع بالذكاء الاصطناعي"; }
     }
   }
 
-  /* ====== الترندات ====== */
   function normalizeArabic(word) {
-    return word
-      .replace(/[\u064B-\u065F\u0670]/g, "")
-      .replace(/[إأآا]/g, "ا")
-      .replace(/ى/g, "ي")
-      .replace(/ة/g, "ه")
-      .toLowerCase();
+    return word.replace(/[\u064B-\u065F\u0670]/g, "")
+      .replace(/[إأآا]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
   }
 
   function extractTrends(titles) {
-    const phraseCounts = new Map();
-    const phraseDisplay = new Map();
-    const phraseSamples = new Map();
-
+    const phraseCounts = new Map(), phraseDisplay = new Map(), phraseSamples = new Map();
     titles.forEach(title => {
       const clean = title.replace(/[،,.:؛;!؟?"'()\[\]{}«»\-–—|]/g, " ").replace(/\s+/g, " ").trim();
       const words = clean.split(" ").filter(w => w.length > 1);
       const filteredWords = words.map(w => ({ raw: w, norm: normalizeArabic(w) }))
         .filter(w => !STOPWORDS.has(w.norm) && w.norm.length >= 2);
-
       for (let i = 0; i < filteredWords.length - 1; i++) {
         const a = filteredWords[i], b = filteredWords[i + 1];
         if (a.norm.length < 3 && b.norm.length < 3) continue;
@@ -609,16 +573,10 @@ ${headlinesText}
         if (phraseSamples.get(key).length < 2) phraseSamples.get(key).push(title);
       });
     });
-
-    const results = [];
-    const seenNorm = new Set();
+    const results = [], seenNorm = new Set();
     Array.from(phraseCounts.entries())
       .filter(([key, count]) => count >= 2 && key.length >= 3)
-      .sort((a, b) => {
-        const scoreA = a[1] * (a[0].includes(" ") ? 1.5 : 1);
-        const scoreB = b[1] * (b[0].includes(" ") ? 1.5 : 1);
-        return scoreB - scoreA;
-      })
+      .sort((a, b) => (b[1] * (b[0].includes(" ") ? 1.5 : 1)) - (a[1] * (a[0].includes(" ") ? 1.5 : 1)))
       .forEach(([key, count]) => {
         if (!key.includes(" ")) {
           for (const existing of seenNorm) {
@@ -629,39 +587,36 @@ ${headlinesText}
         seenNorm.add(key);
         results.push({ word: phraseDisplay.get(key) || key, count, samples: phraseSamples.get(key) || [] });
       });
-    return results.slice(0, 12);
+    return results.slice(0, 10);
   }
 
   async function loadTrends(forceRefresh) {
     const el = document.getElementById('trendsList');
     el.innerHTML = `<div class="spinner-text">جاري تحليل الترندات...</div>`;
     if (forceRefresh) {
-      Object.keys(FEEDS).forEach(cat => localStorage.removeItem(`news_cache_v3_${cat}`));
+      Object.keys(FEEDS).forEach(cat => localStorage.removeItem(`news_cache_v4_${cat}`));
     }
     const categories = Object.keys(FEEDS);
     const settled = await Promise.allSettled(categories.map(cat => fetchRssFeed(cat)));
     const allTitles = [];
-    let successCount = 0;
     settled.forEach((res, idx) => {
-      const cat = categories[idx];
       if (res.status === 'fulfilled' && res.value?.length) {
-        successCount++;
-        state.newsByCategory[cat] = res.value.slice(0, 25);
+        state.newsByCategory[categories[idx]] = res.value.slice(0, 20);
         res.value.forEach(item => allTitles.push(item.title));
       }
     });
     if (!allTitles.length) {
-      el.innerHTML = `<div class="error-box">❌ تعذر جلب الأخبار لتحليل الترندات.</div>`;
+      el.innerHTML = `<div class="error-box">❌ تعذر جلب الأخبار للتحليل.</div>`;
       return;
     }
     state.allTitles = [...new Set(allTitles)];
     state.trends = extractTrends(state.allTitles);
     if (!state.trends.length) {
-      el.innerHTML = `<div class="spinner-text">لم تظهر كلمات متكررة كافية حالياً.</div>`;
+      el.innerHTML = `<div class="spinner-text">لا توجد كلمات متكررة كافية حالياً.</div>`;
       return;
     }
     el.innerHTML = `
-      <div class="hint">تم تحليل ${state.allTitles.length} عنواناً من ${successCount} أقسام.</div>
+      <div class="hint">تم تحليل ${state.allTitles.length} عنواناً.</div>
       ${state.trends.map((t, idx) => `
         <div class="trend-item">
           <div class="trend-info">
@@ -677,31 +632,29 @@ ${headlinesText}
   function useTrend(idx) {
     const t = state.trends[idx];
     if (!t) return;
-    document.getElementById('topicInput').value = `الترند الحالي: ${t.word}`;
+    document.getElementById('topicInput').value = `الترند: ${t.word}`;
     switchTab('suggest');
   }
 
-  /* ====== التحقق ====== */
   async function verifyNews(btn) {
     const text = document.getElementById('newsInput').value.trim();
     if (!text) return alert("الصق نص الخبر أولاً");
     const out = document.getElementById('verifyResult');
     const copyBtn = document.getElementById('copyVerifyBtn');
     if (btn) { btn.disabled = true; btn.innerText = "جاري التحليل..."; }
-    setFormattedResult('verifyResult', "جاري التحليل والتحقق...");
+    setFormattedResult('verifyResult', "جاري التحقق...");
     copyBtn.style.display = 'none';
 
     const prompt = `
-أنت محلل تحقق من المعلومات. حلل النص التالي:
+حلل هذا الخبر بإيجاز شديد بالعربية:
 "${text}"
-1. التصنيف: (مؤكد بأدلة موثوقة / صحيح جزئياً / مضلل أو مجتزأ / غير مثبت / معلومات خاطئة / لا توجد أدلة كافية)
-2. ملخص في 3 نقاط.
-3. أسباب التصنيف.
-4. ملاحظات هامة.
-بدون رموز Markdown.
+1. التصنيف: (مؤكد / صحيح جزئياً / مضلل / غير مثبت / خاطئ / لا أدلة كافية)
+2. 3 نقاط ملخص.
+3. سبب التصنيف بسطر.
+بدون مقدمات وبدون رموز Markdown.
 `;
     try {
-      const result = await callGemini(prompt, (st) => setFormattedResult('verifyResult', st));
+      const result = await callGeminiFast(prompt, (st) => setFormattedResult('verifyResult', st));
       if (result) { setFormattedResult('verifyResult', result); copyBtn.style.display = 'block'; }
     } catch (e) {
       out.style.display = 'block';
@@ -711,36 +664,33 @@ ${headlinesText}
     }
   }
 
-  /* ====== اقتراح المنشورات ====== */
   async function suggestPosts(btn) {
     const platform = document.getElementById('platformSelect').value;
     const topic = document.getElementById('topicInput').value.trim() || "مواضيع عامة مفيدة";
     const out = document.getElementById('suggestResult');
     const copyBtn = document.getElementById('copySuggestBtn');
-    if (btn) { btn.disabled = true; btn.innerText = "جاري اقتراح الأفكار..."; }
+    if (btn) { btn.disabled = true; btn.innerText = "جاري الاقتراح..."; }
     setFormattedResult('suggestResult', "جاري توليد الأفكار...");
     copyBtn.style.display = 'none';
 
     const trendsText = state.trends.length
-      ? "أبرز الترندات: " + state.trends.slice(0, 5).map(t => t.word).join("، ")
+      ? "ترندات: " + state.trends.slice(0, 4).map(t => t.word).join("، ")
       : "";
 
     const prompt = `
-أنت مستشار محتوى.
-المنصة: ${platform}
-الموضوع: ${topic}
+اقترح فكرتي منشور قصيرتين جداً بالعربية لمنصة (${platform}) حول: ${topic}.
 ${trendsText}
-اقترح 3 أفكار منشورات جاهزة، لكل فكرة: العنوان، نص المنشور، الهاشتاقات، أفضل وقت للنشر.
-بدون رموز Markdown.
+لكل فكرة: عنوان، نص جاهز للنسخ، 3 هاشتاقات.
+بدون مقدمات وبدون رموز Markdown.
 `;
     try {
-      const result = await callGemini(prompt, (st) => setFormattedResult('suggestResult', st));
+      const result = await callGeminiFast(prompt, (st) => setFormattedResult('suggestResult', st));
       if (result) { setFormattedResult('suggestResult', result); copyBtn.style.display = 'block'; }
     } catch (e) {
       out.style.display = 'block';
       out.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`;
     } finally {
-      if (btn) { btn.disabled = false; btn.innerText = "اقترح لي أفكاراً للنشر"; }
+      if (btn) { btn.disabled = false; btn.innerText = "اقترح لي منشورين سريعين"; }
     }
   }
 
