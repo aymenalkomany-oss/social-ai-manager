@@ -8,22 +8,21 @@
 <meta name="theme-color" content="#0f172a">
 <link rel="apple-touch-icon" href="./icon.svg">
 <style>
-:root{--bg:#0f172a;--card:#1e293b;--card2:#162033;--text:#f8fafc;--muted:#94a3b8;--pri:#3b82f6;--acc:#0ea5e9;--ok:#22c55e;--bd:#334155;--dg:#ef4444;--pu:#8b5cf6;--gold:#f59e0b;--warn:#f59e0b}
+:root{--bg:#0f172a;--card:#1e293b;--card2:#162033;--text:#f8fafc;--muted:#94a3b8;--pri:#3b82f6;--acc:#0ea5e9;--ok:#22c55e;--bd:#334155;--dg:#ef4444;--pu:#8b5cf6;--gold:#f59e0b}
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
 body{background:var(--bg);color:var(--text);padding-bottom:90px}
 header{background:#1e293b;padding:11px 14px;text-align:center;font-size:17px;font-weight:bold;border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:20}
 .disclaimer{background:#451a03;color:#fde68a;font-size:11.5px;padding:6px 10px;text-align:center;border-bottom:1px solid #92400e;line-height:1.4}
 .container{padding:10px;max-width:740px;margin:auto}
-.tab-content,.sub-content{display:none}.active{display:block}
+.tab-content{display:none}.active{display:block}
 .card{background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px;border:1px solid var(--bd)}
-h2{font-size:15.5px;margin-bottom:9px}h3{font-size:13.5px;margin:7px 0;color:#cbd5e1}
-label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+h2{font-size:15.5px;margin-bottom:9px}
 textarea,input,select{width:100%;background:#0f172a;color:var(--text);border:1px solid #475569;border-radius:8px;padding:9px;font-size:14px;margin-bottom:8px}
 textarea{min-height:85px;resize:vertical}
 button{background:var(--pri);color:#fff;border:none;padding:9px 12px;border-radius:8px;font-size:14px;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.5}
 .w100{width:100%;margin-bottom:6px}
-.b-acc{background:var(--acc)}.b-sec{background:#475569}.b-ok{background:#15803d}.b-dg{background:#b91c1c}.b-pu{background:var(--pu)}.b-gold{background:var(--gold);color:#000}
+.b-acc{background:var(--acc)}.b-sec{background:#475569}.b-ok{background:#15803d}.b-gold{background:var(--gold);color:#000}
 .b-sm{padding:6px 10px;font-size:12px;border-radius:7px;width:auto}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .result{background:#0f172a;border-right:4px solid var(--pri);padding:11px;border-radius:8px;margin-top:8px;line-height:1.7;font-size:13.5px;word-wrap:break-word}
@@ -36,14 +35,13 @@ button:disabled{opacity:.5}
 .nav button.active{color:#60a5fa;border-top:3px solid var(--pri);background:#162033}
 .spin{color:var(--muted);font-size:13px;text-align:center;padding:14px}
 .err{color:#fca5a5;background:#450a0a;border:1px solid #7f1d1d;padding:9px;border-radius:8px;margin-top:8px;font-size:13px;line-height:1.5}
-.ok{color:#86efac;background:#052e16;border:1px solid #166534;padding:9px;border-radius:8px;margin-top:8px;font-size:13px;line-height:1.5}
-.warn{color:#fde68a;background:#451a03;border:1px solid #92400e;padding:9px;border-radius:8px;margin-top:8px;font-size:13px;line-height:1.5}
-.info{color:#bae6fd;background:#082f49;border:1px solid #075985;padding:9px;border-radius:8px;margin-bottom:9px;font-size:12px;line-height:1.5}
 .market-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.m-item{background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:10px}
-.m-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.m-name{font-size:13px;font-weight:bold}
-.m-icon{font-size:18px}
+.m-item{background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:10px;cursor:pointer;transition:transform .12s}
+.m-item:active{transform:scale(.97);border-color:var(--pri)}
+.m-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;gap:4px}
+.m-name{font-size:13px;font-weight:bold;line-height:1.3}
+.m-sym{display:block;font-size:10px;color:var(--muted);font-weight:normal;direction:ltr;letter-spacing:.5px;margin-top:2px}
+.m-icon{font-size:20px}
 .m-price{font-size:18px;font-weight:bold;color:#60a5fa;margin-bottom:3px;direction:ltr;text-align:right}
 .m-change{font-size:12px;font-weight:bold}
 .m-change.up{color:#4ade80}.m-change.down{color:#f87171}.m-change.flat{color:var(--muted)}
@@ -52,7 +50,6 @@ button:disabled{opacity:.5}
 .news-title{font-size:13.5px;font-weight:bold;line-height:1.5;margin-bottom:5px}
 .news-meta{font-size:11.5px;color:var(--muted);margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .badge{display:inline-block;background:#1d4ed8;color:#dbeafe;border-radius:99px;padding:2px 7px;font-size:10.5px}
-.b-war{background:#7f1d1d;color:#fecaca}.b-cb{background:#1e40af;color:#dbeafe}.b-cmd{background:#78350f;color:#fef3c7}.b-mk{background:#166534;color:#bbf7d0}
 .impact-box{background:#0f172a;border-radius:8px;padding:10px;margin-bottom:8px;border-right:4px solid var(--bd)}
 .impact-box.bull{border-right-color:#22c55e}
 .impact-box.bear{border-right-color:#ef4444}
@@ -63,10 +60,35 @@ button:disabled{opacity:.5}
 .dir-bull{background:#166534;color:#bbf7d0}
 .dir-bear{background:#7f1d1d;color:#fecaca}
 .dir-neut{background:#475569;color:#e2e8f0}
-.impact-conf{font-size:11px;color:var(--muted);margin-bottom:5px}
 .impact-reason{font-size:12.5px;line-height:1.5;color:#cbd5e1}
-.img-prev{max-width:100%;max-height:200px;border-radius:8px;border:1px solid var(--bd);margin-bottom:7px;display:block}
 .disc-box{background:#451a03;border:1px solid #92400e;color:#fde68a;font-size:11.5px;padding:8px;border-radius:8px;margin-bottom:9px;line-height:1.5}
+.back-btn{background:#475569;margin-bottom:10px}
+.detail-header{background:linear-gradient(135deg,#1e293b,#162033);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px;text-align:center}
+.detail-name{font-size:22px;font-weight:bold;margin-bottom:4px}
+.detail-sym{font-size:13px;color:var(--muted);direction:ltr;letter-spacing:1px;margin-bottom:10px}
+.detail-price{font-size:28px;font-weight:bold;color:#60a5fa;direction:ltr;margin-bottom:6px}
+.detail-change{font-size:15px;font-weight:bold}
+.detail-change.up{color:#4ade80}.detail-change.down{color:#f87171}.detail-change.flat{color:var(--muted)}
+.bs-wrap{background:#0f172a;border-radius:10px;padding:14px;margin-top:8px;border:1px solid var(--bd)}
+.bs-title{font-size:13px;color:var(--muted);text-align:center;margin-bottom:12px}
+.bs-bar{display:flex;height:36px;border-radius:8px;overflow:hidden;margin-bottom:10px;border:1px solid var(--bd)}
+.bs-seg{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;color:#fff;min-width:20px}
+.bs-buy{background:linear-gradient(135deg,#16a34a,#22c55e)}
+.bs-sell{background:linear-gradient(135deg,#b91c1c,#ef4444)}
+.bs-neut{background:linear-gradient(135deg,#64748b,#94a3b8)}
+.bs-legend{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.bs-legend-item{padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--card2)}
+.bs-legend-item b{display:block;font-size:20px;margin-bottom:3px}
+.bs-legend-item span{font-size:11px;color:var(--muted)}
+.bs-legend-item.buy b{color:#4ade80}
+.bs-legend-item.sell b{color:#f87171}
+.bs-legend-item.neut b{color:#94a3b8}
+.bs-verdict{text-align:center;padding:12px;border-radius:10px;margin-top:12px;font-size:15px;font-weight:bold}
+.verdict-buy{background:#052e16;color:#86efac;border:1px solid #166534}
+.verdict-sell{background:#450a0a;color:#fca5a5;border:1px solid #7f1d1d}
+.verdict-neut{background:#1e293b;color:#cbd5e1;border:1px solid #475569}
+.detail-actions{display:flex;gap:6px;margin-top:10px}
+.detail-actions button{flex:1;padding:8px;font-size:13px}
 </style>
 </head>
 <body>
@@ -76,27 +98,49 @@ button:disabled{opacity:.5}
 
 <div class="container">
 
-<!-- 1. الأسواق -->
 <div id="tab-markets" class="tab-content active">
+
+<div id="marketsMainView">
 <div class="card">
 <h2>💹 الأسواق المباشرة</h2>
-<p class="hint">الأسعار من مصادر مجانية (CoinGecko / Twelve Data / Frankfurter / Gold-API). حدّث يدوياً أو انتظر التحديث التلقائي.</p>
+<p class="hint">اضغط أي أصل لعرض أخباره وتحليل الشراء/البيع.</p>
 <div class="row">
 <button class="b-acc b-sm" onclick="loadMarkets(true)">🔄 تحديث</button>
 <button class="b-gold b-sm" onclick="analyzeMarketNow(this)">🧠 قراءة تحليلية للسوق</button>
 </div>
 <div id="marketStatus" class="hint" style="margin-top:6px"></div>
 </div>
-<div id="marketGrid" class="market-grid"><div class="spin">جاري الجلب...</div></div>
+<div id="marketGrid" class="market-grid"><div class="spin" style="grid-column:1/-1">جاري الجلب...</div></div>
 <div id="marketAnalysis" class="result" style="display:none"></div>
 <button id="copyMarketAnalysisBtn" class="w100 b-acc" style="display:none;margin-top:6px" onclick="copyText('marketAnalysis')">📋 نسخ التحليل</button>
 </div>
 
-<!-- 2. الأخبار -->
+<div id="assetDetailView" style="display:none">
+<button class="back-btn w100" onclick="closeAssetDetail()">← رجوع إلى الأسواق</button>
+<div id="detailHeader" class="detail-header"></div>
+
+<div class="card">
+<h2>📰 أخبار مرتبطة بـ <span id="detailNewsName"></span></h2>
+<div class="row">
+<button class="b-acc b-sm" onclick="reloadAssetNews()">🔄 تحديث الأخبار</button>
+<button class="b-gold b-sm" onclick="rerunBuySell()">🧠 إعادة التحليل</button>
+</div>
+</div>
+<div id="assetNewsList"><div class="spin">جاري جلب الأخبار...</div></div>
+
+<div class="card" style="margin-top:14px">
+<h2>🎯 التوصية التقريبية (شراء / بيع)</h2>
+<div class="disc-box">⚠️ هذه النسب تقدير احتمالي من نموذج ذكاء اصطناعي بناءً على الأخبار والأسعار. ليست نصيحة استثمارية.</div>
+<div id="buySellResult"><div class="spin">جاري التحليل...</div></div>
+</div>
+
+</div>
+
+</div>
+
 <div id="tab-news" class="tab-content">
 <div class="card">
 <h2>📰 أخبار تؤثر على الأسواق</h2>
-<p class="hint">مفلترة من Google News (سياسة، حروب، بنوك مركزية، طاقة، أسهم، عملات).</p>
 <div class="chips" id="newsTopicChips">
 <button class="chip active" onclick="selectNewsTopic('all',this)">الأهم</button>
 <button class="chip" onclick="selectNewsTopic('war',this)">⚔️ حروب</button>
@@ -109,11 +153,9 @@ button:disabled{opacity:.5}
 <div id="newsList"><div class="spin">جاري الجلب...</div></div>
 </div>
 
-<!-- 3. تحليل الأثر -->
 <div id="tab-impact" class="tab-content">
 <div class="card">
 <h2>🎯 محلل الأثر</h2>
-<p class="hint">الصق أي خبر سياسي/اقتصادي وسنحلله لنعرف أي أصل يتأثر وكيف (مع درجات ثقة وأسباب).</p>
 <textarea id="impactInput" placeholder="مثال: أمريكا تفرض عقوبات جديدة على قطاع الطاقة الروسي..."></textarea>
 <button id="impactBtn" class="w100" onclick="analyzeImpact(this)">🔍 تحليل الأثر على الأسواق</button>
 </div>
@@ -121,30 +163,26 @@ button:disabled{opacity:.5}
 <button id="copyImpactBtn" class="w100 b-acc" style="display:none;margin-top:6px" onclick="copyText('impactResult')">📋 نسخ التحليل</button>
 </div>
 
-<!-- 4. رادار السوق -->
 <div id="tab-radar" class="tab-content">
 <div class="card">
 <h2>🌐 رادار السوق الشامل</h2>
-<p class="hint">يجلب آخر الأخبار ويحلل مزاج السوق لكل أصل + أحداث الأسبوع القادم.</p>
 <button class="b-gold w100" onclick="generateRadar(this)">🧠 تحديث الرادار</button>
 </div>
 <div id="radarResult" class="result" style="display:none"></div>
 <button id="copyRadarBtn" class="w100 b-acc" style="display:none;margin-top:6px" onclick="copyText('radarResult')">📋 نسخ الرادار</button>
 </div>
 
-<!-- 5. الإعدادات -->
 <div id="tab-settings" class="tab-content">
 <div class="card">
-<h2>🔑 مفتاح Gemini (للتحليل الذكي)</h2>
+<h2>🔑 مفتاح Gemini</h2>
 <p class="hint">مجاني من https://aistudio.google.com/app/apikey</p>
 <input id="geminiKeyInput" type="password" placeholder="AIza...">
 <button class="w100" onclick="saveGeminiKey()">حفظ مفتاح Gemini</button>
 <div id="geminiKeyStatus" class="hint"></div>
 </div>
 <div class="card">
-<h2>📊 مفتاح Twelve Data (اختياري - لأسعار الفوركس والذهب)</h2>
-<p class="hint">مجاني (800 طلب/يوم) من https://twelvedata.com/pricing — بدون هذا المفتاح ستظهر الأسعار المشفرة والعملات الأساسية والذهب فقط من مصادر بديلة.</p>
-<input id="tdKeyInput" type="password" placeholder="ضع مفتاح Twelve Data...">
+<h2>📊 مفتاح Twelve Data (اختياري)</h2>
+<input id="tdKeyInput" type="password" placeholder="مفتاح Twelve Data...">
 <button class="w100 b-acc" onclick="saveTdKey()">حفظ مفتاح Twelve Data</button>
 <div id="tdKeyStatus" class="hint"></div>
 </div>
@@ -169,14 +207,14 @@ const MODELS=["gemini-3-flash-preview","gemini-3.5-flash-lite","gemini-3.6-flash
 const TMO=60000;
 
 const ASSETS=[
-{id:'xau',name:'الذهب',icon:'🥇',sym:'XAU/USD',src:'twelve',td:'XAU/USD',fall:'gold-XAU'},
-{id:'xag',name:'الفضة',icon:'🥈',sym:'XAG/USD',src:'twelve',td:'XAG/USD',fall:'gold-XAG'},
-{id:'eurusd',name:'يورو/دولار',icon:'🇪🇺',sym:'EUR/USD',src:'twelve',td:'EUR/USD',fall:'fr-EUR'},
-{id:'gbpusd',name:'جنيه/دولار',icon:'🇬🇧',sym:'GBP/USD',src:'twelve',td:'GBP/USD',fall:'fr-GBP'},
-{id:'usdjpy',name:'دولار/ين',icon:'🇯🇵',sym:'USD/JPY',src:'twelve',td:'USD/JPY',fall:'fr-JPY'},
-{id:'btc',name:'بيتكوين',icon:'₿',sym:'BTC/USD',src:'coingecko',cg:'bitcoin'},
-{id:'eth',name:'إيثريوم',icon:'Ξ',sym:'ETH/USD',src:'coingecko',cg:'ethereum'},
-{id:'bnb',name:'BNB',icon:'🟡',sym:'BNB/USD',src:'coingecko',cg:'binancecoin'}
+{id:'xau',name:'الذهب',icon:'🥇',sym:'XAU/USD',src:'twelve',td:'XAU/USD',fall:'gold-XAU',nq:'gold+OR+XAU+OR+ذهب+OR+bullion'},
+{id:'xag',name:'الفضة',icon:'🥈',sym:'XAG/USD',src:'twelve',td:'XAG/USD',fall:'gold-XAG',nq:'silver+OR+XAG+OR+فضة+OR+silver+price'},
+{id:'eurusd',name:'يورو/دولار',icon:'🇪🇺',sym:'EUR/USD',src:'twelve',td:'EUR/USD',fall:'forex-EUR',invert:true,nq:'Euro+OR+EUR+USD+OR+اليورو+OR+ECB'},
+{id:'gbpusd',name:'جنيه/دولار',icon:'🇬🇧',sym:'GBP/USD',src:'twelve',td:'GBP/USD',fall:'forex-GBP',invert:true,nq:'GBP+OR+pound+sterling+OR+الجنيه+الإسترليني+OR+Bank+of+England'},
+{id:'usdjpy',name:'دولار/ين',icon:'🇯🇵',sym:'USD/JPY',src:'twelve',td:'USD/JPY',fall:'forex-JPY',invert:false,nq:'JPY+OR+yen+OR+الين+OR+Bank+of+Japan'},
+{id:'btc',name:'بيتكوين',icon:'₿',sym:'BTC/USD',src:'coingecko',cg:'bitcoin',nq:'bitcoin+OR+BTC+OR+بيتكوين'},
+{id:'eth',name:'إيثريوم',icon:'Ξ',sym:'ETH/USD',src:'coingecko',cg:'ethereum',nq:'ethereum+OR+ETH+OR+إيثريوم'},
+{id:'bnb',name:'BNB',icon:'🟡',sym:'BNB/USD',src:'coingecko',cg:'binancecoin',nq:'BNB+OR+Binance+OR+binance+coin'}
 ];
 
 const NEWS_TOPICS={
@@ -186,21 +224,22 @@ cb:'https://news.google.com/rss/search?q=federal+reserve+OR+central+bank+OR+inte
 commodities:'https://news.google.com/rss/search?q=gold+OR+oil+OR+silver+OR+commodities+OR+crude&hl=ar&gl=SA&ceid=SA:ar',
 stocks:'https://news.google.com/rss/search?q=stocks+OR+market+OR+earnings+OR+index+OR+nasdaq+OR+dow&hl=ar&gl=SA&ceid=SA:ar'
 };
-
 const TOPIC_LABELS={all:'الأهم',war:'⚔️ حروب',cb:'🏦 بنوك مركزية',commodities:'🛢️ سلع',stocks:'📈 أسهم'};
 
-const st={topic:'all',news:{},market:null,newsAll:[],lastAnalysis:''};
+const st={topic:'all',news:{},market:null,newsAll:[],selectedAsset:null,assetNews:{},lastBuySell:null};
 
 function switchTab(n){
 document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));
 const t=document.getElementById('tab-'+n);if(t)t.classList.add('active');
 document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
 const nb=document.getElementById('nav-'+n);if(nb)nb.classList.add('active');
-if(n==='markets'&&!st.market)loadMarkets(false);
+if(n==='markets'){
+if(st.selectedAsset){document.getElementById('marketsMainView').style.display='none';document.getElementById('assetDetailView').style.display='block';}
+else{document.getElementById('marketsMainView').style.display='block';document.getElementById('assetDetailView').style.display='none';if(!st.market)loadMarkets(false);}
+}
 if(n==='news'&&!st.news[st.topic])loadNews(false);
 }
 
-/* أدوات */
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function fmt(t){let s=esc(t);s=s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/^#{1,3}\s*(.+)$/gm,'<strong>$1</strong>').replace(/^\s*[-*•]\s+/gm,'• ').replace(/\*\*/g,'').replace(/\n/g,'<br>');return s;}
 function setRes(id,t){const e=document.getElementById(id);e.style.display='block';e.innerHTML=fmt(t);}
@@ -209,14 +248,13 @@ function getGemKey(){return localStorage.getItem('gemini_key')||'';}
 function getTdKey(){return localStorage.getItem('twelvedata_key')||'';}
 function saveGeminiKey(){localStorage.setItem('gemini_key',document.getElementById('geminiKeyInput').value.trim());document.getElementById('geminiKeyStatus').innerText='✅ تم الحفظ';}
 function saveTdKey(){localStorage.setItem('twelvedata_key',document.getElementById('tdKeyInput').value.trim());document.getElementById('tdKeyStatus').innerText='✅ تم الحفظ. جدد الأسواق.';}
-function clearCache(){Object.keys(localStorage).forEach(k=>{if(k.startsWith('news_cache_'))localStorage.removeItem(k);});st.news={};alert('✅ تم المسح');}
+function clearCache(){Object.keys(localStorage).forEach(k=>{if(k.startsWith('news_cache_')||k.startsWith('price_cache')||k.startsWith('asset_news_'))localStorage.removeItem(k);});st.news={};st.assetNews={};alert('✅ تم المسح');}
 
-async function fTimeout(url,opt={},ms=20000){
+async function fTimeout(url,opt={},ms=15000){
 const c=new AbortController();const tm=setTimeout(()=>c.abort(),ms);
 try{return await fetch(url,{...opt,signal:c.signal});}finally{clearTimeout(tm);}
 }
 
-/* Gemini */
 async function tryModel(m,k,prompt,maxT=2048){
 const body={contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:maxT}};
 if(m.includes('3.'))body.generationConfig.thinking_level='MINIMAL';
@@ -243,149 +281,280 @@ throw new Error('تعذر الحصول على رد.\n'+errs.slice(0,3).join('\n'
 }finally{clearInterval(tm);}
 }
 
-/* الأسواق: جلب من عدة مصادر */
+/* ====== جلب الأسعار ====== */
 async function fetchCoinGecko(){
 try{
 const r=await fTimeout('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,binancecoin&vs_currencies=usd&include_24hr_change=true',{},12000);
-const d=await r.json();
-return{
-btc:{price:d.bitcoin?.usd,change:d.bitcoin?.usd_24h_change},
-eth:{price:d.ethereum?.usd,change:d.ethereum?.usd_24h_change},
-bnb:{price:d.binancecoin?.usd,change:d.binancecoin?.usd_24h_change}
-};
+const d=await r.json();const out={};
+if(d.bitcoin?.usd)out.btc={price:d.bitcoin.usd,change:d.bitcoin.usd_24h_change||0,src:'CoinGecko'};
+if(d.ethereum?.usd)out.eth={price:d.ethereum.usd,change:d.ethereum.usd_24h_change||0,src:'CoinGecko'};
+if(d.binancecoin?.usd)out.bnb={price:d.binancecoin.usd,change:d.binancecoin.usd_24h_change||0,src:'CoinGecko'};
+return out;
 }catch{return{};}
+}
+async function fetchForexRates(){
+const result={};
+const yDate=new Date(Date.now()-86400000).toISOString().slice(0,10);
+const attempts=[
+{cur:'https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR,GBP,JPY',yest:`https://api.frankfurter.dev/v1/${yDate}?base=USD&symbols=EUR,GBP,JPY`,src:'Frankfurter'},
+{cur:'https://api.frankfurter.app/latest?from=USD&to=EUR,GBP,JPY',yest:`https://api.frankfurter.app/${yDate}?from=USD&to=EUR,GBP,JPY`,src:'Frankfurter'},
+{cur:'https://open.er-api.com/v6/latest/USD',yest:null,src:'er-api'}
+];
+for(const att of attempts){
+try{
+const cr=await fTimeout(att.cur,{},9000);if(!cr.ok)continue;
+const cd=await cr.json();const cur=cd?.rates;
+if(!cur||(!cur.EUR&&!cur.GBP&&!cur.JPY))continue;
+let yest={};
+if(att.yest){try{const yr=await fTimeout(att.yest,{},9000);if(yr.ok){const yd=await yr.json();yest=yd?.rates||{};}}catch{}}
+const r=(v)=>Math.round(v*10000)/10000;
+if(cur.EUR){const p=1/cur.EUR,yp=yest.EUR?1/yest.EUR:null;result.eurusd={price:r(p),change:yp?r((p-yp)/yp*100):0,src:att.src};}
+if(cur.GBP){const p=1/cur.GBP,yp=yest.GBP?1/yest.GBP:null;result.gbpusd={price:r(p),change:yp?r((p-yp)/yp*100):0,src:att.src};}
+if(cur.JPY){const p=cur.JPY,yp=yest.JPY||null;result.usdjpy={price:r(p),change:yp?r((p-yp)/yp*100):0,src:att.src};}
+if(Object.keys(result).length===3)return result;
+}catch(e){}
+}
+return result;
+}
+async function fetchGoldApi(sym){
+try{const r=await fTimeout(`https://api.gold-api.com/price/${sym}`,{},10000);const d=await r.json();if(d?.price)return{price:d.price,change:0,src:'Gold-API'};}catch{}
+return null;
 }
 async function fetchTwelve(symbol){
 const k=getTdKey();if(!k)return null;
-try{
-const r=await fTimeout(`https://api.twelvedata.com/quote?symbol=${symbol}&apikey=${encodeURIComponent(k)}`,{},12000);
-const d=await r.json();
-if(d&&d.close){
-const price=parseFloat(d.close);
-const prevClose=parseFloat(d.previous_close);
-const change=prevClose?((price-prevClose)/prevClose*100):0;
-return{price,change};
-}
-}catch{}
+try{const r=await fTimeout(`https://api.twelvedata.com/quote?symbol=${symbol}&apikey=${encodeURIComponent(k)}`,{},10000);const d=await r.json();if(d?.close){const price=parseFloat(d.close);const prev=parseFloat(d.previous_close);const change=prev?((price-prev)/prev*100):0;return{price,change,src:'Twelve Data'};}}catch{}
 return null;
 }
-async function fetchGoldApi(sym){
-try{
-const r=await fTimeout(`https://api.gold-api.com/price/${sym}`,{},10000);
-const d=await r.json();
-if(d&&d.price)return{price:d.price,change:0};
-}catch{}
-return null;
-}
-async function fetchFrankfurter(code){
-try{
-const r=await fTimeout(`https://api.frankfurter.app/latest?from=USD&to=${code}`,{},10000);
-const d=await r.json();
-if(d&&d.rates&&d.rates[code])return{price:d.rates[code],change:0};
-}catch{}
-return null;
+function applyChangeCache(id,price,existingChange){
+if(existingChange!==undefined&&Math.abs(existingChange)>0.01)return existingChange;
+const key=`price_cache_v3_${id}`;
+const prev=JSON.parse(localStorage.getItem(key)||'null');
+let change=0;
+if(prev?.price&&prev.price>0){const age=Date.now()-prev.ts;if(age<24*60*60*1000)change=((price-prev.price)/prev.price)*100;}
+localStorage.setItem(key,JSON.stringify({price,ts:Date.now()}));
+return change;
 }
 
 async function loadMarkets(force){
-const grid=document.getElementById('marketGrid');
-const status=document.getElementById('marketStatus');
+const grid=document.getElementById('marketGrid'),status=document.getElementById('marketStatus');
 grid.innerHTML='<div class="spin" style="grid-column:1/-1">جاري جلب الأسعار...</div>';
 status.innerText='';
-
-const cgPromise=fetchCoinGecko();
-const tdPromise=(async()=>{
-const results={};
-if(getTdKey()){
-for(const a of ASSETS){
-if(a.src==='twelve'){
-const r=await fetchTwelve(a.td).catch(()=>null);
-if(r)results[a.id]=r;
-}
-}
-}
-return results;
-})();
-
-const [cg,td]=await Promise.all([cgPromise,tdPromise]);
-
-const prices={};
-for(const a of ASSETS){
-if(a.src==='coingecko'){
-const x=cg[a.id];
-if(x&&x.price)prices[a.id]={price:x.price,change:x.change||0,src:'CoinGecko'};
-}else if(a.src==='twelve'){
-if(td[a.id])prices[a.id]={price:td[a.id].price,change:td[a.id].change,src:'Twelve Data'};
-else if(a.fall){
-if(a.fall.startsWith('gold-')){
+const cgP=fetchCoinGecko();
+const fxP=fetchForexRates();
+const metalsP=(async()=>{
+const out={};
+for(const id of ['xau','xag']){
+const a=ASSETS.find(x=>x.id===id);
+if(getTdKey()){const r=await fetchTwelve(a.td).catch(()=>null);if(r){out[id]=r;continue;}}
 const sym=a.fall.replace('gold-','');
-const g=await fetchGoldApi(sym);
-if(g)prices[a.id]={...g,src:'Gold-API'};
-}else if(a.fall.startsWith('fr-')){
-const code=a.fall.replace('fr-','');
-const f=await fetchFrankfurter(code);
-if(f)prices[a.id]={...f,src:'Frankfurter'};
+const g=await fetchGoldApi(sym).catch(()=>null);
+if(g)out[id]=g;
 }
-}
-}
-}
-
+return out;
+})();
+const [cg,fx,metals]=await Promise.all([cgP,fxP,metalsP]);
+const prices={...cg,...fx,...metals};
+for(const id of ['xau','xag']){if(prices[id])prices[id].change=applyChangeCache(id,prices[id].price,prices[id].change);}
 st.market=prices;
-
 let count=0;
 grid.innerHTML=ASSETS.map(a=>{
 const p=prices[a.id];
-if(!p){
-return `<div class="m-item"><div class="m-head"><span class="m-name">${esc(a.name)}</span><span class="m-icon">${a.icon}</span></div><div class="m-price">—</div><div class="m-change flat">غير متاح</div></div>`;
-}
+if(!p){return `<div class="m-item"><div class="m-head"><div><div class="m-name">${esc(a.name)}<span class="m-sym">${esc(a.sym)}</span></div></div><span class="m-icon">${a.icon}</span></div><div class="m-price">—</div><div class="m-change flat">غير متاح</div></div>`;}
 count++;
 const ch=p.change||0;
 const cls=ch>0.01?'up':(ch<-0.01?'down':'flat');
 const arrow=ch>0.01?'▲':(ch<-0.01?'▼':'—');
 const sign=ch>0?'+':'';
-const priceStr=formatPrice(p.price,a.id);
-return `<div class="m-item"><div class="m-head"><span class="m-name">${esc(a.name)}</span><span class="m-icon">${a.icon}</span></div><div class="m-price">${priceStr}</div><div class="m-change ${cls}">${arrow} ${sign}${ch.toFixed(2)}%</div><div class="m-src">${esc(p.src||'')}</div></div>`;
+return `<div class="m-item" onclick="openAssetDetail('${a.id}')"><div class="m-head"><div><div class="m-name">${esc(a.name)}<span class="m-sym">${esc(a.sym)}</span></div></div><span class="m-icon">${a.icon}</span></div><div class="m-price">${formatPrice(p.price,a.id)}</div><div class="m-change ${cls}">${arrow} ${sign}${ch.toFixed(2)}%</div><div class="m-src">${esc(p.src||'')}</div></div>`;
 }).join('');
-
-status.innerText=`تم تحديث ${count}/${ASSETS.length} أصل. آخر تحديث: ${new Date().toLocaleTimeString('ar-EG')}`;
+status.innerText=`تم تحديث ${count}/${ASSETS.length} أصل • ${new Date().toLocaleTimeString('ar-EG')}`;
 }
 function formatPrice(p,id){
 if(!p)return '—';
 if(id==='xau'||id==='xag')return '$'+p.toFixed(2);
-if(id==='usdjpy')return p.toFixed(2)+' ¥';
+if(id==='usdjpy')return p.toFixed(2);
 if(id==='eurusd'||id==='gbpusd')return '$'+p.toFixed(4);
 if(p>=1000)return '$'+p.toLocaleString('en-US',{maximumFractionDigits:2});
 if(p>=1)return '$'+p.toFixed(2);
 return '$'+p.toFixed(4);
 }
 
-/* تحليل السوق الكلي بالذكاء الاصطناعي */
+/* ====== عرض تفاصيل الأصل ====== */
+function openAssetDetail(id){
+const a=ASSETS.find(x=>x.id===id);if(!a)return;
+st.selectedAsset=id;
+document.getElementById('marketsMainView').style.display='none';
+document.getElementById('assetDetailView').style.display='block';
+document.getElementById('detailNewsName').textContent=a.name;
+
+// رأس الصفحة
+const p=st.market?.[id];
+let headerHtml=`<div class="detail-name">${a.icon} ${esc(a.name)}</div><div class="detail-sym">${esc(a.sym)}</div>`;
+if(p){
+const ch=p.change||0;
+const cls=ch>0.01?'up':(ch<-0.01?'down':'flat');
+const arrow=ch>0.01?'▲':(ch<-0.01?'▼':'—');
+const sign=ch>0?'+':'';
+headerHtml+=`<div class="detail-price">${formatPrice(p.price,id)}</div><div class="detail-change ${cls}">${arrow} ${sign}${ch.toFixed(2)}% (24س)</div>`;
+}else{headerHtml+='<div class="detail-price">—</div><div class="detail-change flat">السعر غير متاح حالياً</div>';}
+document.getElementById('detailHeader').innerHTML=headerHtml;
+
+// جلب الأخبار ثم التحليل تلقائياً
+loadAssetNews(id);
+}
+function closeAssetDetail(){
+st.selectedAsset=null;
+document.getElementById('assetDetailView').style.display='none';
+document.getElementById('marketsMainView').style.display='block';
+document.getElementById('buySellResult').innerHTML='<div class="spin">جاري التحليل...</div>';
+}
+function reloadAssetNews(){if(st.selectedAsset)loadAssetNews(st.selectedAsset,true);}
+function rerunBuySell(){if(st.selectedAsset)runBuySellAnalysis(st.selectedAsset);}
+
+async function loadAssetNews(id,force){
+const a=ASSETS.find(x=>x.id===id);if(!a)return;
+const list=document.getElementById('assetNewsList');
+list.innerHTML='<div class="spin">جاري جلب الأخبار...</div>';
+
+const cacheKey=`asset_news_v1_${id}`;
+if(!force){
+const cached=localStorage.getItem(cacheKey);
+if(cached){try{const c=JSON.parse(cached);if(c?.timestamp&&(Date.now()-c.timestamp<10*60*1000)&&c.items?.length){st.assetNews[id]=c.items;renderAssetNews(c.items);setTimeout(()=>runBuySellAnalysis(id),300);return;}}catch{}}
+}
+
+try{
+const url=`https://news.google.com/rss/search?q=${a.nq}&hl=ar&gl=SA&ceid=SA:ar`;
+const items=await fetchRssProxies(url,id);
+const trimmed=items.slice(0,15);
+st.assetNews[id]=trimmed;
+localStorage.setItem(cacheKey,JSON.stringify({timestamp:Date.now(),items:trimmed}));
+renderAssetNews(trimmed);
+// بعد عرض الأخبار نبدأ التحليل تلقائياً
+setTimeout(()=>runBuySellAnalysis(id),300);
+}catch(e){
+list.innerHTML=`<div class="err">❌ ${esc(e.message)}</div>`;
+// حتى مع فشل الأخبار، نحاول التحليل بالأسعار
+setTimeout(()=>runBuySellAnalysis(id),300);
+}
+}
+
+function renderAssetNews(items){
+const list=document.getElementById('assetNewsList');
+if(!items?.length){list.innerHTML='<div class="spin">لا توجد أخبار حالياً.</div>';return;}
+list.innerHTML=items.map(it=>`<div class="news-item"><div class="news-title">${esc(it.title)}</div><div class="news-meta"><span class="badge">${esc(it.source)}</span><span>${esc(timeAgo(it.pubDate))}</span></div><div class="row">${it.link?`<a href="${esc(it.link)}" target="_blank" class="b-sm" style="text-decoration:none;color:#93c5fd;border:1px solid #3b82f6;border-radius:7px;padding:5px 8px">🔗 قراءة</a>`:''}</div></div>`).join('');
+}
+
+/* ====== التوصية التقريبية شراء/بيع ====== */
+function parseBuySellPercentages(text){
+const buy=text.match(/الشراء[:\s]*[^\d]{0,6}(\d{1,3})\s*%/i);
+const sell=text.match(/البيع[:\s]*[^\d]{0,6}(\d{1,3})\s*%/i);
+const neut=text.match(/الانتظار[:\s]*[^\d]{0,6}(\d{1,3})\s*%/i);
+let b=buy?parseInt(buy[1]):null;
+let s=sell?parseInt(sell[1]):null;
+let n=neut?parseInt(neut[1]):null;
+
+// إذا لم نجد كل النسب، نحاول حساب الباقي
+if(b===null&&s===null&&n===null)return null;
+if(b===null)b=0;if(s===null)s=0;if(n===null)n=0;
+let total=b+s+n;
+if(total<100&&total>0){
+const rem=100-total;
+// نوزع المتبقي على الأعلى
+if(b>=s&&b>=n)b+=rem;
+else if(s>=n)s+=rem;
+else n+=rem;
+}
+return{buy:Math.round(b),sell:Math.round(s),neutral:Math.round(n)};
+}
+
+async function runBuySellAnalysis(id){
+const a=ASSETS.find(x=>x.id===id);if(!a)return;
+const box=document.getElementById('buySellResult');
+box.innerHTML='<div class="spin">جاري تحليل الأخبار لتوصية الشراء/البيع...</div>';
+
+const p=st.market?.[id];
+const priceTxt=p?`${formatPrice(p.price,id)} (${p.change>0?'+':''}${p.change.toFixed(2)}% خلال 24س)`:'غير متاح';
+const news=st.assetNews[id]||[];
+const newsTxt=news.length?news.slice(0,10).map((it,i)=>`${i+1}. ${it.title} — ${it.source}`).join('\n'):'لا توجد أخبار حديثة متوفرة.';
+
+const prompt=`أنت محلل أسواق محترف. بناءً على الأخبار والأسعار الحالية، أعطِ توصية تقريبية للشراء أو البيع.
+
+الأصل: ${a.name} (${a.sym})
+السعر الحالي: ${priceTxt}
+
+الأخبار المرتبطة (آخر 24-48 ساعة):
+${newsTxt}
+
+أجب بالعربية بدون Markdown بهذا التنسيق بالضبط:
+
+📊 التوصية التقريبية
+الشراء: X%
+البيع: Y%
+الانتظار: Z%
+(يجب أن يكون مجموع النسب 100%)
+
+🎯 التصنيف
+[شراء قوي / شراء / محايد / بيع / بيع قوي]
+
+📈 أسباب التوصية
+• [سبب 1 - مع الإشارة لأخبار محددة]
+• [سبب 2]
+• [سبب 3]
+
+⚠️ المخاطر
+• [خطر 1]
+• [خطر 2]
+
+⏰ الأفق الزمني
+[قصير: ساعات-أيام / متوسط: أيام-أسابيع / طويل: أشهر]
+
+⚠️ تذكير
+هذا تحليل احتمالي تعليمي. ليس نصيحة استثمارية. القرار النهائي لك وحدك.`;
+
+try{
+const result=await callGemini(prompt,x=>{box.innerHTML=`<div class="spin">${esc(x)}</div>`;},1600);
+if(!result){return;}
+const pct=parseBuySellPercentages(result);
+if(!pct){
+// إذا لم نستطع استخراج النسب، نعرض النص كما هو
+box.innerHTML=`<div class="result">${fmt(result)}</div>`;
+return;
+}
+
+// تحديد التوصية
+let verdict,verdictClass,verdictLabel;
+if(pct.buy>=60){verdict='buy';verdictClass='verdict-buy';verdictLabel='🟢 توصية: شراء';}
+else if(pct.sell>=60){verdict='sell';verdictClass='verdict-sell';verdictLabel='🔴 توصية: بيع';}
+else if(pct.neutral>=50){verdict='neut';verdictClass='verdict-neut';verdictLabel='⚪ توصية: انتظار';}
+else if(pct.buy>pct.sell){verdict='buy';verdictClass='verdict-buy';verdictLabel='🟢 ميل للشراء';}
+else if(pct.sell>pct.buy){verdict='sell';verdictClass='verdict-sell';verdictLabel='🔴 ميل للبيع';}
+else{verdict='neut';verdictClass='verdict-neut';verdictLabel='⚪ محايد';}
+
+// بناء شريط النسب
+let html=`<div class="bs-wrap"><div class="bs-title">النسب التقريبية للتوصية</div><div class="bs-bar">`;
+if(pct.buy>0)html+=`<div class="bs-seg bs-buy" style="flex:${pct.buy}">${pct.buy}%</div>`;
+if(pct.neutral>0)html+=`<div class="bs-seg bs-neut" style="flex:${pct.neutral}">${pct.neutral}%</div>`;
+if(pct.sell>0)html+=`<div class="bs-seg bs-sell" style="flex:${pct.sell}">${pct.sell}%</div>`;
+html+=`</div><div class="bs-legend"><div class="bs-legend-item buy"><b>${pct.buy}%</b><span>شراء</span></div><div class="bs-legend-item neut"><b>${pct.neutral}%</b><span>انتظار</span></div><div class="bs-legend-item sell"><b>${pct.sell}%</b><span>بيع</span></div></div><div class="bs-verdict ${verdictClass}">${verdictLabel}</div></div>`;
+
+// إضافة النص الكامل من AI
+html+=`<div class="result" style="margin-top:10px">${fmt(result)}</div>`;
+
+box.innerHTML=html;
+st.lastBuySell={id,pct,verdict,result};
+}catch(e){
+box.innerHTML=`<div class="err">❌ ${esc(e.message)}</div>`;
+}
+}
+
+/* ====== تحليل السوق الكلي ====== */
 async function analyzeMarketNow(btn){
 if(!st.market||!Object.keys(st.market).length)return alert('انتظر تحميل الأسعار أولاً');
 const box=document.getElementById('marketAnalysis'),cb=document.getElementById('copyMarketAnalysisBtn');
 if(btn){btn.disabled=true;btn.innerText='جاري التحليل...';}
 setRes('marketAnalysis','جاري قراءة السوق...');cb.style.display='none';
-
-const pricesTxt=ASSETS.map(a=>{
-const p=st.market[a.id];
-if(!p)return null;
-return `- ${a.name} (${a.sym}): ${formatPrice(p.price,a.id)} • ${p.change>0?'+':''}${p.change.toFixed(2)}% (24س)`;
-}).filter(Boolean).join('\n');
-
-const prompt=`أنت محلل أسواق مالية. أعطني قراءة تحليلية للأسعار التالية بنقاط واضحة بالعربية وبدون Markdown:
-
-${pricesTxt}
-
-المطلوب:
-1. المزاج العام للسوق (Risk-On / Risk-Off / مختلط) مع سبب مختصر.
-2. أهم 3 ملاحظات: (تحركات غير عادية / ارتباطات / تحذيرات).
-3. الأصول التي يجب مراقبتها اليوم مع سبب.
-4. المستويات النفسية/المهمة التي يجب الحذر منها.
-
-قواعد صارمة:
-- كن محافظاً. لا تتنبأ بحركة مضمونة.
-- اذكر أن الأسعار تتغير وتحتاج مراقبة مستمرة.
-- ذكّر أن هذا تعليمي وليس نصيحة استثمارية.`;
-
+const pricesTxt=ASSETS.map(a=>{const p=st.market[a.id];if(!p)return null;return `- ${a.name} (${a.sym}): ${formatPrice(p.price,a.id)} • ${p.change>0?'+':''}${p.change.toFixed(2)}%`;}).filter(Boolean).join('\n');
+const prompt=`أنت محلل أسواق. حلل الأسعار التالية بالعربية بدون Markdown:\n${pricesTxt}\n\nالمطلوب:\n1. المزاج العام (Risk-On / Risk-Off / مختلط) + سبب.\n2. أهم 3 ملاحظات.\n3. الأصول للمراقبة اليوم.\n4. مستويات مهمة للحذر.\n\nكن محافظاً. اذكر أن التحليل تعليمي وليس نصيحة.`;
 try{
 const r=await callGemini(prompt,x=>setRes('marketAnalysis',x),1400);
 if(r){setRes('marketAnalysis',r);cb.style.display='block';}
@@ -393,31 +562,31 @@ if(r){setRes('marketAnalysis',r);cb.style.display='block';}
 finally{if(btn){btn.disabled=false;btn.innerText='🧠 قراءة تحليلية للسوق';}}
 }
 
-/* الأخبار */
-function parseXml(xml,cat,label=''){
+/* ====== الأخبار العامة ====== */
+function parseXml(xml,cat){
 const doc=new DOMParser().parseFromString(xml,'text/xml');
 return Array.from(doc.querySelectorAll('item')).map(it=>{
 const rt=it.querySelector('title')?.textContent?.trim()||'';
 const src=it.querySelector('source')?.textContent?.trim()||'Google News';
 const lk=it.querySelector('link')?.textContent?.trim()||'';
 const pd=it.querySelector('pubDate')?.textContent?.trim()||'';
-let t=rt,sf=src;const parts=rt.split(' - ');
-if(parts.length>=2){const m=parts[parts.length-1].trim();t=parts.slice(0,-1).join(' - ').trim();if(m&&m.length<40)sf=m;}
-return{title:t,source:sf,link:lk,pubDate:pd,category:cat,label};
+let t=rt,sf=src;const pts=rt.split(' - ');
+if(pts.length>=2){const m=pts[pts.length-1].trim();t=pts.slice(0,-1).join(' - ').trim();if(m&&m.length<40)sf=m;}
+return{title:t,source:sf,link:lk,pubDate:pd,category:cat};
 }).filter(x=>x.title.length>5);
 }
-async function fetchRssProxies(url,cat,label=''){
+async function fetchRssProxies(url,cat){
 const enc=encodeURIComponent(url);
 const px=[{t:'json',u:`https://api.rss2json.com/v1/api.json?rss_url=${enc}`},{t:'xml',u:`https://api.allorigins.win/raw?url=${enc}`},{t:'xml',u:`https://corsproxy.io/?url=${enc}`}];
 let le='';
 for(const p of px){
 try{
 const r=await fTimeout(p.u,{},15000);if(!r.ok)throw new Error(`HTTP ${r.status}`);
-if(p.t==='xml'){const tx=await r.text();if(!tx.includes('<item'))throw new Error('invalid');const it=parseXml(tx,cat,label);if(it.length)return it;}
+if(p.t==='xml'){const tx=await r.text();if(!tx.includes('<item'))throw new Error('invalid');const it=parseXml(tx,cat);if(it.length)return it;}
 else{const d=await r.json();if(d.status==='ok'&&Array.isArray(d.items)){const it=d.items.map(x=>{
 const rt=(x.title||'').trim();let t=rt,s=x.author||'Google News';const pts=rt.split(' - ');
 if(pts.length>=2){const m=pts[pts.length-1].trim();t=pts.slice(0,-1).join(' - ').trim();if(m&&m.length<40)s=m;}
-return{title:t,source:s,link:x.link||'',pubDate:x.pubDate||'',category:cat,label};
+return{title:t,source:s,link:x.link||'',pubDate:x.pubDate||'',category:cat};
 }).filter(x=>x.title.length>5);if(it.length)return it;}}
 throw new Error('empty');
 }catch(e){le=e.message;}
@@ -425,7 +594,7 @@ throw new Error('empty');
 throw new Error('تعذر الجلب ('+le+')');
 }
 async function fetchNewsTopic(topic){
-const ck=`news_cache_v14_${topic}`;
+const ck=`news_cache_v15_${topic}`;
 const c=localStorage.getItem(ck);
 if(c){try{const j=JSON.parse(c);if(j?.timestamp&&(Date.now()-j.timestamp<10*60*1000)&&j.items?.length)return j.items;}catch{}}
 const items=await fetchRssProxies(NEWS_TOPICS[topic],topic);
@@ -437,7 +606,7 @@ function selectNewsTopic(t,el){st.topic=t;document.querySelectorAll('#newsTopicC
 async function loadNews(force){
 const t=st.topic;const el=document.getElementById('newsList');
 el.innerHTML=`<div class="spin">جاري جلب «${TOPIC_LABELS[t]}»...</div>`;
-if(force){localStorage.removeItem(`news_cache_v14_${t}`);delete st.news[t];}
+if(force){localStorage.removeItem(`news_cache_v15_${t}`);delete st.news[t];}
 try{
 const items=await fetchNewsTopic(t);
 st.news[t]=items.slice(0,25);
@@ -448,35 +617,23 @@ renderNews(st.news[t]);
 function renderNews(items){
 const el=document.getElementById('newsList');
 if(!items?.length){el.innerHTML='<div class="spin">لا توجد أخبار.</div>';return;}
-el.innerHTML=items.map((it,i)=>{
-const badgeClass=st.topic==='war'?'b-war':(st.topic==='cb'?'b-cb':(st.topic==='commodities'?'b-cmd':'b-mk'));
-return `<div class="news-item"><div class="news-title">${esc(it.title)}</div><div class="news-meta"><span class="badge">${esc(it.source)}</span><span>${esc(timeAgo(it.pubDate))}</span></div><div class="row">${it.link?`<a href="${esc(it.link)}" target="_blank" class="b-sm" style="text-decoration:none;color:#93c5fd;border:1px solid #3b82f6;border-radius:7px;padding:5px 8px">🔗 قراءة</a>`:''}<button class="b-acc b-sm" onclick="sendToImpact(${i})">🎯 حلل الأثر</button></div></div>`;
-}).join('');
+el.innerHTML=items.map((it,i)=>`<div class="news-item"><div class="news-title">${esc(it.title)}</div><div class="news-meta"><span class="badge">${esc(it.source)}</span><span>${esc(timeAgo(it.pubDate))}</span></div><div class="row">${it.link?`<a href="${esc(it.link)}" target="_blank" class="b-sm" style="text-decoration:none;color:#93c5fd;border:1px solid #3b82f6;border-radius:7px;padding:5px 8px">🔗 قراءة</a>`:''}<button class="b-acc b-sm" onclick="sendToImpact(${i})">🎯 حلل الأثر</button></div></div>`).join('');
 }
-function sendToImpact(i){
-const it=st.news[st.topic]?.[i];if(!it)return;
-document.getElementById('impactInput').value=it.title;
-switchTab('impact');
-}
+function sendToImpact(i){const it=st.news[st.topic]?.[i];if(!it)return;document.getElementById('impactInput').value=it.title;switchTab('impact');}
 
-/* محلل الأثر */
+/* ====== محلل الأثر ====== */
 function parseImpactBlocks(text){
-// نحاول استخراج أقسام لكل أصل من نص الذكاء الاصطناعي
 const lines=text.split('\n').map(l=>l.trim()).filter(Boolean);
-const blocks=[];
-let cur=null;
+const blocks=[];let cur=null;
 for(const line of lines){
-// البحث عن سطر يشير إلى أصل مع اتجاه
 const bull=/(صاعد|مرتفع|إيجابي|bullish|سيرتفع|يرتفع|سيصعد)/i.test(line);
 const bear=/(هابط|منخفض|سلبي|bearish|سينخفض|ينخفض|سيهبط|يسقط)/i.test(line);
 const neut=/(محايد|ثابت|مستقر|neutral)/i.test(line);
-const isAsset=/(الذهب|الفضة|الدولار|اليورو|الجنيه|الين|النفط|الأسهم|البيتكوين|الإيثريوم|BTC|ETH|EUR|GBP|JPY|XAU|XAG|النفط|S&P|ناسداك|داو)/i.test(line);
+const isAsset=/(الذهب|الفضة|الدولار|اليورو|الجنيه|الين|النفط|الأسهم|البيتكوين|الإيثريوم|BTC|ETH|EUR|GBP|JPY|XAU|XAG|S&P|ناسداك|داو)/i.test(line);
 if(isAsset&&(bull||bear||neut)){
 if(cur)blocks.push(cur);
 cur={asset:line.replace(/^[•\-*]\s*/,''),dir:bull?'bull':(bear?'bear':'neut'),details:[],raw:line};
-}else if(cur&&line.length>15){
-cur.details.push(line);
-}
+}else if(cur&&line.length>15){cur.details.push(line);}
 }
 if(cur)blocks.push(cur);
 return blocks;
@@ -488,50 +645,11 @@ if(!text)return alert('الصق الخبر أولاً');
 const box=document.getElementById('impactResult'),cb=document.getElementById('copyImpactBtn');
 if(btn){btn.disabled=true;btn.innerText='جاري التحليل...';}
 box.style.display='block';box.innerHTML='<div class="spin">جاري تحليل الأثر على الأسواق...</div>';cb.style.display='none';
-
 const pricesCtx=st.market?Object.entries(st.market).map(([k,v])=>`${ASSETS.find(a=>a.id===k)?.name||k}: ${formatPrice(v.price,k)}`).join(' • '):'';
-
-const prompt=`أنت محلل أسواق مالية خبير. حلل تأثير الخبر التالي على الأسواق.
-
-الخبر:
-"${text}"
-
-${pricesCtx?'الأسعار الحالية: '+pricesCtx+'\n':''}
-
-أعطني تحليلاً منظماً بهذا الشكل بالضبط وبدون Markdown:
-
-📌 خلاصة الخبر
-[سطران]
-
-🎯 التصنيف
-[حرب / بنوك مركزية / طاقة / سياسة / اقتصاد / تقنية]
-
-الأصول المتأثرة (اذكر كل أصل في سطر منفصل):
-• الذهب: صاعد / هابط / محايد | الثقة: منخفضة/متوسطة/عالية | السبب: [شرح سطر واحد]
-• الفضة: ...
-• EUR/USD: ...
-• GBP/USD: ...
-• USD/JPY: ...
-• النفط: ...
-• البيتكوين: ...
-• الأسهم: ...
-
-📚 أمثلة تاريخية مشابهة
-[سطر أو اثنان]
-
-⏰ الأفق الزمني
-[قصير: ساعات-أيام / متوسط: أيام-أسابيع / طويل: أشهر]
-
-💡 ملاحظة محلل
-[ملاحظة عن المخاطر]
-
-⚠️ تذكير
-هذا تحليل احتمالي تعليمي. الأسواق تتأثر بمئات العوامل. لا تتداول بناءً عليه وحده.`;
-
+const prompt=`أنت محلل أسواق خبير. حلل تأثير الخبر على الأسواق.\n\nالخبر:\n"${text}"\n\n${pricesCtx?'الأسعار الحالية: '+pricesCtx+'\n':''}\nأعطني بدون Markdown:\n\n📌 خلاصة الخبر\n[سطران]\n\n🎯 التصنيف\n[حرب / بنوك مركزية / طاقة / سياسة / اقتصاد / تقنية]\n\nالأصول المتأثرة (سطر لكل أصل):\n• الذهب: صاعد / هابط / محايد | الثقة: منخفضة/متوسطة/عالية | السبب: [سطر]\n• الفضة: ...\n• EUR/USD: ...\n• GBP/USD: ...\n• USD/JPY: ...\n• النفط: ...\n• البيتكوين: ...\n• الأسهم: ...\n\n📚 أمثلة تاريخية مشابهة\n[سطر أو اثنان]\n\n⏰ الأفق الزمني\n[قصير / متوسط / طويل]\n\n💡 ملاحظة محلل\n[سطر]\n\n⚠️ تذكير\nتحليل احتمالي تعليمي.`;
 try{
 const result=await callGemini(prompt,x=>{box.innerHTML=`<div class="spin">${esc(x)}</div>`;},2000);
 if(result){
-// محاولة تحويل الأصول إلى بطاقات
 const blocks=parseImpactBlocks(result);
 let html='<div class="disc-box">⚠️ تحليل احتمالي للتثقيف فقط • ليس نصيحة استثمارية</div>';
 if(blocks.length>0){
@@ -539,81 +657,33 @@ html+='<div style="margin-bottom:10px">'+blocks.map(b=>{
 const cls=b.dir==='bull'?'bull':(b.dir==='bear'?'bear':'neut');
 const dirTxt=b.dir==='bull'?'▲ صاعد':(b.dir==='bear'?'▼ هابط':'● محايد');
 const dirCls=b.dir==='bull'?'dir-bull':(b.dir==='bear'?'dir-bear':'dir-neut');
-// استخراج الاتجاه من نص الأصل
-let asset=b.asset;
-const idx=asset.indexOf(':');
-if(idx>0)asset=asset.slice(0,idx);
+let asset=b.asset;const idx=asset.indexOf(':');if(idx>0)asset=asset.slice(0,idx);
 return `<div class="impact-box ${cls}"><div class="impact-head"><div class="impact-asset">${esc(asset)}</div><div class="impact-dir ${dirCls}">${dirTxt}</div></div><div class="impact-reason">${esc(b.details.join(' • ').slice(0,300))}</div></div>`;
 }).join('')+'</div>';
 }
 html+=`<div class="result">${fmt(result)}</div>`;
-box.innerHTML=html;
-cb.style.display='block';
-st.lastAnalysis=result;
+box.innerHTML=html;cb.style.display='block';
 }
 }catch(e){box.innerHTML=`<div class="err">❌ ${esc(e.message)}</div>`;}
 finally{if(btn){btn.disabled=false;btn.innerText='🔍 تحليل الأثر على الأسواق';}}
 }
 
-/* رادار السوق */
+/* ====== الرادار ====== */
 async function generateRadar(btn){
 const box=document.getElementById('radarResult'),cb=document.getElementById('copyRadarBtn');
 if(btn){btn.disabled=true;btn.innerText='جاري التحديث...';}
-setRes('radarResult','1/2 جاري جمع آخر الأخبار من كل الأقسام...');cb.style.display='none';
-
+setRes('radarResult','1/2 جاري جمع الأخبار...');cb.style.display='none';
 try{
-// جمع أخبار من 3 أقسام
 const results=await Promise.all(['war','cb','commodities'].map(t=>fetchNewsTopic(t).catch(()=>[])));
-const allNews=[];
-results.forEach(items=>items.forEach(it=>{if(it.title)allNews.push(it.title);}));
+const allNews=[];results.forEach(items=>items.forEach(it=>{if(it.title)allNews.push(it.title);}));
 const uniq=[...new Set(allNews)].slice(0,20);
-
 if(!uniq.length)throw new Error('لم تُعثر أخبار كافية');
-
-setRes('radarResult','2/2 جاري توليد رادار السوق...');
-
+setRes('radarResult','2/2 جاري توليد الرادار...');
 const headlinesTxt=uniq.map((t,i)=>`${i+1}. ${t}`).join('\n');
-
-const pricesTxt=st.market?Object.entries(st.market).slice(0,8).map(([k,v])=>{
-const a=ASSETS.find(x=>x.id===k);
-return `- ${a?.name||k}: ${formatPrice(v.price,k)} (${v.change>0?'+':''}${v.change.toFixed(2)}%)`;
-}).join('\n'):'غير متاح';
-
-const prompt=`أنت محلل أسواق. بناءً على آخر العناوين التالية والأسعار الحالية، أعطني رادار السوق:
-
-العناوين:
-${headlinesTxt}
-
-الأسعار:
-${pricesTxt}
-
-أعطني بالعربية بدون Markdown:
-
-🌐 مزاج السوق العام
-[Risk-On / Risk-Off / مختلط] — [سطران للسبب]
-
-📊 مزاج الأصول (لكل أصل سطر):
-• الذهب: صاعد / هابط / محايد — [سبب مختصر]
-• الفضة: ...
-• الدولار: ...
-• اليورو: ...
-• النفط: ...
-• البيتكوين: ...
-• الأسهم: ...
-
-⚡ أهم 3 أحداث هذا الأسبوع
-1. [الحدث + أثره المتوقع]
-2. [...]
-3. [...]
-
-👀 ما يجب مراقبته
-[2-3 نقاط]
-
-⚠️ تذكير
-تحليل احتمالي للتثقيف فقط. ليست نصيحة استثمارية.`;
-
+const pricesTxt=st.market?Object.entries(st.market).slice(0,8).map(([k,v])=>{const a=ASSETS.find(x=>x.id===k);return `- ${a?.name||k}: ${formatPrice(v.price,k)} (${v.change>0?'+':''}${v.change.toFixed(2)}%)`;}).join('\n'):'غير متاح';
+const prompt=`محلل أسواق. أعطني رادار السوق:\n\nالعناوين:\n${headlinesTxt}\n\nالأسعار:\n${pricesTxt}\n\nبدون Markdown:\n\n🌐 مزاج السوق العام\n[Risk-On / Risk-Off / مختلط] — [سطران]\n\n📊 مزاج الأصول:\n• الذهب: ...\n• الفضة: ...\n• الدولار: ...\n• اليورو: ...\n• النفط: ...\n• البيتكوين: ...\n• الأسهم: ...\n\n⚡ أهم 3 أحداث هذا الأسبوع\n1. [...]\n2. [...]\n3. [...]\n\n👀 ما يجب مراقبته\n[نقاط]\n\n⚠️ تذكير\nتحليل احتمالي تعليمي.`;
 const result=await callGemini(prompt,x=>setRes('radarResult',x),2000);
-if(result){setRes('radarResult',result);cb.style.display='block';st.lastAnalysis=result;}
+if(result){setRes('radarResult',result);cb.style.display='block';}
 }catch(e){box.innerHTML=`<div class="err">❌ ${esc(e.message)}</div>`;}
 finally{if(btn){btn.disabled=false;btn.innerText='🧠 تحديث الرادار';}}
 }
@@ -624,10 +694,8 @@ if(getGemKey())document.getElementById('geminiKeyStatus').innerText='✅ محف�
 document.getElementById('tdKeyInput').value=getTdKey()||'';
 if(getTdKey())document.getElementById('tdKeyStatus').innerText='✅ محفوظ';
 loadMarkets(false);
-setInterval(()=>{if(document.getElementById('tab-markets').classList.contains('active'))loadMarkets(false);},60000);
-
-/* PWA */
-if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));}
+setInterval(()=>{if(document.getElementById('tab-markets').classList.contains('active')&&!st.selectedAsset)loadMarkets(false);},60000);
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));}
 </script>
 </body>
 </html>
