@@ -206,22 +206,22 @@ const MODELS=["gemini-3-flash-preview","gemini-3.5-flash-lite","gemini-3.6-flash
 const TMO=60000;
 
 const ASSETS=[
-{id:'xau',name:'الذهب',icon:'🥇',sym:'XAU/USD',src:'twelve',td:'XAU/USD',fall:'gold-XAU',nq:'الذهب OR gold price'},
-{id:'xag',name:'الفضة',icon:'🥈',sym:'XAG/USD',src:'twelve',td:'XAG/USD',fall:'gold-XAG',nq:'الفضة OR silver price'},
-{id:'eurusd',name:'يورو/دولار',icon:'🇪🇺',sym:'EUR/USD',src:'twelve',td:'EUR/USD',fall:'forex-EUR',invert:true,nq:'EUR USD OR اليورو دولار'},
-{id:'gbpusd',name:'جنيه/دولار',icon:'🇬🇧',sym:'GBP/USD',src:'twelve',td:'GBP/USD',fall:'forex-GBP',invert:true,nq:'GBP USD OR الجنيه الإسترليني'},
-{id:'usdjpy',name:'دولار/ين',icon:'🇯🇵',sym:'USD/JPY',src:'twelve',td:'USD/JPY',fall:'forex-JPY',invert:false,nq:'USD JPY OR الين الياباني'},
-{id:'btc',name:'بيتكوين',icon:'₿',sym:'BTC/USD',src:'coingecko',cg:'bitcoin',nq:'بيتكوين OR bitcoin'},
-{id:'eth',name:'إيثريوم',icon:'Ξ',sym:'ETH/USD',src:'coingecko',cg:'ethereum',nq:'إيثريوم OR ethereum'},
-{id:'bnb',name:'BNB',icon:'🟡',sym:'BNB/USD',src:'coingecko',cg:'binancecoin',nq:'BNB OR Binance coin'}
+{id:'xau',name:'الذهب',icon:'🥇',sym:'XAU/USD',src:'twelve',td:'XAU/USD',fall:'gold-XAU',nq:'الذهب OR gold price',yq:'gold price futures'},
+{id:'xag',name:'الفضة',icon:'🥈',sym:'XAG/USD',src:'twelve',td:'XAG/USD',fall:'gold-XAG',nq:'الفضة OR silver price',yq:'silver price futures'},
+{id:'eurusd',name:'يورو/دولار',icon:'🇪🇺',sym:'EUR/USD',src:'twelve',td:'EUR/USD',fall:'forex-EUR',invert:true,nq:'EUR USD OR اليورو دولار',yq:'EUR USD forex'},
+{id:'gbpusd',name:'جنيه/دولار',icon:'🇬🇧',sym:'GBP/USD',src:'twelve',td:'GBP/USD',fall:'forex-GBP',invert:true,nq:'GBP USD OR الجنيه الإسترليني',yq:'GBP USD forex'},
+{id:'usdjpy',name:'دولار/ين',icon:'🇯🇵',sym:'USD/JPY',src:'twelve',td:'USD/JPY',fall:'forex-JPY',invert:false,nq:'USD JPY OR الين الياباني',yq:'USD JPY forex'},
+{id:'btc',name:'بيتكوين',icon:'₿',sym:'BTC/USD',src:'coingecko',cg:'bitcoin',nq:'بيتكوين OR bitcoin',yq:'bitcoin crypto'},
+{id:'eth',name:'إيثريوم',icon:'Ξ',sym:'ETH/USD',src:'coingecko',cg:'ethereum',nq:'إيثريوم OR ethereum',yq:'ethereum crypto'},
+{id:'bnb',name:'BNB',icon:'🟡',sym:'BNB/USD',src:'coingecko',cg:'binancecoin',nq:'BNB OR Binance coin',yq:'binance coin crypto'}
 ];
 
 const NEWS_TOPICS={
-all:'economy OR markets OR geopolitical OR gold OR oil',
-war:'war OR sanctions OR conflict OR military',
-cb:'federal reserve OR central bank OR interest rates OR inflation',
-commodities:'gold OR oil OR silver OR commodities',
-stocks:'stocks OR market OR earnings OR nasdaq OR dow'
+all:{rss:'economy OR markets OR gold OR oil',yq:'stock market economy today'},
+war:{rss:'war OR sanctions OR conflict OR military',yq:'war sanctions geopolitical conflict'},
+cb:{rss:'federal reserve OR central bank OR interest rates',yq:'federal reserve interest rates inflation'},
+commodities:{rss:'gold OR oil OR silver OR commodities',yq:'gold oil commodities prices'},
+stocks:{rss:'stocks OR market OR earnings OR nasdaq',yq:'stocks nasdaq dow earnings'}
 };
 const TOPIC_LABELS={all:'الأهم',war:'⚔️ حروب',cb:'🏦 بنوك مركزية',commodities:'🛢️ سلع',stocks:'📈 أسهم'};
 
@@ -278,6 +278,95 @@ catch(e){const sm=e.name==='AbortError'?'انتهت المهلة':(e.hd?'ضغط 
 }
 throw new Error('تعذر الحصول على رد.\n'+errs.slice(0,3).join('\n'));
 }finally{clearInterval(tm);}
+}
+
+/* ====== Yahoo Finance (بدون وسيط) ====== */
+async function fetchYahooNews(query,maxCount=15){
+const endpoints=[
+`https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(query)}&quotesCount=0&newsCount=${maxCount}&enableFuzzyQuery=false`,
+`https://query2.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(query)}&quotesCount=0&newsCount=${maxCount}&enableFuzzyQuery=false`
+];
+let lastErr='';
+for(const url of endpoints){
+try{
+const res=await fTimeout(url,{headers:{'Accept':'application/json'}},8000);
+if(!res.ok){lastErr=`HTTP ${res.status}`;continue;}
+const data=await res.json();
+if(data.news&&data.news.length>0){
+const items=data.news.map(n=>({
+title:n.title||'',
+source:n.publisher||'Yahoo Finance',
+link:n.link||'',
+pubDate:n.providerPublishTime?new Date(n.providerPublishTime*1000).toISOString():'',
+category:'yahoo',
+lang:'en'
+})).filter(x=>x.title.length>5);
+if(items.length>0)return items;
+}
+lastErr='no news';
+}catch(e){lastErr=e.message;}
+}
+throw new Error('Yahoo: '+lastErr);
+}
+
+/* ====== وسطاء CORS لـ Google News (احتياطي للأخبار العربية) ====== */
+function parseXml(xml,cat){
+try{
+const doc=new DOMParser().parseFromString(xml,'text/xml');
+return Array.from(doc.querySelectorAll('item')).map(it=>{
+const rt=it.querySelector('title')?.textContent?.trim()||'';
+const src=it.querySelector('source')?.textContent?.trim()||'Google News';
+const lk=it.querySelector('link')?.textContent?.trim()||'';
+const pd=it.querySelector('pubDate')?.textContent?.trim()||'';
+let t=rt,sf=src;const pts=rt.split(' - ');
+if(pts.length>=2){const m=pts[pts.length-1].trim();t=pts.slice(0,-1).join(' - ').trim();if(m&&m.length<40)sf=m;}
+return{title:t,source:sf,link:lk,pubDate:pd,category:cat,lang:'ar'};
+}).filter(x=>x.title.length>5);
+}catch(e){return[];}
+}
+
+async function fetchRssProxies(url,cat){
+const enc=encodeURIComponent(url);
+const proxies=[
+{type:'xml',name:'cors.lol',build:()=>`https://api.cors.lol/?url=${enc}`,timeout:6000},
+{type:'xml',name:'cors.eu.org',build:()=>`https://cors.eu.org/${url}`,timeout:6000},
+{type:'xml',name:'allorigins-raw',build:()=>`https://api.allorigins.win/raw?url=${enc}`,timeout:7000},
+{type:'json',name:'rss2json',build:()=>`https://api.rss2json.com/v1/api.json?rss_url=${enc}`,timeout:7000},
+{type:'xml',name:'codetabs',build:()=>`https://api.codetabs.com/v1/proxy?quest=${enc}`,timeout:8000},
+{type:'json',name:'allorigins-get',build:()=>`https://api.allorigins.win/get?url=${enc}`,timeout:8000}
+];
+let lastErr='';
+for(const proxy of proxies){
+try{
+const res=await fTimeout(proxy.build(),{},proxy.timeout);
+if(!res.ok){lastErr=`${proxy.name}: HTTP ${res.status}`;continue;}
+if(proxy.type==='xml'){
+const text=await res.text();
+if(text.includes('<item')){
+const items=parseXml(text,cat);
+if(items.length>0)return items;
+lastErr=`${proxy.name}: empty`;
+}else{lastErr=`${proxy.name}: invalid`;}
+}else{
+const data=await res.json();
+if(data.status==='ok'&&Array.isArray(data.items)){
+const items=data.items.map(x=>{
+const rt=(x.title||'').trim();let t=rt,s=x.author||'Google News';
+const pts=rt.split(' - ');
+if(pts.length>=2){const m=pts[pts.length-1].trim();t=pts.slice(0,-1).join(' - ').trim();if(m&&m.length<40)s=m;}
+return{title:t,source:s,link:x.link||'',pubDate:x.pubDate||'',category:cat,lang:'ar'};
+}).filter(x=>x.title.length>5);
+if(items.length>0)return items;
+lastErr=`${proxy.name}: empty`;
+}else if(data.contents&&data.contents.includes('<item')){
+const items=parseXml(data.contents,cat);
+if(items.length>0)return items;
+lastErr=`${proxy.name}: empty`;
+}else{lastErr=`${proxy.name}: no data`;}
+}
+}catch(e){lastErr=`${proxy.name}: ${e.message}`;}
+}
+throw new Error(lastErr||'all proxies failed');
 }
 
 /* ====== جلب الأسعار ====== */
@@ -378,7 +467,6 @@ if(p>=1)return '$'+p.toFixed(2);
 return '$'+p.toFixed(4);
 }
 
-/* ====== تفاصيل الأصل ====== */
 function openAssetDetail(id){
 const a=ASSETS.find(x=>x.id===id);if(!a)return;
 st.selectedAsset=id;
@@ -409,18 +497,17 @@ function rerunBuySell(){if(st.selectedAsset)runBuySellAnalysis(st.selectedAsset)
 async function loadAssetNews(id,force){
 const a=ASSETS.find(x=>x.id===id);if(!a)return;
 const list=document.getElementById('assetNewsList');
-list.innerHTML='<div class="spin">جاري جلب الأخبار...</div>';
-const cacheKey=`asset_news_v3_${id}`;
+const cacheKey=`asset_news_v4_${id}`;
 
-// إذا كان الكاش حديث، استخدمه فوراً
+// تحقق من الكاش أولاً
 if(!force){
 const cached=localStorage.getItem(cacheKey);
 if(cached){
 try{
 const c=JSON.parse(cached);
-if(c?.timestamp&&(Date.now()-c.timestamp<10*60*1000)&&c.items?.length){
+if(c?.timestamp&&(Date.now()-c.timestamp<30*60*1000)&&c.items?.length){
 st.assetNews[id]=c.items;
-renderAssetNews(c.items);
+renderAssetNews(c.items,c.source);
 setTimeout(()=>runBuySellAnalysis(id),300);
 return;
 }
@@ -428,41 +515,63 @@ return;
 }
 }
 
+list.innerHTML='<div class="spin">جاري جلب الأخبار من Yahoo Finance...</div>';
+
+let items=null;
+let source='';
+const errors=[];
+
+// المحاولة 1: Yahoo Finance (بدون وسيط)
+try{
+items=await fetchYahooNews(a.yq,15);
+source='yahoo';
+}catch(e){
+errors.push('Yahoo: '+e.message);
+}
+
+// المحاولة 2: Google News عبر وسطاء (عربي)
+if(!items||!items.length){
+list.innerHTML='<div class="spin">جاري جلب الأخبار من Google News (عربي)...</div>';
 try{
 const q=encodeURIComponent(a.nq);
 const url=`https://news.google.com/rss/search?q=${q}&hl=ar&gl=SA&ceid=SA:ar`;
-const items=await fetchRssProxies(url,id);
-const trimmed=items.slice(0,15);
-st.assetNews[id]=trimmed;
-localStorage.setItem(cacheKey,JSON.stringify({timestamp:Date.now(),items:trimmed}));
-renderAssetNews(trimmed);
-setTimeout(()=>runBuySellAnalysis(id),300);
+items=await fetchRssProxies(url,id);
+source='google';
 }catch(e){
-// في حال الفشل: نبحث عن نسخة قديمة (منتهية الصلاحية) كـ fallback
-let fallback=null;
-try{
-const cached=localStorage.getItem(cacheKey);
-if(cached){const c=JSON.parse(cached);if(c?.items?.length)fallback=c.items;}
-}catch{}
+errors.push('Google: '+e.message);
+}
+}
 
-if(fallback){
-st.assetNews[id]=fallback;
-list.innerHTML=`<div class="warn">⚠️ تعذر تحديث الأخبار (${esc(e.message)}). يتم عرض آخر أخبار محفوظة سابقاً.</div>`;
-renderAssetNews(fallback);
+// المحاولة 3: كاش قديم (fallback)
+if(!items||!items.length){
+const cached=localStorage.getItem(cacheKey);
+if(cached){
+try{const c=JSON.parse(cached);if(c?.items?.length){items=c.items;source='cached';}}catch{}
+}
+}
+
+// عرض النتائج
+if(items&&items.length){
+st.assetNews[id]=items.slice(0,15);
+localStorage.setItem(cacheKey,JSON.stringify({timestamp:Date.now(),items:st.assetNews[id],source}));
+renderAssetNews(st.assetNews[id],source);
 setTimeout(()=>runBuySellAnalysis(id),300);
 }else{
-list.innerHTML=`<div class="warn">⚠️ تعذر جلب الأخبار حالياً (${esc(e.message)}). سيتم التحليل بناءً على السعر والمزاج العام.</div>`;
+list.innerHTML=`<div class="warn">⚠️ تعذر جلب الأخبار (${esc(errors.slice(0,2).join(' | '))}). سيتم التحليل بناءً على السعر ومعرفة الذكاء الاصطناعي.</div>`;
 setTimeout(()=>runBuySellAnalysis(id),300);
 }
 }
-}
-function renderAssetNews(items){
+
+function renderAssetNews(items,source){
 const list=document.getElementById('assetNewsList');
 if(!items?.length){list.innerHTML='<div class="spin">لا توجد أخبار حالياً.</div>';return;}
-list.innerHTML=items.map(it=>`<div class="news-item"><div class="news-title">${esc(it.title)}</div><div class="news-meta"><span class="badge">${esc(it.source)}</span><span>${esc(timeAgo(it.pubDate))}</span></div><div class="row">${it.link?`<a href="${esc(it.link)}" target="_blank" class="b-sm" style="text-decoration:none;color:#93c5fd;border:1px solid #3b82f6;border-radius:7px;padding:5px 8px">🔗 قراءة</a>`:''}</div></div>`).join('');
+let header='';
+if(source==='yahoo')header='<div class="hint">📰 من Yahoo Finance (عناوين إنجليزية - سيتم تحليلها بالعربية)</div>';
+else if(source==='cached')header='<div class="warn">⚠️ آخر أخبار محفوظة (لم نتمكن من التحديث الآن)</div>';
+else if(source==='google')header='<div class="hint">📰 من Google News (عربي)</div>';
+list.innerHTML=header+items.map(it=>`<div class="news-item"><div class="news-title">${esc(it.title)}</div><div class="news-meta"><span class="badge">${esc(it.source)}</span><span>${esc(timeAgo(it.pubDate))}</span></div><div class="row">${it.link?`<a href="${esc(it.link)}" target="_blank" class="b-sm" style="text-decoration:none;color:#93c5fd;border:1px solid #3b82f6;border-radius:7px;padding:5px 8px">🔗 قراءة</a>`:''}</div></div>`).join('');
 }
 
-/* ====== التوصية شراء/بيع ====== */
 function parseBuySellPercentages(text){
 const buy=text.match(/الشراء[:\s]*[^\d]{0,6}(\d{1,3})\s*%/i);
 const sell=text.match(/البيع[:\s]*[^\d]{0,6}(\d{1,3})\s*%/i);
@@ -489,13 +598,17 @@ box.innerHTML='<div class="spin">جاري تحليل الأخبار لتوصية
 const p=st.market?.[id];
 const priceTxt=p?`${formatPrice(p.price,id)} (${p.change>0?'+':''}${p.change.toFixed(2)}% خلال 24س)`:'غير متاح';
 const news=st.assetNews[id]||[];
-const newsTxt=news.length?news.slice(0,10).map((it,i)=>`${i+1}. ${it.title} — ${it.source}`).join('\n'):'لا توجد أخبار حديثة متوفرة.';
+let newsTxt='لا توجد أخبار حديثة متوفرة.';
+if(news.length>0){
+newsTxt=news.slice(0,10).map((it,i)=>`${i+1}. ${it.title} — ${it.source}`).join('\n');
+}
+
 const prompt=`أنت محلل أسواق. بناءً على الأخبار والأسعار، أعطِ توصية تقريبية.
 
 الأصل: ${a.name} (${a.sym})
 السعر: ${priceTxt}
 
-الأخبار:
+الأخبار (قد تكون بالعربية أو الإنجليزية):
 ${newsTxt}
 
 أجب بالعربية بدون Markdown:
@@ -548,7 +661,6 @@ box.innerHTML=`<div class="err">❌ ${esc(e.message)}</div>`;
 }
 }
 
-/* ====== تحليل السوق الكلي ====== */
 async function analyzeMarketNow(btn){
 if(!st.market||!Object.keys(st.market).length)return alert('انتظر تحميل الأسعار أولاً');
 const box=document.getElementById('marketAnalysis'),cb=document.getElementById('copyMarketAnalysisBtn');
@@ -563,104 +675,56 @@ if(r){setRes('marketAnalysis',r);cb.style.display='block';}
 finally{if(btn){btn.disabled=false;btn.innerText='🧠 قراءة تحليلية للسوق';}}
 }
 
-/* ====== جلب RSS (6 وسطاء بالتتابع + fallback) ====== */
-function parseXml(xml,cat){
-const doc=new DOMParser().parseFromString(xml,'text/xml');
-return Array.from(doc.querySelectorAll('item')).map(it=>{
-const rt=it.querySelector('title')?.textContent?.trim()||'';
-const src=it.querySelector('source')?.textContent?.trim()||'Google News';
-const lk=it.querySelector('link')?.textContent?.trim()||'';
-const pd=it.querySelector('pubDate')?.textContent?.trim()||'';
-let t=rt,sf=src;const pts=rt.split(' - ');
-if(pts.length>=2){const m=pts[pts.length-1].trim();t=pts.slice(0,-1).join(' - ').trim();if(m&&m.length<40)sf=m;}
-return{title:t,source:sf,link:lk,pubDate:pd,category:cat};
-}).filter(x=>x.title.length>5);
-}
-
-async function fetchRssProxies(url,cat){
-const enc=encodeURIComponent(url);
-const proxies=[
-{type:'json',build:()=>`https://api.rss2json.com/v1/api.json?rss_url=${enc}`},
-{type:'xml',build:()=>`https://api.allorigins.win/raw?url=${enc}`},
-{type:'json',build:()=>`https://api.allorigins.win/get?url=${enc}`},
-{type:'xml',build:()=>`https://api.codetabs.com/v1/proxy?quest=${enc}`},
-{type:'xml',build:()=>`https://corsproxy.io/?url=${enc}`},
-{type:'xml',build:()=>`https://test.cors.workers.dev/?${url}`}
-];
-
-let lastErr='';
-for(const proxy of proxies){
-try{
-const res=await fTimeout(proxy.build(),{},9000);
-if(!res.ok){
-lastErr=`HTTP ${res.status}`;
-continue;
-}
-if(proxy.type==='xml'){
-const text=await res.text();
-if(text.includes('<item')){
-const items=parseXml(text,cat);
-if(items.length>0)return items;
-}else{lastErr='invalid XML';}
-}else{
-const data=await res.json();
-if(data.status==='ok'&&Array.isArray(data.items)){
-const items=data.items.map(x=>{
-const rt=(x.title||'').trim();let t=rt,s=x.author||'Google News';
-const pts=rt.split(' - ');
-if(pts.length>=2){const m=pts[pts.length-1].trim();t=pts.slice(0,-1).join(' - ').trim();if(m&&m.length<40)s=m;}
-return{title:t,source:s,link:x.link||'',pubDate:x.pubDate||'',category:cat};
-}).filter(x=>x.title.length>5);
-if(items.length>0)return items;
-}else if(data.contents&&data.contents.includes('<item')){
-const items=parseXml(data.contents,cat);
-if(items.length>0)return items;
-}else{lastErr='empty response';}
-}
-}catch(e){lastErr=e.message;}
-}
-throw new Error(lastErr||'جميع الوسطاء فشلوا');
-}
-
 async function fetchNewsTopic(topic){
-const ck=`news_cache_v17_${topic}`;
+const ck=`news_cache_v18_${topic}`;
 const c=localStorage.getItem(ck);
-if(c){try{const j=JSON.parse(c);if(j?.timestamp&&(Date.now()-j.timestamp<15*60*1000)&&j.items?.length)return j.items;}catch{}}
+if(c){try{const j=JSON.parse(c);if(j?.timestamp&&(Date.now()-j.timestamp<30*60*1000)&&j.items?.length)return{items:j.items,source:j.source};}catch{}}
 
-const q=encodeURIComponent(NEWS_TOPICS[topic]);
-const url=`https://news.google.com/rss/search?q=${q}&hl=ar&gl=SA&ceid=SA:ar`;
-
+// المحاولة 1: Yahoo
 try{
+const yq=NEWS_TOPICS[topic].yq;
+const items=await fetchYahooNews(yq,15);
+localStorage.setItem(ck,JSON.stringify({timestamp:Date.now(),items,source:'yahoo'}));
+return{items,source:'yahoo'};
+}catch(e){/* continue */}
+
+// المحاولة 2: Google News
+try{
+const q=encodeURIComponent(NEWS_TOPICS[topic].rss);
+const url=`https://news.google.com/rss/search?q=${q}&hl=ar&gl=SA&ceid=SA:ar`;
 const items=await fetchRssProxies(url,topic);
-localStorage.setItem(ck,JSON.stringify({timestamp:Date.now(),items}));
-return items;
+localStorage.setItem(ck,JSON.stringify({timestamp:Date.now(),items,source:'google'}));
+return{items,source:'google'};
 }catch(e){
-// fallback للكاش القديم (حتى لو منتهي)
-if(c){try{const j=JSON.parse(c);if(j?.items?.length)return j.items;}catch{}}
+if(c){try{const j=JSON.parse(c);if(j?.items?.length)return{items:j.items,source:'cached'};}catch{}}
 throw e;
 }
 }
+
 function timeAgo(d){if(!d)return'';const dt=new Date(d);if(isNaN(dt.getTime()))return'';const m=Math.floor((Date.now()-dt.getTime())/60000);if(m<1)return'الآن';if(m<60)return`قبل ${m} د`;const h=Math.floor(m/60);if(h<24)return`قبل ${h} س`;return`قبل ${Math.floor(h/24)} يوم`;}
 function selectNewsTopic(t,el){st.topic=t;document.querySelectorAll('#newsTopicChips .chip').forEach(x=>x.classList.remove('active'));if(el)el.classList.add('active');if(st.news[t])renderNews(st.news[t]);else loadNews(false);}
+
 async function loadNews(force){
 const t=st.topic;const el=document.getElementById('newsList');
 el.innerHTML=`<div class="spin">جاري جلب «${TOPIC_LABELS[t]}»...</div>`;
-if(force){localStorage.removeItem(`news_cache_v17_${t}`);delete st.news[t];}
+if(force){localStorage.removeItem(`news_cache_v18_${t}`);delete st.news[t];}
 try{
-const items=await fetchNewsTopic(t);
-st.news[t]=items.slice(0,25);
-st.newsAll=[...new Set([...st.newsAll,...items.map(i=>i.title)])];
-renderNews(st.news[t]);
+const result=await fetchNewsTopic(t);
+st.news[t]=result.items.slice(0,25);
+st.newsAll=[...new Set([...st.newsAll,...result.items.map(i=>i.title)])];
+renderNews(st.news[t],result.source);
 }catch(e){el.innerHTML=`<div class="err">❌ ${esc(e.message)}</div>`;}
 }
-function renderNews(items){
+function renderNews(items,source){
 const el=document.getElementById('newsList');
 if(!items?.length){el.innerHTML='<div class="spin">لا توجد أخبار.</div>';return;}
-el.innerHTML=items.map((it,i)=>`<div class="news-item"><div class="news-title">${esc(it.title)}</div><div class="news-meta"><span class="badge">${esc(it.source)}</span><span>${esc(timeAgo(it.pubDate))}</span></div><div class="row">${it.link?`<a href="${esc(it.link)}" target="_blank" class="b-sm" style="text-decoration:none;color:#93c5fd;border:1px solid #3b82f6;border-radius:7px;padding:5px 8px">🔗 قراءة</a>`:''}<button class="b-acc b-sm" onclick="sendToImpact(${i})">🎯 حلل الأثر</button></div></div>`).join('');
+let header='';
+if(source==='yahoo')header='<div class="hint">📰 من Yahoo Finance (عناوين إنجليزية)</div>';
+else if(source==='cached')header='<div class="warn">⚠️ آخر أخبار محفوظة</div>';
+el.innerHTML=header+items.map((it,i)=>`<div class="news-item"><div class="news-title">${esc(it.title)}</div><div class="news-meta"><span class="badge">${esc(it.source)}</span><span>${esc(timeAgo(it.pubDate))}</span></div><div class="row">${it.link?`<a href="${esc(it.link)}" target="_blank" class="b-sm" style="text-decoration:none;color:#93c5fd;border:1px solid #3b82f6;border-radius:7px;padding:5px 8px">🔗 قراءة</a>`:''}<button class="b-acc b-sm" onclick="sendToImpact(${i})">🎯 حلل الأثر</button></div></div>`).join('');
 }
 function sendToImpact(i){const it=st.news[st.topic]?.[i];if(!it)return;document.getElementById('impactInput').value=it.title;switchTab('impact');}
 
-/* ====== محلل الأثر ====== */
 function parseImpactBlocks(text){
 const lines=text.split('\n').map(l=>l.trim()).filter(Boolean);
 const blocks=[];let cur=null;
@@ -677,6 +741,7 @@ cur={asset:line.replace(/^[•\-*]\s*/,''),dir:bull?'bull':(bear?'bear':'neut'),
 if(cur)blocks.push(cur);
 return blocks;
 }
+
 async function analyzeImpact(btn){
 const text=document.getElementById('impactInput').value.trim();
 if(!text)return alert('الصق الخبر أولاً');
@@ -706,20 +771,18 @@ box.innerHTML=html;cb.style.display='block';
 finally{if(btn){btn.disabled=false;btn.innerText='🔍 تحليل الأثر على الأسواق';}}
 }
 
-/* ====== الرادار ====== */
 async function generateRadar(btn){
 const box=document.getElementById('radarResult'),cb=document.getElementById('copyRadarBtn');
 if(btn){btn.disabled=true;btn.innerText='جاري التحديث...';}
 setRes('radarResult','1/2 جاري جمع الأخبار...');cb.style.display='none';
 try{
-// نجلب بالتتابع لتجنب Rate Limit
 const allNews=[];
 for(const t of ['war','cb','commodities']){
 try{
-const items=await fetchNewsTopic(t);
-items.forEach(it=>{if(it.title)allNews.push(it.title);});
+const result=await fetchNewsTopic(t);
+result.items.forEach(it=>{if(it.title)allNews.push(it.title);});
 await new Promise(r=>setTimeout(r,300));
-}catch(e){/* تخطي القسم الفاشل */}
+}catch(e){/* skip */}
 }
 const uniq=[...new Set(allNews)].slice(0,20);
 if(!uniq.length)throw new Error('لم تُعثر أخبار كافية');
@@ -733,7 +796,6 @@ if(result){setRes('radarResult',result);cb.style.display='block';}
 finally{if(btn){btn.disabled=false;btn.innerText='🧠 تحديث الرادار';}}
 }
 
-/* بدء */
 document.getElementById('geminiKeyInput').value=getGemKey()||'';
 if(getGemKey())document.getElementById('geminiKeyStatus').innerText='✅ محفوظ';
 document.getElementById('tdKeyInput').value=getTdKey()||'';
