@@ -1,1359 +1,888 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>المدير الذكي - Social AI Manager</title>
-  <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#1e293b">
-  <link rel="apple-touch-icon" href="./icon.svg">
-  <style>
-    :root { --bg:#0f172a; --card:#1e293b; --card2:#162033; --text:#f8fafc; --muted:#94a3b8; --primary:#3b82f6; --accent:#0ea5e9; --success:#22c55e; --border:#334155; --danger:#ef4444; --purple:#8b5cf6; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
-    body { background:var(--bg); color:var(--text); padding-bottom:84px; }
-    header { background:#1e293b; padding:12px 14px; text-align:center; font-size:18px; font-weight:bold; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:20; }
-    .container { padding:11px; max-width:740px; margin:auto; }
-    .tab-content { display:none; } .tab-content.active { display:block; }
-    .card { background:var(--card); border-radius:12px; padding:13px; margin-bottom:12px; border:1px solid var(--border); }
-    h2 { font-size:16px; margin-bottom:9px; color:#e2e8f0; } h3 { font-size:14px; margin:8px 0 6px; color:#cbd5e1; }
-    label { display:block; font-size:12.5px; color:var(--muted); margin-bottom:4px; }
-    textarea,input,select { width:100%; background:#0f172a; color:var(--text); border:1px solid #475569; border-radius:8px; padding:10px; font-size:14.5px; margin-bottom:9px; }
-    textarea { min-height:85px; resize:vertical; }
-    button { background:var(--primary); color:#fff; border:none; padding:10px 12px; border-radius:8px; font-size:14.5px; font-weight:bold; cursor:pointer; }
-    button:disabled { opacity:0.55; cursor:not-allowed; }
-    .w100 { width:100%; margin-bottom:7px; } .btn-accent{background:var(--accent);} .btn-secondary{background:#475569;} .btn-success{background:#15803d;} .btn-danger{background:#b91c1c;} .btn-purple{background:var(--purple);}
-    .btn-sm { padding:6px 10px; font-size:12.5px; border-radius:7px; width:auto; }
-    .row { display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
-    .result { background:#0f172a; border-right:4px solid var(--primary); padding:12px; border-radius:8px; margin-top:9px; line-height:1.75; font-size:14.5px; word-wrap:break-word; }
-    .result strong { color:#93c5fd; }
-    .hint { font-size:12.5px; color:var(--muted); margin-bottom:8px; line-height:1.6; }
-    .news-item,.account-item,.draft-item,.ana-item { background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:11px; margin-bottom:10px; }
-    .news-title { font-size:14.8px; font-weight:bold; line-height:1.55; margin-bottom:6px; }
-    .news-meta { font-size:12px; color:var(--muted); margin-bottom:8px; display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
-    .badge { display:inline-block; background:#1d4ed8; color:#dbeafe; border-radius:999px; padding:2px 8px; font-size:11px; }
-    .badge-match{background:#166534;color:#bbf7d0;} .badge-trend{background:#7c2d12;color:#fed7aa;} .badge-platform{background:#4c1d95;color:#ede9fe;} .badge-account-news{background:#92400e;color:#fef3c7;} .badge-scheduled{background:#1e40af;color:#dbeafe;} .badge-published{background:#166534;color:#bbf7d0;} .badge-draft{background:#475569;color:#e2e8f0;} .badge-due{background:#b91c1c;color:#fee2e2;}
-    .news-actions { display:flex; gap:6px; flex-wrap:wrap; }
-    .news-actions a { text-decoration:none; color:#93c5fd; font-size:12.5px; padding:6px 9px; border:1px solid #3b82f6; border-radius:7px; }
-    .trend-item { background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:11px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
-    .trend-info { flex:1; min-width:0; } .trend-word{font-size:14.5px;font-weight:bold;margin-bottom:4px;} .trend-samples{font-size:12px;color:var(--muted);line-height:1.5;}
-    .chips { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
-    .chip { background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:6px 11px; border-radius:999px; font-size:12.5px; cursor:pointer; user-select:none; }
-    .chip.active { background:var(--primary); color:#fff; border-color:var(--primary); }
-    .sub-content { display:none; } .sub-content.active { display:block; }
-    .nav { position:fixed; bottom:0; left:0; right:0; background:#1e293b; display:flex; border-top:1px solid var(--border); z-index:30; }
-    .nav button { flex:1; background:none; border-radius:0; padding:8px 1px; font-size:10.5px; color:var(--muted); margin:0; font-weight:600; }
-    .nav button.active { color:#60a5fa; border-top:3px solid #3b82f6; background:#162033; }
-    .spinner-text { color:var(--muted); font-size:13.5px; text-align:center; padding:14px; }
-    .error-box { color:#fca5a5; background:#450a0a; border:1px solid #7f1d1d; padding:10px; border-radius:8px; margin-top:8px; font-size:13.5px; line-height:1.6; }
-    .ok-box { color:#86efac; background:#052e16; border:1px solid #166534; padding:10px; border-radius:8px; margin-top:8px; font-size:13.5px; line-height:1.6; }
-    .warn-box { color:#fde68a; background:#451a03; border:1px solid #92400e; padding:10px; border-radius:8px; margin-top:8px; font-size:13.5px; line-height:1.6; }
-    .info-box { color:#bae6fd; background:#082f49; border:1px solid #075985; padding:10px; border-radius:8px; margin-bottom:10px; font-size:12.5px; line-height:1.6; }
-    .account-head { display:flex; justify-content:space-between; align-items:start; gap:8px; margin-bottom:6px; }
-    .account-name { font-weight:bold; font-size:15px; } .account-meta { font-size:12px; color:var(--muted); line-height:1.5; margin-bottom:8px; }
-    .kpi-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:12px; }
-    .kpi-box { background:var(--card2); border:1px solid var(--border); border-radius:9px; padding:10px; text-align:center; }
-    .kpi-val { font-size:20px; font-weight:bold; color:#60a5fa; } .kpi-label { font-size:11.5px; color:var(--muted); margin-top:3px; }
-    .bar-row { margin-bottom:9px; } .bar-label { font-size:12.5px; color:#cbd5e1; margin-bottom:3px; display:flex; justify-content:space-between; }
-    .bar-track { background:#0f172a; border-radius:6px; height:14px; overflow:hidden; border:1px solid #334155; }
-    .bar-fill { height:100%; background:linear-gradient(90deg,#3b82f6,#0ea5e9); border-radius:6px; }
-    .draft-content { background:#0f172a; padding:9px; border-radius:7px; font-size:13.5px; line-height:1.6; white-space:pre-wrap; max-height:140px; overflow-y:auto; margin-bottom:8px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المدير الذكي</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1e293b">
+<link rel="apple-touch-icon" href="./icon.svg">
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#162033;--text:#f8fafc;--muted:#94a3b8;--pri:#3b82f6;--acc:#0ea5e9;--ok:#22c55e;--bd:#334155;--dg:#ef4444;--pu:#8b5cf6}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--text);padding-bottom:84px}
+header{background:#1e293b;padding:12px;text-align:center;font-size:18px;font-weight:bold;border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:20}
+.container{padding:10px;max-width:740px;margin:auto}
+.tab-content,.sub-content{display:none}.active{display:block}
+.card{background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px;border:1px solid var(--bd)}
+h2{font-size:16px;margin-bottom:8px}h3{font-size:14px;margin:6px 0}
+label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+textarea,input,select{width:100%;background:#0f172a;color:var(--text);border:1px solid #475569;border-radius:8px;padding:9px;font-size:14px;margin-bottom:8px}
+textarea{min-height:80px;resize:vertical}
+button{background:var(--pri);color:#fff;border:none;padding:9px 12px;border-radius:8px;font-size:14px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.w100{width:100%;margin-bottom:6px}
+.b-acc{background:var(--acc)}.b-sec{background:#475569}.b-ok{background:#15803d}.b-dg{background:#b91c1c}.b-pu{background:var(--pu)}
+.b-sm{padding:6px 10px;font-size:12.5px;border-radius:7px;width:auto}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.result{background:#0f172a;border-right:4px solid var(--pri);padding:11px;border-radius:8px;margin-top:8px;line-height:1.7;font-size:14px;word-wrap:break-word}
+.hint{font-size:12.5px;color:var(--muted);margin-bottom:8px;line-height:1.5}
+.item{background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:9px}
+.n-title{font-size:14.5px;font-weight:bold;line-height:1.5;margin-bottom:5px}
+.n-meta{font-size:12px;color:var(--muted);margin-bottom:7px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.badge{display:inline-block;background:#1d4ed8;color:#dbeafe;border-radius:99px;padding:2px 8px;font-size:11px}
+.bm{background:#166534;color:#bbf7d0}.bt{background:#7c2d12;color:#fed7aa}.bp{background:#4c1d95;color:#ede9fe}.ba{background:#92400e;color:#fef3c7}.bs{background:#1e40af;color:#dbeafe}.bpub{background:#166534;color:#bbf7d0}.bd{background:#475569;color:#e2e8f0}.bdue{background:#b91c1c;color:#fee2e2}
+.n-actions,.row a{display:flex;gap:6px;flex-wrap:wrap}
+.n-actions a,.row a{text-decoration:none;color:#93c5fd;font-size:12.5px;padding:5px 8px;border:1px solid #3b82f6;border-radius:7px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.chip{background:#1e293b;color:#cbd5e1;border:1px solid #475569;padding:6px 11px;border-radius:99px;font-size:12.5px;cursor:pointer;user-select:none}
+.chip.active{background:var(--pri);color:#fff;border-color:var(--pri)}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#1e293b;display:flex;border-top:1px solid var(--bd);z-index:30}
+.nav button{flex:1;background:none;border-radius:0;padding:8px 1px;font-size:10.5px;color:var(--muted);margin:0;font-weight:600}
+.nav button.active{color:#60a5fa;border-top:3px solid var(--pri);background:#162033}
+.spin{color:var(--muted);font-size:13.5px;text-align:center;padding:14px}
+.err{color:#fca5a5;background:#450a0a;border:1px solid #7f1d1d;padding:9px;border-radius:8px;margin-top:8px;font-size:13px;line-height:1.5}
+.ok{color:#86efac;background:#052e16;border:1px solid #166534;padding:9px;border-radius:8px;margin-top:8px;font-size:13px;line-height:1.5}
+.warn{color:#fde68a;background:#451a03;border:1px solid #92400e;padding:9px;border-radius:8px;margin-top:8px;font-size:13px;line-height:1.5}
+.info{color:#bae6fd;background:#082f49;border:1px solid #075985;padding:9px;border-radius:8px;margin-bottom:9px;font-size:12.5px;line-height:1.5}
+.a-head{display:flex;justify-content:space-between;align-items:start;gap:8px;margin-bottom:5px}
+.a-name{font-weight:bold;font-size:14.5px}
+.a-meta{font-size:12px;color:var(--muted);line-height:1.4;margin-bottom:7px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.kpi{background:var(--card2);border:1px solid var(--bd);border-radius:9px;padding:9px;text-align:center}
+.kpi b{font-size:19px;color:#60a5fa;display:block}
+.kpi span{font-size:11.5px;color:var(--muted)}
+.bar{margin-bottom:8px}.bar-l{font-size:12.5px;display:flex;justify-content:space-between;margin-bottom:3px}
+.bar-t{background:#0f172a;border-radius:6px;height:13px;overflow:hidden;border:1px solid var(--bd)}
+.bar-f{height:100%;background:linear-gradient(90deg,#3b82f6,#0ea5e9);border-radius:6px}
+.box-txt{background:#0f172a;padding:9px;border-radius:7px;font-size:13px;line-height:1.5;white-space:pre-wrap;max-height:200px;overflow-y:auto;margin-bottom:7px}
+.img-prev{max-width:100%;max-height:200px;border-radius:8px;border:1px solid var(--bd);margin-bottom:7px;display:block}
+</style>
 </head>
 <body>
-
 <header>المدير الذكي 🧠</header>
 
-<div id="installBanner" style="display:none; position:fixed; bottom:92px; left:10px; right:10px; background:#1e40af; padding:12px; border-radius:10px; box-shadow:0 4px 20px rgba(0,0,0,0.4); z-index:40;">
-  <div style="display:flex; align-items:center; gap:10px;">
-    <span style="flex:1; font-size:13.5px; color:white;">📲 ثبّت التطبيق على هاتفك!</span>
-    <button onclick="installApp()" style="padding:8px 14px; background:#22c55e;">تثبيت</button>
-    <button onclick="dismissInstallBanner()" style="background:transparent; padding:8px; border:1px solid #475569;">✕</button>
-  </div>
+<div id="installBanner" style="display:none;position:fixed;bottom:90px;left:10px;right:10px;background:#1e40af;padding:11px;border-radius:10px;z-index:40">
+<div style="display:flex;align-items:center;gap:8px">
+<span style="flex:1;font-size:13px">📲 ثبّت التطبيق على هاتفك!</span>
+<button onclick="installApp()" style="padding:7px 12px;background:#22c55e">تثبيت</button>
+<button onclick="dismissInstallBanner()" style="background:transparent;padding:7px;border:1px solid #475569">✕</button>
+</div>
 </div>
 
 <div class="container">
 
-  <!-- 1. الأخبار -->
-  <div id="tab-news" class="tab-content active">
-    <div class="card">
-      <h2>📰 الأخبار اليومية المخصصة</h2>
-      <p class="hint">تُجلب من Google News RSS وتُرتّب حسب اهتماماتك وحساباتك.</p>
-      <div class="chips" id="newsCategoryChips">
-        <button class="chip active" onclick="selectNewsCategory('top', this)">أهم الأخبار</button>
-        <button class="chip" onclick="selectNewsCategory('world', this)">العالم</button>
-        <button class="chip" onclick="selectNewsCategory('business', this)">الاقتصاد</button>
-        <button class="chip" onclick="selectNewsCategory('tech', this)">التقنية</button>
-        <button class="chip" onclick="selectNewsCategory('account', this)">👤 أخبار حسابك</button>
-      </div>
-      <div class="row">
-        <button class="btn-accent btn-sm" onclick="loadNews(true)">🔄 تحديث الأخبار</button>
-        <button id="briefingBtn" class="btn-success btn-sm" onclick="dailyBriefing(this)">📝 تلخيص مخصص</button>
-      </div>
-    </div>
-    <div id="briefingResult" class="result" style="display:none;"></div>
-    <button id="copyBriefingBtn" class="w100 btn-accent" style="display:none; margin-top:8px;" onclick="copyText('briefingResult')">📋 نسخ التقرير</button>
-    <div id="newsList"><div class="spinner-text">جاري جلب الأخبار...</div></div>
-  </div>
+<!-- 1 الأخبار -->
+<div id="tab-news" class="tab-content active">
+<div class="card">
+<h2>📰 الأخبار اليومية</h2>
+<div class="chips" id="newsCategoryChips">
+<button class="chip active" onclick="selectNewsCategory('top',this)">أهم الأخبار</button>
+<button class="chip" onclick="selectNewsCategory('world',this)">العالم</button>
+<button class="chip" onclick="selectNewsCategory('business',this)">الاقتصاد</button>
+<button class="chip" onclick="selectNewsCategory('tech',this)">التقنية</button>
+<button class="chip" onclick="selectNewsCategory('account',this)">👤 أخبار حسابك</button>
+</div>
+<div class="row">
+<button class="b-acc b-sm" onclick="loadNews(true)">🔄 تحديث</button>
+<button class="b-ok b-sm" onclick="dailyBriefing(this)">📝 تلخيص</button>
+</div>
+</div>
+<div id="briefingResult" class="result" style="display:none"></div>
+<button id="copyBriefingBtn" class="w100 b-acc" style="display:none;margin-top:6px" onclick="copyText('briefingResult')">📋 نسخ</button>
+<div id="newsList"><div class="spin">جاري الجلب...</div></div>
+</div>
 
-  <!-- 2. الترندات -->
-  <div id="tab-trends" class="tab-content">
-    <div class="card">
-      <h2>🔥 الترندات الحالية</h2>
-      <p class="hint">يحلل تكرار الكلمات في عناوين الأخبار لاستخراج الموضوعات الأكثر تداولاً.</p>
-      <button class="btn-accent w100" onclick="loadTrends(true)">🔄 تحديث الترندات</button>
-    </div>
-    <div id="trendsList"><div class="spinner-text">اضغط «تحديث الترندات»...</div></div>
-  </div>
+<!-- 2 الترندات -->
+<div id="tab-trends" class="tab-content">
+<div class="card">
+<h2>🔥 الترندات</h2>
+<button class="b-acc w100" onclick="loadTrends(true)">🔄 تحديث الترندات</button>
+</div>
+<div id="trendsList"><div class="spin">اضغط تحديث...</div></div>
+</div>
 
-  <!-- 3. التحقق وإكمال المشهد -->
-  <div id="tab-verify" class="tab-content">
-    <div class="card">
-      <h2>🔍 التحقق وإكمال المشهد</h2>
-      <p class="hint">الصق نص الخبر أو شارك منشوراً من إكس/فيسبوك (يُفضل نص المنشور لأن الروابط وحدها لا تُقرأ). سيبحث التطبيق عن الأخبار المرتبطة من مصادر أخرى ليُكمل الصورة.</p>
-      <textarea id="newsInput" placeholder="مثال: خبر عاجل يقول إن..."></textarea>
-      <button id="verifyBtn" class="w100" onclick="verifyNews(this)">تحليل شامل وإكمال المشهد</button>
-    </div>
-    <div id="verifyContextInfo" class="info-box" style="display:none;"></div>
-    <div id="verifyResult" class="result" style="display:none;"></div>
-    <div class="row" style="margin-top:8px;">
-      <button id="copyVerifyBtn" class="btn-accent btn-sm" style="display:none;" onclick="copyText('verifyResult')">📋 نسخ التحليل الكامل</button>
-      <button id="verifyToSuggestBtn" class="btn-purple btn-sm" style="display:none;" onclick="sendVerifiedToSuggest()">✍️ اقترح منشوراً عن هذا الموضوع</button>
-    </div>
-  </div>
+<!-- 3 المساعد -->
+<div id="tab-verify" class="tab-content">
+<div class="card">
+<div class="chips" id="verifySubTabs">
+<button class="chip active" onclick="switchVerifySub('fact',this)">🔍 تحقق من خبر</button>
+<button class="chip" onclick="switchVerifySub('assistant',this)">💬 مساعد المنشور</button>
+</div>
+</div>
 
-  <!-- 4. المحتوى -->
-  <div id="tab-content" class="tab-content">
-    <div class="card">
-      <div class="chips" id="contentSubTabs">
-        <button class="chip active" onclick="switchContentSub('ideas', this)">💡 اقتراح أفكار</button>
-        <button class="chip" onclick="switchContentSub('multi', this)">🎯 تخصيص لكل منصة</button>
-        <button class="chip" onclick="switchContentSub('drafts', this)">📝 مسوداتي وجدولي</button>
-      </div>
-    </div>
+<div id="vsub-fact" class="sub-content active">
+<div class="card">
+<h2>🔍 التحقق وإكمال المشهد</h2>
+<textarea id="newsInput" placeholder="الصق نص الخبر..."></textarea>
+<button id="verifyBtn" class="w100" onclick="verifyNews(this)">تحليل شامل وإكمال المشهد</button>
+</div>
+<div id="verifyContextInfo" class="info" style="display:none"></div>
+<div id="verifyResult" class="result" style="display:none"></div>
+<div class="row" style="margin-top:8px">
+<button id="copyVerifyBtn" class="b-acc b-sm" style="display:none" onclick="copyText('verifyResult')">📋 نسخ</button>
+<button id="verifyToSuggestBtn" class="b-pu b-sm" style="display:none" onclick="sendVerifiedToSuggest()">✍️ اقترح منشوراً</button>
+</div>
+</div>
 
-    <div id="sub-ideas" class="sub-content active">
-      <div class="card">
-        <h2>💡 أفكار محتوى تناسب طبعي</h2>
-        <select id="platformSelect">
-          <option value="X (تويتر) - منشور قصير وجذاب">منصة X (تويتر)</option>
-          <option value="فيسبوك - منشور اجتماعي">فيسبوك</option>
-          <option value="كلتا المنصتين معاً">كلتا المنصتين معاً</option>
-        </select>
-        <select id="formatSelect">
-          <option value="تلقائي حسب طبعي">نوع المحتوى: تلقائي حسب طبعي</option>
-          <option value="صورة شخصية + كلام مباشر">صورة شخصية + كلام</option>
-          <option value="تصميم أو صورة + نص مكتوب">صورة/تصميم + نص</option>
-          <option value="مقطع صوتي على صورة">صوت على صورة</option>
-          <option value="فيديو قصير">فيديو قصير</option>
-          <option value="منشور نصي تحليلي">منشور نصي</option>
-          <option value="إعادة نشر خبر مع تعليق">إعادة نشر مع تعليق</option>
-        </select>
-        <input id="topicInput" placeholder="موضوع محدد (اختياري)">
-        <button id="suggestBtn" class="w100" onclick="suggestPosts(this)">اقترح لي 3 أفكار تنفيذية</button>
-      </div>
-      <div id="suggestResult" class="result" style="display:none;"></div>
-      <div class="row" style="margin-top:8px;">
-        <button id="copySuggestBtn" class="btn-accent btn-sm" style="display:none;" onclick="copyText('suggestResult')">📋 نسخ الأفكار</button>
-        <button id="saveSuggestDraftBtn" class="btn-purple btn-sm" style="display:none;" onclick="saveSuggestAsDraft()">💾 حفظ كمسودة</button>
-      </div>
-    </div>
+<div id="vsub-assistant" class="sub-content">
+<div class="card">
+<h2>💬 مساعد المنشور</h2>
+<p class="hint">الصق نص المنشور أو اختر لقطة شاشة له، وسيعطيك: خلاصة + تعليقات جاهزة + أفكار محتوى + منشور مستلهم.</p>
+<label>نص المنشور (اختياري):</label>
+<textarea id="assistText" placeholder="منشور يتحدث عن..."></textarea>
+<label>أو اختر لقطة شاشة من المعرض:</label>
+<input id="assistImage" type="file" accept="image/*" onchange="onAssistImagePick(event)">
+<div id="assistImgPreview"></div>
+<button id="assistBtn" class="b-ok w100" onclick="assistPost(this)">✨ حلّل المنشور وأعطني تعليقات وأفكاراً</button>
+</div>
+<div id="assistResult" class="result" style="display:none"></div>
+<div class="row" style="margin-top:8px">
+<button id="copyAssistBtn" class="b-acc b-sm" style="display:none" onclick="copyText('assistResult')">📋 نسخ</button>
+<button id="saveAssistDraftBtn" class="b-pu b-sm" style="display:none" onclick="saveAssistAsDraft()">💾 كمسودة</button>
+<button id="saveAssistInboxBtn" class="b-sec b-sm" style="display:none" onclick="saveAssistToInbox()">📥 صندوقي الذكي</button>
+</div>
+</div>
+</div>
 
-    <div id="sub-multi" class="sub-content">
-      <div class="card">
-        <h2>🎯 تخصيص فكرة واحدة لكل المنصات</h2>
-        <textarea id="multiTopicInput" placeholder="اكتب الفكرة أو الخبر..."></textarea>
-        <button id="multiBtn" class="w100 btn-success" onclick="generateMultiPlatform(this)">توليد نسخ لجميع المنصات</button>
-      </div>
-      <div id="multiResult" class="result" style="display:none;"></div>
-      <div class="row" style="margin-top:8px;">
-        <button id="copyMultiBtn" class="btn-accent btn-sm" style="display:none;" onclick="copyText('multiResult')">📋 نسخ كل النسخ</button>
-        <button id="saveMultiDraftBtn" class="btn-purple btn-sm" style="display:none;" onclick="saveMultiAsDraft()">💾 حفظ كمسودة</button>
-      </div>
-    </div>
+<!-- 4 المحتوى -->
+<div id="tab-content" class="tab-content">
+<div class="card">
+<div class="chips" id="contentSubTabs">
+<button class="chip active" onclick="switchContentSub('ideas',this)">💡 أفكار</button>
+<button class="chip" onclick="switchContentSub('multi',this)">🎯 لكل منصة</button>
+<button class="chip" onclick="switchContentSub('drafts',this)">📝 مسوداتي</button>
+<button class="chip" onclick="switchContentSub('inbox',this)">📥 صندوقي الذكي</button>
+</div>
+</div>
 
-    <div id="sub-drafts" class="sub-content">
-      <div class="card">
-        <h2>📝 مسودة / جدولة منشور</h2>
-        <input id="draftTitle" placeholder="عنوان مختصر">
-        <select id="draftPlatform">
-          <option value="X (تويتر)">X (تويتر)</option>
-          <option value="فيسبوك">فيسبوك</option>
-          <option value="إنستغرام / تيك توك">إنستغرام / تيك توك</option>
-          <option value="يوتيوب">يوتيوب</option>
-        </select>
-        <textarea id="draftContent" placeholder="نص المنشور..."></textarea>
-        <label>موعد النشر (للجدولة):</label>
-        <input id="draftDateTime" type="datetime-local">
-        <div class="row">
-          <button class="btn-purple btn-sm" onclick="saveManualDraft(false)">💾 حفظ كمسودة</button>
-          <button class="btn-success btn-sm" onclick="saveManualDraft(true)">⏰ جدولة النشر</button>
-          <button class="btn-accent btn-sm" onclick="requestNotifPermission()">🔔 تفعيل التنبيهات</button>
-        </div>
-        <div id="notifStatus" class="hint" style="margin-top:6px;"></div>
-      </div>
-      <div class="card">
-        <h2>📋 قائمة المسودات والمواعيد</h2>
-        <div class="chips" id="draftFilterChips">
-          <button class="chip active" onclick="setDraftFilter('all', this)">الكل</button>
-          <button class="chip" onclick="setDraftFilter('draft', this)">مسودات</button>
-          <button class="chip" onclick="setDraftFilter('scheduled', this)">مجدولة</button>
-          <button class="chip" onclick="setDraftFilter('published', this)">منشورة</button>
-        </div>
-        <div id="draftsList"></div>
-      </div>
-    </div>
-  </div>
+<div id="sub-ideas" class="sub-content active">
+<div class="card">
+<h2>💡 أفكار محتوى تناسب طبعي</h2>
+<select id="platformSelect">
+<option value="X (تويتر)">X (تويتر)</option>
+<option value="فيسبوك">فيسبوك</option>
+<option value="كلتا المنصتين">كلتا المنصتين</option>
+</select>
+<select id="formatSelect">
+<option value="تلقائي حسب طبعي">نوع المحتوى: تلقائي</option>
+<option value="صورة شخصية + كلام">صورة شخصية + كلام</option>
+<option value="تصميم أو صورة + نص">تصميم/صورة + نص</option>
+<option value="صوت على صورة">صوت على صورة</option>
+<option value="فيديو قصير">فيديو قصير</option>
+<option value="منشور نصي">منشور نصي</option>
+<option value="إعادة نشر مع تعليق">إعادة نشر مع تعليق</option>
+</select>
+<input id="topicInput" placeholder="موضوع محدد (اختياري)">
+<button id="suggestBtn" class="w100" onclick="suggestPosts(this)">اقترح لي 3 أفكار تنفيذية</button>
+</div>
+<div id="suggestResult" class="result" style="display:none"></div>
+<div class="row" style="margin-top:8px">
+<button id="copySuggestBtn" class="b-acc b-sm" style="display:none" onclick="copyText('suggestResult')">📋 نسخ</button>
+<button id="saveSuggestDraftBtn" class="b-pu b-sm" style="display:none" onclick="saveSuggestAsDraft()">💾 كمسودة</button>
+</div>
+</div>
 
-  <!-- 5. التحليلات -->
-  <div id="tab-analytics" class="tab-content">
-    <div class="card">
-      <h2>📊 إضافة أرقام منشور</h2>
-      <select id="anaPlatform"><option value="X (تويتر)">X (تويتر)</option><option value="فيسبوك">فيسبوك</option><option value="إنستغرام / تيك توك">إنستغرام / تيك توك</option><option value="يوتيوب">يوتيوب</option></select>
-      <select id="anaType"><option value="نصي">نوع المحتوى: نصي</option><option value="صورة شخصية + كلام">صورة شخصية + كلام</option><option value="تصميم/صورة + نص">تصميم/صورة + نص</option><option value="صوت على صورة">صوت على صورة</option><option value="فيديو قصير">فيديو قصير</option><option value="إعادة نشر مع تعليق">إعادة نشر مع تعليق</option></select>
-      <input id="anaTitle" placeholder="عنوان المنشور">
-      <div class="row" style="margin-bottom:9px;"><input id="anaViews" type="number" placeholder="المشاهدات" style="flex:1;"><input id="anaLikes" type="number" placeholder="الإعجابات" style="flex:1;"></div>
-      <div class="row" style="margin-bottom:9px;"><input id="anaComments" type="number" placeholder="التعليقات" style="flex:1;"><input id="anaShares" type="number" placeholder="المشاركات" style="flex:1;"></div>
-      <div class="row" style="margin-bottom:9px;"><input id="anaFollowersGained" type="number" placeholder="متابعون جدد" style="flex:1;"><input id="anaDate" type="date" style="flex:1;"></div>
-      <button class="w100 btn-purple" onclick="addAnalyticsEntry()">➕ حفظ في لوحة التحليلات</button>
-    </div>
-    <div class="card"><h2>📈 ملخص الأداء</h2><div id="analyticsSummary"></div></div>
-    <div class="card">
-      <h2>🤖 تحليل أدائي بالذكاء الاصطناعي</h2>
-      <button class="btn-success w100" onclick="analyzeAnalytics(this)">توليد تحليل الأداء والتوصيات</button>
-      <div id="analyticsAiResult" class="result" style="display:none;"></div>
-      <button id="copyAnaAiBtn" class="w100 btn-accent" style="display:none; margin-top:8px;" onclick="copyText('analyticsAiResult')">📋 نسخ التحليل</button>
-    </div>
-    <div class="card"><h2>🗂️ سجل المنشورات المحللة</h2><div id="analyticsList"></div></div>
-  </div>
+<div id="sub-multi" class="sub-content">
+<div class="card">
+<h2>🎯 تخصيص فكرة لكل المنصات</h2>
+<textarea id="multiTopicInput" placeholder="الفكرة أو الخبر..."></textarea>
+<button id="multiBtn" class="b-ok w100" onclick="generateMultiPlatform(this)">توليد نسخ لجميع المنصات</button>
+</div>
+<div id="multiResult" class="result" style="display:none"></div>
+<div class="row" style="margin-top:8px">
+<button id="copyMultiBtn" class="b-acc b-sm" style="display:none" onclick="copyText('multiResult')">📋 نسخ الكل</button>
+<button id="saveMultiDraftBtn" class="b-pu b-sm" style="display:none" onclick="saveMultiAsDraft()">💾 كمسودة</button>
+</div>
+</div>
 
-  <!-- 6. حسابي -->
-  <div id="tab-accounts" class="tab-content">
-    <div class="card">
-      <h2>🎯 اهتماماتي</h2>
-      <div class="chips" id="interestChips"></div>
-      <div class="row"><input id="customInterestInput" placeholder="أضف اهتماماً..." style="flex:1;margin-bottom:0;"><button class="btn-accent btn-sm" onclick="addCustomInterest()">إضافة</button></div>
-      <button class="w100" style="margin-top:9px;" onclick="saveInterests()">💾 حفظ الاهتمامات</button>
-      <div id="interestStatus" class="hint"></div>
-    </div>
-    <div class="card">
-      <h2>🧬 طبعي ونمط ظهوري</h2>
-      <label>الظهور أمام الكاميرا:</label>
-      <select id="personaCamera"><option value="أحب تصوير نفسي والظهور أمام الكاميرا">أحب تصوير نفسي والظهور</option><option value="لا أحب تصوير نفسي (محتوى بدون وجه)">لا أحب تصوير نفسي</option><option value="أحياناً حسب الموضوع">أحياناً</option></select>
-      <label>التعليق بالصوت:</label>
-      <select id="personaVoice"><option value="أحب التعليق الصوتي">أحب التعليق الصوتي</option><option value="لا أحب صوتي وأفضل الكتابة والتصاميم">لا أحب صوتي</option><option value="أحياناً">أحياناً</option></select>
-      <label>أسلوب الكتابة:</label>
-      <select id="personaTone"><option value="بسيط وحواري">بسيط وحواري</option><option value="رسمي وتحليلي">رسمي وتحليلي</option><option value="ساخر وخفيف">ساخر وخفيف</option><option value="مباشر وسريع">مباشر وسريع</option></select>
-      <label>كثرة النشر:</label>
-      <select id="personaFreq"><option value="منشور أو اثنان يومياً">منشور أو اثنان يومياً</option><option value="3 إلى 5 يومياً">3 إلى 5 يومياً</option><option value="أسبوعياً فقط">أسبوعياً</option><option value="حسب المناسبات">حسب المناسبات</option></select>
-      <button class="w100 btn-success" onclick="savePersona()">💾 حفظ طبعي</button>
-      <div id="personaStatus" class="hint"></div>
-    </div>
-    <div class="card">
-      <h2>🔗 بيانات حسابي وصفحتي</h2>
-      <select id="accPlatform"><option value="X (تويتر)">X (تويتر)</option><option value="فيسبوك">فيسبوك</option></select>
-      <input id="accName" placeholder="اسم الحساب">
-      <input id="accHandle" placeholder="@username أو الرابط">
-      <input id="accNiche" placeholder="مجال الحساب">
-      <div class="row" style="margin-bottom:9px;"><input id="accFollowers" placeholder="المتابعون" style="flex:1;"><input id="accFollowing" placeholder="تتابع" style="flex:1;"></div>
-      <textarea id="accBio" placeholder="البايو الحالي..."></textarea>
-      <select id="accHasPhoto"><option value="نعم لدي صورة شخصية">صورة شخصية؟ نعم</option><option value="لا أستخدم صورة شخصية">لا</option><option value="لدي شعار">شعار</option></select>
-      <select id="accHasCover"><option value="نعم لدي غلاف مميز">غلاف مميز؟ نعم</option><option value="لا يوجد غلاف">لا</option></select>
-      <button class="w100" onclick="addAccount()">➕ حفظ الحساب</button>
-      <div id="accountsList"></div>
-    </div>
-    <div class="card">
-      <h2>👀 ماذا أتابع وأعلق؟</h2>
-      <textarea id="engagementInput" placeholder="الصق أمثلة لما يعجبك وتعليقاتك..."></textarea>
-      <button class="w100 btn-accent" onclick="saveEngagement()">💾 حفظ تفاعلي</button>
-      <div id="engagementStatus" class="hint"></div>
-    </div>
-    <div class="card">
-      <h2>🚀 مدير حسابي الكامل</h2>
-      <button class="btn-success w100" onclick="fullAccountManager(this)">🧠 توليد تقرير المدير الكامل</button>
-      <div id="fullManagerResult" class="result" style="display:none;"></div>
-      <button id="copyManagerBtn" class="w100 btn-accent" style="display:none; margin-top:8px;" onclick="copyText('fullManagerResult')">📋 نسخ الخطة</button>
-    </div>
-    <div class="card">
-      <h2>📋 تحليل منشور من حسابي</h2>
-      <textarea id="myPostInput" placeholder="الصق منشورك..."></textarea>
-      <button class="btn-accent w100" onclick="analyzeMyPost(this)">تحليل وتحسين المنشور</button>
-      <div id="myPostResult" class="result" style="display:none;"></div>
-    </div>
-  </div>
+<div id="sub-drafts" class="sub-content">
+<div class="card">
+<h2>📝 مسودة / جدولة</h2>
+<input id="draftTitle" placeholder="عنوان مختصر">
+<select id="draftPlatform">
+<option value="X (تويتر)">X (تويتر)</option>
+<option value="فيسبوك">فيسبوك</option>
+<option value="إنستغرام / تيك توك">إنستغرام / تيك توك</option>
+<option value="يوتيوب">يوتيوب</option>
+</select>
+<textarea id="draftContent" placeholder="نص المنشور..."></textarea>
+<label>موعد النشر (للجدولة):</label>
+<input id="draftDateTime" type="datetime-local">
+<div class="row">
+<button class="b-pu b-sm" onclick="saveManualDraft(false)">💾 مسودة</button>
+<button class="b-ok b-sm" onclick="saveManualDraft(true)">⏰ جدولة</button>
+<button class="b-acc b-sm" onclick="requestNotifPermission()">🔔 تنبيهات</button>
+</div>
+<div id="notifStatus" class="hint" style="margin-top:6px"></div>
+</div>
+<div class="card">
+<h2>📋 المسودات والمواعيد</h2>
+<div class="chips" id="draftFilterChips">
+<button class="chip active" onclick="setDraftFilter('all',this)">الكل</button>
+<button class="chip" onclick="setDraftFilter('draft',this)">مسودات</button>
+<button class="chip" onclick="setDraftFilter('scheduled',this)">مجدولة</button>
+<button class="chip" onclick="setDraftFilter('published',this)">منشورة</button>
+</div>
+<div id="draftsList"></div>
+</div>
+</div>
 
-  <!-- 7. الإعدادات -->
-  <div id="tab-settings" class="tab-content">
-    <div class="card">
-      <h2>⚙️ الإعدادات ومفتاح API</h2>
-      <input id="apiKeyInput" type="password" placeholder="AIza...">
-      <button class="w100" onclick="saveKey()">حفظ المفتاح</button>
-      <button class="btn-accent w100" onclick="testConnection(this)">🧪 اختبار الاتصال</button>
-      <div id="keyStatus" class="hint"></div>
-      <div id="testResult"></div>
-    </div>
-    <div class="card"><h2>🧹 الصيانة</h2><button class="btn-secondary w100" onclick="clearCache()">مسح كاش الأخبار</button></div>
-  </div>
+<div id="sub-inbox" class="sub-content">
+<div class="card">
+<h2>📥 صندوقي الذكي</h2>
+<div id="inboxList"></div>
+</div>
+</div>
+</div>
+
+<!-- 5 التحليلات -->
+<div id="tab-analytics" class="tab-content">
+<div class="card">
+<h2>📊 إضافة أرقام منشور</h2>
+<select id="anaPlatform"><option value="X (تويتر)">X (تويتر)</option><option value="فيسبوك">فيسبوك</option><option value="إنستغرام / تيك توك">إنستغرام / تيك توك</option><option value="يوتيوب">يوتيوب</option></select>
+<select id="anaType"><option value="نصي">نصي</option><option value="صورة شخصية + كلام">صورة شخصية + كلام</option><option value="تصميم/صورة + نص">تصميم/صورة + نص</option><option value="صوت على صورة">صوت على صورة</option><option value="فيديو قصير">فيديو قصير</option><option value="إعادة نشر مع تعليق">إعادة نشر مع تعليق</option></select>
+<input id="anaTitle" placeholder="عنوان المنشور">
+<div class="row" style="margin-bottom:8px"><input id="anaViews" type="number" placeholder="المشاهدات" style="flex:1"><input id="anaLikes" type="number" placeholder="الإعجابات" style="flex:1"></div>
+<div class="row" style="margin-bottom:8px"><input id="anaComments" type="number" placeholder="التعليقات" style="flex:1"><input id="anaShares" type="number" placeholder="المشاركات" style="flex:1"></div>
+<div class="row" style="margin-bottom:8px"><input id="anaFollowersGained" type="number" placeholder="متابعون جدد" style="flex:1"><input id="anaDate" type="date" style="flex:1"></div>
+<button class="w100 b-pu" onclick="addAnalyticsEntry()">➕ حفظ</button>
+</div>
+<div class="card"><h2>📈 ملخص الأداء</h2><div id="analyticsSummary"></div></div>
+<div class="card">
+<h2>🤖 تحليل الأداء بالذكاء</h2>
+<button class="b-ok w100" onclick="analyzeAnalytics(this)">توليد تحليل الأداء</button>
+<div id="analyticsAiResult" class="result" style="display:none"></div>
+<button id="copyAnaAiBtn" class="w100 b-acc" style="display:none;margin-top:6px" onclick="copyText('analyticsAiResult')">📋 نسخ</button>
+</div>
+<div class="card"><h2>🗂️ سجل المنشورات</h2><div id="analyticsList"></div></div>
+</div>
+
+<!-- 6 حسابي -->
+<div id="tab-accounts" class="tab-content">
+<div class="card">
+<h2>🎯 اهتماماتي</h2>
+<div class="chips" id="interestChips"></div>
+<div class="row"><input id="customInterestInput" placeholder="أضف اهتماماً..." style="flex:1;margin-bottom:0"><button class="b-acc b-sm" onclick="addCustomInterest()">إضافة</button></div>
+<button class="w100" style="margin-top:8px" onclick="saveInterests()">💾 حفظ الاهتمامات</button>
+<div id="interestStatus" class="hint"></div>
+</div>
+<div class="card">
+<h2>👥 من تتابع</h2>
+<textarea id="followingInput" placeholder="ألصق قائمة الحسابات أو وصف التغذية..."></textarea>
+<button class="w100 b-acc" onclick="saveFollowing()">💾 حفظ من أتابع</button>
+<div id="followingStatus" class="hint"></div>
+</div>
+<div class="card">
+<h2>🧬 طبعي ونمط ظهوري</h2>
+<label>الظهور أمام الكاميرا:</label>
+<select id="personaCamera"><option value="أحب تصوير نفسي والظهور أمام الكاميرا">أحب تصوير نفسي والظهور</option><option value="لا أحب تصوير نفسي (محتوى بدون وجه)">لا أحب تصوير نفسي</option><option value="أحياناً حسب الموضوع">أحياناً</option></select>
+<label>التعليق بالصوت:</label>
+<select id="personaVoice"><option value="أحب التعليق الصوتي">أحب التعليق الصوتي</option><option value="لا أحب صوتي وأفضل الكتابة والتصاميم">لا أحب صوتي</option><option value="أحياناً">أحياناً</option></select>
+<label>أسلوب الكتابة:</label>
+<select id="personaTone"><option value="بسيط وحواري">بسيط وحواري</option><option value="رسمي وتحليلي">رسمي وتحليلي</option><option value="ساخر وخفيف">ساخر وخفيف</option><option value="مباشر وسريع">مباشر وسريع</option></select>
+<label>كثرة النشر:</label>
+<select id="personaFreq"><option value="منشور أو اثنان يومياً">منشور أو اثنان يومياً</option><option value="3 إلى 5 يومياً">3 إلى 5 يومياً</option><option value="أسبوعياً فقط">أسبوعياً</option><option value="حسب المناسبات">حسب المناسبات</option></select>
+<button class="w100 b-ok" onclick="savePersona()">💾 حفظ طبعي</button>
+<div id="personaStatus" class="hint"></div>
+</div>
+<div class="card">
+<h2>🔗 بيانات حسابي</h2>
+<select id="accPlatform"><option value="X (تويتر)">X (تويتر)</option><option value="فيسبوك">فيسبوك</option></select>
+<input id="accName" placeholder="اسم الحساب">
+<input id="accHandle" placeholder="@username أو الرابط">
+<input id="accNiche" placeholder="مجال الحساب">
+<div class="row" style="margin-bottom:8px"><input id="accFollowers" placeholder="المتابعون" style="flex:1"><input id="accFollowing" placeholder="تتابع" style="flex:1"></div>
+<textarea id="accBio" placeholder="البايو الحالي..."></textarea>
+<select id="accHasPhoto"><option value="نعم لدي صورة شخصية">صورة شخصية؟ نعم</option><option value="لا أستخدم صورة شخصية">لا</option><option value="لدي شعار">شعار</option></select>
+<select id="accHasCover"><option value="نعم لدي غلاف مميز">غلاف مميز؟ نعم</option><option value="لا يوجد غلاف">لا</option></select>
+<button class="w100" onclick="addAccount()">➕ حفظ الحساب</button>
+<div id="accountsList"></div>
+</div>
+<div class="card">
+<h2>🚀 مدير حسابي الكامل</h2>
+<button class="b-ok w100" onclick="fullAccountManager(this)">🧠 توليد تقرير المدير</button>
+<div id="fullManagerResult" class="result" style="display:none"></div>
+<button id="copyManagerBtn" class="w100 b-acc" style="display:none;margin-top:6px" onclick="copyText('fullManagerResult')">📋 نسخ الخطة</button>
+</div>
+</div>
+
+<!-- 7 الإعدادات -->
+<div id="tab-settings" class="tab-content">
+<div class="card">
+<h2>⚙️ الإعدادات</h2>
+<input id="apiKeyInput" type="password" placeholder="AIza...">
+<button class="w100" onclick="saveKey()">حفظ المفتاح</button>
+<button class="b-acc w100" onclick="testConnection(this)">🧪 اختبار الاتصال</button>
+<div id="keyStatus" class="hint"></div>
+<div id="testResult"></div>
+</div>
+<div class="card"><h2>🧹 الصيانة</h2><button class="b-sec w100" onclick="clearCache()">مسح كاش الأخبار</button></div>
+</div>
 
 </div>
 
 <div class="nav">
-  <button id="nav-news" class="active" onclick="switchTab('news')">الأخبار</button>
-  <button id="nav-trends" onclick="switchTab('trends')">الترندات</button>
-  <button id="nav-verify" onclick="switchTab('verify')">تحقق</button>
-  <button id="nav-content" onclick="switchTab('content')">المحتوى</button>
-  <button id="nav-analytics" onclick="switchTab('analytics')">تحليلات</button>
-  <button id="nav-accounts" onclick="switchTab('accounts')">حسابي</button>
-  <button id="nav-settings" onclick="switchTab('settings')">إعدادات</button>
+<button id="nav-news" class="active" onclick="switchTab('news')">الأخبار</button>
+<button id="nav-trends" onclick="switchTab('trends')">الترندات</button>
+<button id="nav-verify" onclick="switchTab('verify')">المساعد</button>
+<button id="nav-content" onclick="switchTab('content')">المحتوى</button>
+<button id="nav-analytics" onclick="switchTab('analytics')">تحليلات</button>
+<button id="nav-accounts" onclick="switchTab('accounts')">حسابي</button>
+<button id="nav-settings" onclick="switchTab('settings')">إعدادات</button>
 </div>
 
 <script>
-  const STABLE_MODELS = ["gemini-3-flash-preview","gemini-3.5-flash-lite","gemini-3.6-flash","gemini-3.7-flash"];
-  const AI_TIMEOUT_MS = 60000;
-  const DEFAULT_INTERESTS = ["سياسة","اقتصاد","تقنية","ذكاء اصطناعي","رياضة","مجتمع","صحة","تعليم","ريادة أعمال","ثقافة وفن"];
-  const FEEDS = {
-    top: "https://news.google.com/rss?hl=ar&gl=SA&ceid=SA:ar",
-    world: "https://news.google.com/rss/headlines/section/topic/WORLD?hl=ar&gl=SA&ceid=SA:ar",
-    business: "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ar&gl=SA&ceid=SA:ar",
-    tech: "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=ar&gl=SA&ceid=SA:ar"
-  };
-  const CATEGORY_LABELS = { top:"أهم الأخبار", world:"العالم", business:"الاقتصاد", tech:"التقنية", account:"أخبار حسابك" };
-  const STOPWORDS = new Set([
-    "في","من","على","عن","إلى","الى","الذي","التي","الذين","مع","هذا","هذه","ذلك","تلك",
-    "بعد","قبل","خلال","حول","بين","أمام","ضد","عند","حتى","أو","ثم","لكن","كما","قد","لم",
-    "لن","لا","ما","إن","ان","أن","كان","كانت","يكون","تكون","هو","هي","هم","نحن","أنا",
-    "خبر","عاجل","اليوم","أمس","غدا","الآن","الان","صور","فيديو","تفاصيل","تعرف","أهم","اهم",
-    "جديد","جديدة","مصدر","مصادر","وفق","حسب","تقرير","بيان","أعلن","اعلن","قال","قالت",
-    "شهد","تشهد","يشهد","تسجيل","مباشر","عربي","عربية","عالمي","عالمية","دولي","دولية",
-    "هناك","هنا","بشأن","بسبب","أيضا","ايضا","فقط","جميع","كل","بعض","غير","مثل","دون",
-    "حساب","حسابات","صفحة","صفحتي","محتوى","منشور","منشورات","أخبار","اخبار","عام","مختلط",
-    "هل","ماذا","لماذا","كيف","أين","متى","نعم","كلا","شيء","كيت","وكيت"
-  ]);
-
-  const state = {
-    currentCategory:"top", newsByCategory:{}, trends:[], allTitles:[],
-    interests:[], allInterests:[...DEFAULT_INTERESTS], accounts:[], persona:{},
-    engagement:"", drafts:[], analytics:[], draftFilter:"all", contentSub:"ideas",
-    lastVerifiedText:""
-  };
-
-  function switchTab(name) {
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-    const tab = document.getElementById('tab-' + name);
-    if (tab) tab.classList.add('active');
-    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
-    const navBtn = document.getElementById('nav-' + name);
-    if (navBtn) navBtn.classList.add('active');
-    if (name==='news' && !state.newsByCategory[state.currentCategory]) loadNews(false);
-    if (name==='trends' && state.trends.length===0) loadTrends(false);
-    if (name==='accounts') renderAccounts();
-    if (name==='content') { renderDrafts(); checkDraftReminders(); }
-    if (name==='analytics') renderAnalytics();
-  }
-
-  function switchContentSub(name, el) {
-    state.contentSub = name;
-    document.querySelectorAll('#contentSubTabs .chip').forEach(c => c.classList.remove('active'));
-    if (el) el.classList.add('active');
-    document.querySelectorAll('.sub-content').forEach(s => s.classList.remove('active'));
-    const sub = document.getElementById('sub-' + name);
-    if (sub) sub.classList.add('active');
-    if (name==='drafts') renderDrafts();
-  }
-
-  function loadInterests() {
-    try {
-      const saved = JSON.parse(localStorage.getItem("user_interests") || "[]");
-      state.interests = Array.isArray(saved) ? saved : [];
-      const custom = JSON.parse(localStorage.getItem("user_custom_interests") || "[]");
-      state.allInterests = [...new Set([...DEFAULT_INTERESTS, ...custom])];
-    } catch { state.interests = []; }
-    renderInterestChips();
-  }
-  function renderInterestChips() {
-    document.getElementById('interestChips').innerHTML = state.allInterests.map(item => `
-      <span class="chip ${state.interests.includes(item) ? 'active' : ''}" onclick="toggleInterest('${item.replace(/'/g,"\\'")}', this)">${escapeHtml(item)}</span>
-    `).join("");
-  }
-  function toggleInterest(item, el) {
-    if (state.interests.includes(item)) { state.interests = state.interests.filter(x => x!==item); el.classList.remove('active'); }
-    else { state.interests.push(item); el.classList.add('active'); }
-  }
-  function addCustomInterest() {
-    const inp = document.getElementById('customInterestInput');
-    const val = inp.value.trim(); if (!val) return;
-    if (!state.allInterests.includes(val)) {
-      state.allInterests.push(val);
-      const custom = [...new Set(state.allInterests.filter(x => !DEFAULT_INTERESTS.includes(x)))];
-      localStorage.setItem("user_custom_interests", JSON.stringify(custom));
-    }
-    if (!state.interests.includes(val)) state.interests.push(val);
-    inp.value = ""; renderInterestChips();
-    document.getElementById('interestStatus').innerText = "اضغط «حفظ الاهتمامات».";
-  }
-  function saveInterests() {
-    localStorage.setItem("user_interests", JSON.stringify(state.interests));
-    document.getElementById('interestStatus').innerText = state.interests.length ? `✅ تم حفظ ${state.interests.length} اهتمامات` : "⚠️ لم تختر شيئاً";
-    clearAccountNewsCache();
-    if (state.newsByCategory[state.currentCategory]) renderNews(state.newsByCategory[state.currentCategory]);
-  }
-  function clearAccountNewsCache() {
-    Object.keys(localStorage).forEach(k => { if (k.includes('account')) localStorage.removeItem(k); });
-    delete state.newsByCategory.account;
-  }
-
-  function loadPersona() {
-    try { state.persona = JSON.parse(localStorage.getItem("user_persona") || "{}") || {}; } catch { state.persona = {}; }
-    if (state.persona.camera) document.getElementById('personaCamera').value = state.persona.camera;
-    if (state.persona.voice) document.getElementById('personaVoice').value = state.persona.voice;
-    if (state.persona.tone) document.getElementById('personaTone').value = state.persona.tone;
-    if (state.persona.freq) document.getElementById('personaFreq').value = state.persona.freq;
-    state.engagement = localStorage.getItem("user_engagement") || "";
-    if (state.engagement) document.getElementById('engagementInput').value = state.engagement;
-  }
-  function savePersona() {
-    state.persona = {
-      camera: document.getElementById('personaCamera').value,
-      voice: document.getElementById('personaVoice').value,
-      tone: document.getElementById('personaTone').value,
-      freq: document.getElementById('personaFreq').value
-    };
-    localStorage.setItem("user_persona", JSON.stringify(state.persona));
-    document.getElementById('personaStatus').innerText = "✅ تم حفظ طبعك";
-  }
-  function saveEngagement() {
-    const val = document.getElementById('engagementInput').value.trim();
-    state.engagement = val; localStorage.setItem("user_engagement", val);
-    document.getElementById('engagementStatus').innerText = val ? "✅ تم الحفظ" : "⚠️ فارغ";
-    clearAccountNewsCache();
-  }
-
-  function loadAccounts() {
-    try { state.accounts = JSON.parse(localStorage.getItem("user_accounts") || "[]") || []; } catch { state.accounts = []; }
-  }
-  function addAccount() {
-    const platform = document.getElementById('accPlatform').value;
-    const name = document.getElementById('accName').value.trim();
-    const handle = document.getElementById('accHandle').value.trim();
-    const niche = document.getElementById('accNiche').value.trim();
-    const followers = document.getElementById('accFollowers').value.trim();
-    const following = document.getElementById('accFollowing').value.trim();
-    const bio = document.getElementById('accBio').value.trim();
-    const hasPhoto = document.getElementById('accHasPhoto').value;
-    const hasCover = document.getElementById('accHasCover').value;
-    if (!name || !handle) return alert("أدخل الاسم والمعرّف");
-    state.accounts.push({ id:Date.now(), platform, name, handle, niche, followers, following, bio, hasPhoto, hasCover });
-    localStorage.setItem("user_accounts", JSON.stringify(state.accounts));
-    ["accName","accHandle","accNiche","accFollowers","accFollowing","accBio"].forEach(id => document.getElementById(id).value = "");
-    clearAccountNewsCache(); renderAccounts();
-  }
-  function deleteAccount(id) {
-    state.accounts = state.accounts.filter(a => a.id!==id);
-    localStorage.setItem("user_accounts", JSON.stringify(state.accounts));
-    clearAccountNewsCache(); renderAccounts();
-  }
-  function renderAccounts() {
-    const box = document.getElementById('accountsList');
-    if (!state.accounts.length) { box.innerHTML = `<div class="hint">لم تضف حسابات.</div>`; return; }
-    box.innerHTML = state.accounts.map(acc => {
-      const isUrl = /^https?:\/\//i.test(acc.handle);
-      const url = isUrl ? acc.handle : (acc.platform.includes("X") ? `https://x.com/${acc.handle.replace(/^@/,'')}` : `https://facebook.com/${acc.handle.replace(/^@/,'')}`);
-      return `<div class="account-item">
-        <div class="account-head"><div><div class="account-name">${escapeHtml(acc.name)}</div><span class="badge badge-platform">${escapeHtml(acc.platform)}</span></div><button class="btn-danger btn-sm" onclick="deleteAccount(${acc.id})">حذف</button></div>
-        <div class="account-meta">${escapeHtml(acc.handle)}${acc.niche?` • ${escapeHtml(acc.niche)}`:""}${acc.followers?` • ${escapeHtml(acc.followers)} متابع`:""}</div>
-        <div class="row"><a href="${escapeHtml(url)}" target="_blank" class="btn-sm" style="color:#93c5fd;border:1px solid #3b82f6;text-decoration:none;">🔗 فتح</a><button class="btn-accent btn-sm" onclick="prefillSuggestForAccount(${acc.id})">💡 اقترح محتوى</button></div>
-      </div>`;
-    }).join("");
-  }
-  function prefillSuggestForAccount(id) {
-    const acc = state.accounts.find(a => a.id===id); if (!acc) return;
-    document.getElementById('topicInput').value = `محتوى لحساب ${acc.name} في مجال ${acc.niche||"العام"}`;
-    switchTab('content'); switchContentSub('ideas', document.querySelectorAll('#contentSubTabs .chip')[0]);
-  }
-
-  function getKey() { return localStorage.getItem('gemini_key') || ''; }
-  function saveKey() {
-    localStorage.setItem('gemini_key', document.getElementById('apiKeyInput').value.trim());
-    document.getElementById('keyStatus').innerText = "✅ تم حفظ المفتاح";
-  }
-  function initSettings() {
-    const k = getKey();
-    if (k) { document.getElementById('apiKeyInput').value = k; document.getElementById('keyStatus').innerText = "✅ المفتاح محفوظ"; }
-  }
-  function clearCache() {
-    Object.keys(localStorage).forEach(k => { if (k.startsWith('news_cache_')) localStorage.removeItem(k); });
-    state.newsByCategory = {}; state.trends = []; state.allTitles = [];
-    alert("✅ تم مسح الكاش");
-  }
-  function escapeHtml(s) {
-    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-  }
-  function formatMarkdown(t) {
-    let s = escapeHtml(t);
-    s = s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
-    s = s.replace(/^#{1,3}\s*(.+)$/gm,"<strong>$1</strong>");
-    s = s.replace(/^\s*[-*•]\s+/gm,"• ");
-    s = s.replace(/\*\*/g,"").replace(/\n/g,"<br>");
-    return s;
-  }
-  function setFormattedResult(id, text) {
-    const el = document.getElementById(id);
-    el.style.display = 'block'; el.innerHTML = formatMarkdown(text);
-  }
-  function copyText(id) {
-    const el = document.getElementById(id);
-    navigator.clipboard.writeText(el.innerText || el.textContent)
-      .then(() => alert("✅ تم النسخ")).catch(() => alert("حدد النص وانسخه يدوياً"));
-  }
-
-  async function fetchWithTimeout(url, options={}, ms=20000) {
-    const ctrl = new AbortController();
-    const tm = setTimeout(() => ctrl.abort(), ms);
-    try { return await fetch(url, { ...options, signal: ctrl.signal }); }
-    finally { clearTimeout(tm); }
-  }
-
-  async function tryModelOnce(model, key, prompt, maxTokens=2048) {
-    const body = { contents:[{ role:"user", parts:[{ text:prompt }] }], generationConfig:{ maxOutputTokens:maxTokens } };
-    if (model.includes("3.")) body.generationConfig.thinking_level = "MINIMAL";
-    const res = await fetchWithTimeout(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
-      { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) }, AI_TIMEOUT_MS
-    );
-    let data = {}; try { data = await res.json(); } catch {}
-    if (!res.ok) {
-      const msg = data.error?.message || `HTTP ${res.status}`;
-      const err = new Error(msg);
-      err.isHighDemand = res.status===503 || res.status===429 || /high demand|overloaded|try again later/i.test(msg);
-      throw err;
-    }
-    if (data.promptFeedback?.blockReason) throw new Error("تم حظر المحتوى ("+data.promptFeedback.blockReason+")");
-    const cand = data.candidates?.[0];
-    if (cand?.finishReason==="SAFETY") throw new Error("المحتوى حساس ورفض النموذج تحليله.");
-    const parts = cand?.content?.parts || [];
-    const text = parts.filter(p => !p.thought).map(p => p.text||"").join("").trim();
-    if (text) return text;
-    throw new Error("لم يُرجع النموذج نصاً.");
-  }
-
-  async function callGemini(prompt, onStatus, maxTokens=2048) {
-    const key = getKey();
-    if (!key) { alert("أدخل مفتاح Gemini في الإعدادات أولاً"); switchTab('settings'); return null; }
-    const start = Date.now(); let currentModel = STABLE_MODELS[0]; const errors = [];
-    const timer = setInterval(() => {
-      const sec = Math.floor((Date.now()-start)/1000);
-      if (onStatus) onStatus(`جاري التحليل عبر ${currentModel}... (${sec} ثانية)`);
-    }, 1000);
-    try {
-      for (let i=0; i<STABLE_MODELS.length; i++) {
-        const model = STABLE_MODELS[i]; currentModel = model;
-        try {
-          if (onStatus) onStatus(`جاري الاتصال بـ ${model}...`);
-          return await tryModelOnce(model, key, prompt, maxTokens);
-        } catch (e) {
-          const shortMsg = e.name==="AbortError" ? "انتهت المهلة" : (e.isHighDemand ? "ضغط مؤقت" : e.message);
-          errors.push(`${model}: ${shortMsg}`);
-          if (e.isHighDemand && i<STABLE_MODELS.length-1) await new Promise(r => setTimeout(r, 800));
-        }
-      }
-      throw new Error("تعذر الحصول على رد.\n" + errors.slice(0,3).join("\n"));
-    } finally { clearInterval(timer); }
-  }
-
-  async function testConnection(btn) {
-    const key = getKey(); const box = document.getElementById('testResult');
-    if (!key) { box.innerHTML = `<div class="error-box">⚠️ أدخل المفتاح أولاً.</div>`; return; }
-    if (btn) { btn.disabled = true; btn.innerText = "جاري الاختبار..."; }
-    box.innerHTML = `<div class="spinner-text">جاري الاتصال...</div>`;
-    try {
-      const r = await callGemini("اكتب كلمة واحدة فقط: جاهز", st => box.innerHTML=`<div class="spinner-text">${escapeHtml(st)}</div>`, 50);
-      box.innerHTML = `<div class="ok-box">✅ الاتصال ناجح! الرد: ${escapeHtml(r||"")}</div>`;
-    } catch(e) { box.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`; }
-    finally { if (btn) { btn.disabled = false; btn.innerText = "🧪 اختبار الاتصال"; } }
-  }
-
-  /* ====== RSS والأخبار ====== */
-  function parseRssXml(xmlText, category, matchedLabel="") {
-    const doc = new DOMParser().parseFromString(xmlText, "text/xml");
-    return Array.from(doc.querySelectorAll("item")).map(item => {
-      const rawTitle = item.querySelector("title")?.textContent?.trim() || "";
-      const sourceEl = item.querySelector("source")?.textContent?.trim() || "";
-      const link = item.querySelector("link")?.textContent?.trim() || "";
-      const pubDate = item.querySelector("pubDate")?.textContent?.trim() || "";
-      let title = rawTitle, source = sourceEl || "Google News";
-      const parts = rawTitle.split(" - ");
-      if (parts.length >= 2) {
-        const maybe = parts[parts.length-1].trim();
-        title = parts.slice(0,-1).join(" - ").trim();
-        if (maybe && maybe.length < 40) source = maybe;
-      }
-      return { title, source, link, pubDate, category, matchedLabel };
-    }).filter(x => x.title.length > 5);
-  }
-
-  async function fetchRssUrlWithProxies(rssUrl, category, matchedLabel="") {
-    const encoded = encodeURIComponent(rssUrl);
-    const proxies = [
-      { type:'json', url:`https://api.rss2json.com/v1/api.json?rss_url=${encoded}` },
-      { type:'xml', url:`https://api.allorigins.win/raw?url=${encoded}` },
-      { type:'xml', url:`https://corsproxy.io/?url=${encoded}` }
-    ];
-    let lastErr = "";
-    for (const p of proxies) {
-      try {
-        const res = await fetchWithTimeout(p.url, {}, 15000);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        if (p.type==='xml') {
-          const text = await res.text();
-          if (!text.includes("<item")) throw new Error("استجابة غير صالحة");
-          const items = parseRssXml(text, category, matchedLabel);
-          if (items.length) return items;
-        } else {
-          const data = await res.json();
-          if (data.status==='ok' && Array.isArray(data.items)) {
-            const items = data.items.map(it => {
-              const rawTitle = (it.title||"").trim();
-              let title = rawTitle, source = it.author || "Google News";
-              const parts = rawTitle.split(" - ");
-              if (parts.length >= 2) {
-                const maybe = parts[parts.length-1].trim();
-                title = parts.slice(0,-1).join(" - ").trim();
-                if (maybe && maybe.length < 40) source = maybe;
-              }
-              return { title, source, link:it.link||"", pubDate:it.pubDate||"", category, matchedLabel };
-            }).filter(x => x.title.length > 5);
-            if (items.length) return items;
-          }
-        }
-        throw new Error("لم تُرجع أخبار");
-      } catch(e) { lastErr = e.message; }
-    }
-    throw new Error("تعذر جلب الأخبار ("+lastErr+")");
-  }
-
-  async function fetchRssFeed(category) {
-    const cacheKey = `news_cache_v11_${category}`;
-    const cached = localStorage.getItem(cacheKey);
-    if (cached) {
-      try {
-        const c = JSON.parse(cached);
-        if (c?.timestamp && (Date.now()-c.timestamp < 10*60*1000) && c.items?.length) return c.items;
-      } catch {}
-    }
-    const items = await fetchRssUrlWithProxies(FEEDS[category], category);
-    localStorage.setItem(cacheKey, JSON.stringify({ timestamp:Date.now(), items }));
-    return items;
-  }
-
-  function extractAccountKeywords() {
-    const kw = [];
-    const add = k => { const c=(k||"").trim(); if (c.length>=2 && !kw.includes(c)) kw.push(c); };
-    state.accounts.forEach(a => {
-      if (a.niche) { a.niche.split(/[،,\/|]/).map(s=>s.trim()).filter(Boolean).forEach(add); add(a.niche); }
-    });
-    state.interests.forEach(add);
-    const generic = new Set(["عام","عامة","مختلط","متنوع","كل شيء","حسابي","صفحتي"]);
-    return kw.filter(k => !generic.has(k)).slice(0,6);
-  }
-
-  async function fetchAccountRssFeed() {
-    const cacheKey = "news_cache_v11_account";
-    const cached = localStorage.getItem(cacheKey);
-    if (cached) {
-      try {
-        const c = JSON.parse(cached);
-        if (c?.timestamp && (Date.now()-c.timestamp < 5*60*1000) && c.items?.length) return c.items;
-      } catch {}
-    }
-    const kws = extractAccountKeywords();
-    if (!kws.length) {
-      const fb = await fetchRssUrlWithProxies(FEEDS.top, 'account', 'أهم الأخبار');
-      const items = fb.slice(0,15);
-      localStorage.setItem(cacheKey, JSON.stringify({ timestamp:Date.now(), items }));
-      return items;
-    }
-    const queries = kws.slice(0,3);
-    const results = await Promise.all(queries.map(q => {
-      const url = `https://news.google.com/rss/search?q=${encodeURIComponent(q+" when:3d")}&hl=ar&gl=SA&ceid=SA:ar`;
-      return fetchRssUrlWithProxies(url, 'account', q).catch(() => []);
-    }));
-    const merged = [], seen = new Set();
-    results.forEach((items, idx) => {
-      const label = queries[idx];
-      items.forEach(it => {
-        const key = it.title.slice(0,60);
-        if (!seen.has(key)) { seen.add(key); merged.push({ ...it, matchedLabel:label }); }
-      });
-    });
-    const sorted = merged.sort((a,b) => (new Date(b.pubDate).getTime()||0)-(new Date(a.pubDate).getTime()||0)).slice(0,24);
-    localStorage.setItem(cacheKey, JSON.stringify({ timestamp:Date.now(), items:sorted }));
-    return sorted;
-  }
-
-  function timeAgo(d) {
-    if (!d) return ""; const dt = new Date(d); if (isNaN(dt.getTime())) return "";
-    const mins = Math.floor((Date.now()-dt.getTime())/60000);
-    if (mins<1) return "الآن"; if (mins<60) return `قبل ${mins} دقيقة`;
-    const h = Math.floor(mins/60); if (h<24) return `قبل ${h} ساعة`;
-    return `قبل ${Math.floor(h/24)} يوم`;
-  }
-  function matchesInterests(title) {
-    if (!state.interests.length) return false;
-    const t = title.toLowerCase().replace(/[إأآا]/g,"ا");
-    return state.interests.some(i => t.includes(i.toLowerCase().replace(/[إأآا]/g,"ا")));
-  }
-  function selectNewsCategory(cat, el) {
-    state.currentCategory = cat;
-    document.querySelectorAll('#newsCategoryChips .chip').forEach(c => c.classList.remove('active'));
-    if (el) el.classList.add('active');
-    if (state.newsByCategory[cat]) renderNews(state.newsByCategory[cat]); else loadNews(false);
-  }
-  async function loadNews(force) {
-    const cat = state.currentCategory;
-    const listEl = document.getElementById('newsList');
-    listEl.innerHTML = `<div class="spinner-text">جاري جلب أخبار «${CATEGORY_LABELS[cat]}»...</div>`;
-    if (force) {
-      localStorage.removeItem(cat==='account' ? 'news_cache_v11_account' : `news_cache_v11_${cat}`);
-      delete state.newsByCategory[cat];
-    }
-    try {
-      const items = (cat==='account') ? await fetchAccountRssFeed() : await fetchRssFeed(cat);
-      state.newsByCategory[cat] = items.slice(0,24);
-      state.allTitles = [...new Set([...state.allTitles, ...items.map(i=>i.title)])];
-      renderNews(state.newsByCategory[cat]);
-    } catch(e) { listEl.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`; }
-  }
-  function renderNews(items) {
-    const listEl = document.getElementById('newsList');
-    if (!items?.length) { listEl.innerHTML = `<div class="spinner-text">لا توجد أخبار.</div>`; return; }
-    const isAcc = state.currentCategory==='account';
-    const sorted = [...items].sort((a,b) => (matchesInterests(b.title)?1:0)-(matchesInterests(a.title)?1:0));
-    listEl.innerHTML = sorted.map((item, idx) => {
-      const matched = matchesInterests(item.title);
-      const accBadge = isAcc && item.matchedLabel ? `<span class="badge badge-account-news">👤 ${escapeHtml(item.matchedLabel)}</span>` : "";
-      return `<div class="news-item">
-        <div class="news-title">${escapeHtml(item.title)}</div>
-        <div class="news-meta">
-          <span class="badge">${escapeHtml(item.source)}</span>${accBadge}
-          ${matched && !isAcc ? `<span class="badge badge-match">🎯 مطابق لاهتماماتك</span>`:""}
-          <span>${escapeHtml(timeAgo(item.pubDate))}</span>
-        </div>
-        <div class="news-actions">
-          ${item.link?`<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener">🔗 قراءة</a>`:""}
-          <button class="btn-accent btn-sm" onclick="sendToSuggestByIndex(${idx})">💡 اقترح فكرة</button>
-          <button class="btn-secondary btn-sm" onclick="sendToVerifyByIndex(${idx})">🔍 تحقق</button>
-        </div>
-      </div>`;
-    }).join("");
-  }
-  function sendToSuggestByIndex(idx) {
-    const it = state.newsByCategory[state.currentCategory]?.[idx]; if (!it) return;
-    document.getElementById('topicInput').value = it.title;
-    switchTab('content'); switchContentSub('ideas', document.querySelectorAll('#contentSubTabs .chip')[0]);
-  }
-  function sendToVerifyByIndex(idx) {
-    const it = state.newsByCategory[state.currentCategory]?.[idx]; if (!it) return;
-    document.getElementById('newsInput').value = `${it.title}\n(المصدر: ${it.source})`;
-    switchTab('verify');
-  }
-
-  async function dailyBriefing(btn) {
-    const items = state.newsByCategory[state.currentCategory];
-    if (!items?.length) return alert("اجلب الأخبار أولاً");
-    const out = document.getElementById('briefingResult'), copyBtn = document.getElementById('copyBriefingBtn');
-    if (btn) { btn.disabled = true; btn.innerText = "جاري التلخيص..."; }
-    setFormattedResult('briefingResult', "جاري الاتصال بالذكاء الاصطناعي...");
-    copyBtn.style.display = 'none';
-    const headlines = items.slice(0,6).map((it,i) => `${i+1}. ${it.title} (${it.source})`).join("\n");
-    const prompt = `لخص هذه العناوين باختصار بالعربية:\n${headlines}\nالمطلوب: أهم 4 عناوين مع المصدر، تصنيف كل عنوان بكلمة، جملة عن الأبرز. بدون رموز Markdown.`;
-    try {
-      const r = await callGemini(prompt, st => setFormattedResult('briefingResult', st), 800);
-      if (r) { setFormattedResult('briefingResult', r); copyBtn.style.display = 'block'; }
-    } catch(e) { out.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`; }
-    finally { if (btn) { btn.disabled = false; btn.innerText = "📝 تلخيص مخصص"; } }
-  }
-
-  /* ====== الترندات ====== */
-  function normalizeArabic(w) {
-    return w.replace(/[\u064B-\u065F\u0670]/g,"").replace(/[إأآا]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").toLowerCase();
-  }
-  function extractTrends(titles) {
-    const counts = new Map(), disp = new Map(), samples = new Map();
-    titles.forEach(t => {
-      const clean = t.replace(/[،,.:؛;!؟?"'()\[\]{}«»\-–—|]/g," ").replace(/\s+/g," ").trim();
-      const fw = clean.split(" ").filter(w=>w.length>1).map(w=>({raw:w,norm:normalizeArabic(w)})).filter(w=>!STOPWORDS.has(w.norm)&&w.norm.length>=2);
-      for (let i=0;i<fw.length-1;i++) {
-        const a=fw[i], b=fw[i+1]; if (a.norm.length<3&&b.norm.length<3) continue;
-        const key=`${a.norm} ${b.norm}`;
-        counts.set(key,(counts.get(key)||0)+1);
-        if (!disp.has(key)) disp.set(key,`${a.raw} ${b.raw}`);
-        if (!samples.has(key)) samples.set(key,[]);
-        if (samples.get(key).length<2) samples.get(key).push(t);
-      }
-      fw.forEach(w => {
-        if (w.norm.length<3) return;
-        const key=w.norm; counts.set(key,(counts.get(key)||0)+1);
-        if (!disp.has(key)) disp.set(key,w.raw);
-        if (!samples.has(key)) samples.set(key,[]);
-        if (samples.get(key).length<2) samples.get(key).push(t);
-      });
-    });
-    const res=[], seen=new Set();
-    Array.from(counts.entries()).filter(([k,c])=>c>=2&&k.length>=3)
-      .sort((a,b)=>(b[1]*(b[0].includes(" ")?1.5:1))-(a[1]*(a[0].includes(" ")?1.5:1)))
-      .forEach(([key,count]) => {
-        if (!key.includes(" ")) { for (const ex of seen) if (ex.includes(" ")&&ex.includes(key)) return; }
-        if (seen.has(key)) return; seen.add(key);
-        res.push({ word:disp.get(key)||key, count, samples:samples.get(key)||[] });
-      });
-    return res.slice(0,10);
-  }
-  async function loadTrends(force) {
-    const el = document.getElementById('trendsList');
-    el.innerHTML = `<div class="spinner-text">جاري تحليل الترندات...</div>`;
-    if (force) Object.keys(FEEDS).forEach(c => localStorage.removeItem(`news_cache_v11_${c}`));
-    const cats = Object.keys(FEEDS);
-    const settled = await Promise.allSettled(cats.map(c => fetchRssFeed(c)));
-    const titles = [];
-    settled.forEach((r,i) => {
-      if (r.status==='fulfilled' && r.value?.length) {
-        state.newsByCategory[cats[i]] = r.value.slice(0,20);
-        r.value.forEach(it => titles.push(it.title));
-      }
-    });
-    if (!titles.length) { el.innerHTML = `<div class="error-box">❌ تعذر جلب الأخبار.</div>`; return; }
-    state.allTitles = [...new Set(titles)];
-    state.trends = extractTrends(state.allTitles);
-    el.innerHTML = `<div class="hint">تم تحليل ${state.allTitles.length} عنواناً.</div>` +
-      state.trends.map((t,i)=>`<div class="trend-item"><div class="trend-info"><div class="trend-word">${i+1}. ${escapeHtml(t.word)} <span class="badge badge-trend">${t.count} تكرار</span></div><div class="trend-samples">${t.samples.map(s=>"• "+escapeHtml(s)).join("<br>")}</div></div><button class="btn-accent btn-sm" onclick="useTrend(${i})">💡 اقترح</button></div>`).join("");
-  }
-  function useTrend(idx) {
-    const t = state.trends[idx]; if (!t) return;
-    document.getElementById('topicInput').value = `الترند: ${t.word}`;
-    switchTab('content'); switchContentSub('ideas', document.querySelectorAll('#contentSubTabs .chip')[0]);
-  }
-
-  /* ====== التحقق وإكمال المشهد (النسخة المطورة) ====== */
-  function normalizeSharedInput(raw) {
-    let s = (raw || "").trim();
-    s = s.replace(/^\/+(?=https?:)/i, "");
-    return s;
-  }
-
-  function isBareUrlOnly(s) {
-    const str = s.trim();
-    if (!/^(https?:\/\/|www\.)\S+$/i.test(str)) return false;
-    return !/\s/.test(str);
-  }
-
-  function extractKeywordsForNewsSearch(text) {
-    const clean = text.replace(/https?:\/\/\S+/g, " ")
-      .replace(/[،,.:؛;!؟?"'()\[\]{}«»\-–—|#@]/g," ")
-      .replace(/\s+/g," ").trim();
-    const words = clean.split(" ").filter(w => w.length > 2);
-    const scored = [];
-    const freq = {};
-    words.forEach(w => {
-      const norm = normalizeArabic(w);
-      if (STOPWORDS.has(norm) || norm.length < 3) return;
-      if (/^\d+$/.test(w)) return;
-      freq[norm] = (freq[norm] || 0) + 1;
-      if (!scored.some(x => x.norm === norm)) scored.push({ raw:w, norm });
-    });
-    scored.sort((a,b) => (freq[b.norm]-freq[a.norm]) || (b.raw.length-a.raw.length));
-    return scored.slice(0, 4).map(x => x.raw);
-  }
-
-  async function fetchRelatedNewsForClaim(claimText) {
-    const kws = extractKeywordsForNewsSearch(claimText);
-    if (!kws.length) return { keywords:[], items:[] };
-
-    const queries = [
-      kws.slice(0,3).join(" "),
-      kws.slice(0,2).join(" ")
-    ].filter((q,i,arr) => q && arr.indexOf(q)===i);
-
-    const promises = queries.map(q => {
-      const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(q + " when:7d")}&hl=ar&gl=SA&ceid=SA:ar`;
-      return fetchRssUrlWithProxies(rssUrl, "verify_context", q).catch(() => []);
-    });
-
-    const results = await Promise.all(promises);
-    const merged = [], seen = new Set();
-    results.forEach(items => {
-      items.forEach(it => {
-        const key = it.title.slice(0,50);
-        if (!seen.has(key)) { seen.add(key); merged.push(it); }
-      });
-    });
-    return { keywords:kws, items: merged.slice(0, 8) };
-  }
-
-  async function verifyNews(btn, autoText) {
-    const raw = autoText !== undefined ? autoText : document.getElementById('newsInput').value;
-    const text = normalizeSharedInput(raw);
-
-    if (!text) return alert("الصق نص الخبر أو الادعاء أولاً");
-
-    const out = document.getElementById('verifyResult');
-    const copyBtn = document.getElementById('copyVerifyBtn');
-    const suggestBtn = document.getElementById('verifyToSuggestBtn');
-    const ctxInfo = document.getElementById('verifyContextInfo');
-
-    // حماية من الروابط المباشرة فقط (فيسبوك/إكس)
-    if (isBareUrlOnly(text)) {
-      ctxInfo.style.display = 'none';
-      out.style.display = 'block';
-      out.innerHTML = `<div class="warn-box">
-        ⚠️ <strong>هذا رابط فقط ولا يحتوي على نص المنشور.</strong><br>
-        منصات مثل فيسبوك وإكس تمنع أي تطبيق من فتح الروابط وقراءة محتواها تلقائياً لأسباب أمنية.<br><br>
-        ✅ <strong>الحل:</strong> افتح المنشور في فيسبوك/إكس، انسخ <u>نص المنشور</u> (أو استخدم خيار «نسخ النص»)، ثم الصقه هنا واضغط «تحليل شامل». وسيقوم التطبيق فوراً بالبحث عن الأخبار الحقيقية المرتبطة بالموضوع وإكمال المشهد من المصادر الأخرى.
-      </div>`;
-      copyBtn.style.display = 'none';
-      suggestBtn.style.display = 'none';
-      return;
-    }
-
-    state.lastVerifiedText = text;
-    if (btn) { btn.disabled = true; btn.innerText = "جاري البحث والتحليل..."; }
-    copyBtn.style.display = 'none';
-    suggestBtn.style.display = 'none';
-    out.style.display = 'block';
-    out.innerHTML = "1/2 جاري البحث عن أخبار حقيقية مرتبطة بالموضوع من مصادر أخرى...";
-
-    try {
-      const { keywords, items } = await fetchRelatedNewsForClaim(text);
-
-      let contextText = "";
-      if (items.length) {
-        contextText = items.map((it,i) =>
-          `${i+1}. ${it.title} — المصدر: ${it.source} (${timeAgo(it.pubDate)})`
-        ).join("\n");
-
-        ctxInfo.style.display = 'block';
-        ctxInfo.innerHTML = `📰 <strong>أخبار ومصادر تم جلبها للمقارنة وإكمال المشهد</strong> (كلمات البحث: ${escapeHtml(keywords.join("، "))}):<br>` +
-          items.slice(0,5).map(it => `• ${escapeHtml(it.title)} <span class="badge">${escapeHtml(it.source)}</span>`).join("<br>");
-      } else {
-        ctxInfo.style.display = 'block';
-        ctxInfo.innerHTML = `ℹ️ لم يتم العثور على أخبار حديثة مطابقة تماماً في Google News (الكلمات المستخرجة: ${escapeHtml(keywords.join("، ") || "لا توجد")}). سيتم الاعتماد على التحليل اللغوي والمنطقي للنص.`;
-      }
-
-      out.innerHTML = "2/2 جاري تحليل المنشور ومطابقته مع الأخبار وإكمال المشهد...";
-
-      const prompt = `
-أنت محرر تحقق من الأخبار والمعلومات، وخبير في "إكمال المشهد" للقارئ.
-المستخدم شاهد المنشور التالي على وسائل التواصل ويريد معرفة الحقيقة كاملة:
-
---- نص المنشور / الادعاء ---
-"${text}"
-
---- عناوين أخبار حديثة ذات صلة تم جلبها من Google News للمقارنة ---
-${contextText || "لا توجد عناوين مطابقة متاحة حالياً."}
-
-المطلوب منك الإجابة بالعربية وبنقاط واضحة، وبدون رموز Markdown، وبهذا الترتيب:
-
-1. خلاصة الادعاء: ماذا يقول المنشور باختصار؟
-2. التصنيف: اختر واحداً فقط (مؤكد بأدلة موثوقة / صحيح جزئياً / مضلل أو مجتزأ / غير مثبت / معلومات خاطئة / لا توجد أدلة كافية للحكم)
-3. ما هي الحقيقة وما حدث فعلاً: اشرح الحدث بموضوعية (مثلاً: نعم هناك قوة فعلت كذا وكيت وكيت... أو لم يحدث ذلك...).
-4. إكمال المشهد من مصادر أخرى: إذا وجدت في الأخبار المرفقة أعلاه تفاصيل إضافية أو زوايا أخرى أو تصريحات مكملة، فاذكرها بصيغة "ولكن هناك أخبار/تقارير تقول..." مع ذكر أسماء المصادر المذكورة في العناوين إن وجدت. إن لم توجد زاوية أخرى مختلفة في العناوين، فقل بوضوح إن المتاح حالياً لا يُظهر رواية مغايرة.
-5. أسباب التصنيف والملاحظات: هل حُذف سياق؟ هل هناك مبالغة؟ هل المصدر مجهول؟ وما الذي ينقص القارئ ليحكم؟
-6. نصيحة للتحقق: ما الذي يمكن للمستخدم فعله للتأكد أكثر؟
-`;
-
-      const result = await callGemini(prompt, st => { out.innerHTML = escapeHtml(st); }, 1800);
-      if (result) {
-        setFormattedResult('verifyResult', result);
-        copyBtn.style.display = 'inline-block';
-        suggestBtn.style.display = 'inline-block';
-      }
-    } catch(e) {
-      out.style.display = 'block';
-      out.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`;
-    } finally {
-      if (btn) { btn.disabled = false; btn.innerText = "تحليل شامل وإكمال المشهد"; }
-    }
-  }
-
-  function sendVerifiedToSuggest() {
-    if (!state.lastVerifiedText) return;
-    document.getElementById('topicInput').value = state.lastVerifiedText.slice(0, 160);
-    switchTab('content');
-    switchContentSub('ideas', document.querySelectorAll('#contentSubTabs .chip')[0]);
-  }
-
-  /* ====== أفكار المحتوى وتخصيص المنصات ====== */
-  async function suggestPosts(btn) {
-    const platform = document.getElementById('platformSelect').value;
-    const format = document.getElementById('formatSelect').value;
-    const topic = document.getElementById('topicInput').value.trim() || "أفضل موضوع مناسب لي الآن";
-    const out = document.getElementById('suggestResult');
-    const copyBtn = document.getElementById('copySuggestBtn');
-    const draftBtn = document.getElementById('saveSuggestDraftBtn');
-    if (btn) { btn.disabled = true; btn.innerText = "جاري توليد الأفكار..."; }
-    setFormattedResult('suggestResult', "جاري التفكير في أفكار تناسب طبعك...");
-    copyBtn.style.display = 'none'; draftBtn.style.display = 'none';
-
-    const p = state.persona || {};
-    const personaText = p.camera ? `طبع المستخدم: ${p.camera} | الصوت: ${p.voice||"غير محدد"} | الأسلوب: ${p.tone||"غير محدد"} | التكرار: ${p.freq||"غير محدد"}` : "";
-    const interestsText = state.interests.length ? "اهتمامات المستخدم: " + state.interests.join("، ") : "";
-    const accountsText = state.accounts.length ? "حسابات المستخدم: " + state.accounts.map(a=>`${a.platform} (${a.name} - ${a.niche||"عام"})`).join(" | ") : "";
-    const trendsText = state.trends.length ? "الترندات: " + state.trends.slice(0,5).map(t=>t.word).join("، ") : "";
-
-    const prompt = `
-أنت مدير محتوى إبداعي لمنصات التواصل الاجتماعي.
-المنصة: ${platform}
-نوع المحتوى: ${format}
-الموضوع: ${topic}
-${personaText}
-${interestsText}
-${accountsText}
-${trendsText}
-
-مهم جداً: التزم بطبع المستخدم. إذا كان لا يحب تصوير نفسه فلا تقترح عليه تصوير نفسه أبداً.
-
-اقترح 3 أفكار تنفيذية عملية:
-الفكرة 1: [عنوان]
-نوع التنفيذ: [...]
-ماذا تفعل بالضبط: [...]
-المرئي أو الصوت: [...]
-النص الجاهز: [...]
-الهاشتاقات: [3-5]
-أفضل وقت: [...]
-لماذا: [سطر]
-بدون رموز Markdown.
-`;
-    try {
-      const r = await callGemini(prompt, st => setFormattedResult('suggestResult', st), 1600);
-      if (r) {
-        setFormattedResult('suggestResult', r);
-        copyBtn.style.display = 'inline-block';
-        draftBtn.style.display = 'inline-block';
-      }
-    } catch(e) { out.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`; }
-    finally { if (btn) { btn.disabled = false; btn.innerText = "اقترح لي 3 أفكار تنفيذية"; } }
-  }
-
-  function saveSuggestAsDraft() {
-    const text = (document.getElementById('suggestResult').innerText || "").trim();
-    if (!text) return alert("لا توجد نتيجة");
-    const title = document.getElementById('topicInput').value.trim() || "أفكار محتوى مقترحة";
-    const platform = document.getElementById('platformSelect').value.includes("فيسبوك") ? "فيسبوك" : "X (تويتر)";
-    state.drafts.unshift({ id:Date.now(), title, platform, content:text, scheduleTime:"", status:"draft", createdAt:Date.now(), notified:false });
-    persistDrafts(); alert("✅ تم الحفظ في المسودات");
-  }
-
-  async function generateMultiPlatform(btn) {
-    const topic = document.getElementById('multiTopicInput').value.trim();
-    if (!topic) return alert("اكتب الفكرة أولاً");
-    const out = document.getElementById('multiResult');
-    const copyBtn = document.getElementById('copyMultiBtn');
-    const draftBtn = document.getElementById('saveMultiDraftBtn');
-    if (btn) { btn.disabled = true; btn.innerText = "جاري التخصيص..."; }
-    setFormattedResult('multiResult', "جاري توليد نسخة مخصصة لكل منصة...");
-    copyBtn.style.display = 'none'; draftBtn.style.display = 'none';
-
-    const p = state.persona || {};
-    const prompt = `
-أنت خبير تخصيص محتوى لكل منصة.
-الفكرة: ${topic}
-طبع المستخدم: ${p.camera||"غير محدد"} | ${p.voice||"غير محدد"} | ${p.tone||"غير محدد"}
-
-احترم طبع المستخدم (إن لم يحب الكاميرا اقترح تصميماً أو صوتاً على صورة أو لقطة أو إعادة نشر).
-ولّد نسخاً بالعربية بهذا التنسيق:
-
-=== X (تويتر) ===
-النص:
-الهاشتاقات:
-أفضل توقيت:
-
-=== فيسبوك ===
-النص:
-أفضل توقيت:
-
-=== إنستغرام / تيك توك ===
-فكرة المرئي:
-السكربت أو التعليق الصوتي:
-الهاشتاقات:
-
-=== يوتيوب ===
-عنوان الفيديو:
-سكربت مختصر:
-
-بدون رموز Markdown.
-`;
-    try {
-      const r = await callGemini(prompt, st => setFormattedResult('multiResult', st), 2200);
-      if (r) { setFormattedResult('multiResult', r); copyBtn.style.display='inline-block'; draftBtn.style.display='inline-block'; }
-    } catch(e) { out.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`; }
-    finally { if (btn) { btn.disabled = false; btn.innerText = "توليد نسخ لجميع المنصات"; } }
-  }
-
-  function saveMultiAsDraft() {
-    const text = (document.getElementById('multiResult').innerText || "").trim();
-    if (!text) return alert("لا توجد نتيجة");
-    const title = document.getElementById('multiTopicInput').value.trim().slice(0,60) || "منشور متعدد المنصات";
-    state.drafts.unshift({ id:Date.now(), title, platform:"كل المنصات", content:text, scheduleTime:"", status:"draft", createdAt:Date.now(), notified:false });
-    persistDrafts(); alert("✅ تم حفظ النسخ");
-  }
-
-  /* ====== المسودات والجدولة ====== */
-  function loadDrafts() {
-    try { state.drafts = JSON.parse(localStorage.getItem("user_drafts_v1") || "[]") || []; } catch { state.drafts=[]; }
-  }
-  function persistDrafts() {
-    localStorage.setItem("user_drafts_v1", JSON.stringify(state.drafts));
-    renderDrafts();
-  }
-  function saveManualDraft(shouldSchedule) {
-    const title = document.getElementById('draftTitle').value.trim();
-    const platform = document.getElementById('draftPlatform').value;
-    const content = document.getElementById('draftContent').value.trim();
-    const dt = document.getElementById('draftDateTime').value;
-    if (!content) return alert("اكتب نص المنشور");
-    if (shouldSchedule && !dt) return alert("حدد موعد النشر");
-    state.drafts.unshift({ id:Date.now(), title:title||content.slice(0,40), platform, content, scheduleTime:shouldSchedule?dt:"", status:shouldSchedule?"scheduled":"draft", createdAt:Date.now(), notified:false });
-    document.getElementById('draftTitle').value = ""; document.getElementById('draftContent').value = ""; document.getElementById('draftDateTime').value = "";
-    persistDrafts(); alert(shouldSchedule ? "⏰ تم الجدولة" : "✅ تم حفظ المسودة");
-  }
-  function setDraftFilter(f, el) {
-    state.draftFilter = f;
-    document.querySelectorAll('#draftFilterChips .chip').forEach(c=>c.classList.remove('active'));
-    if (el) el.classList.add('active');
-    renderDrafts();
-  }
-  function formatDateTime(dt) {
-    if (!dt) return ""; const d = new Date(dt);
-    return isNaN(d.getTime()) ? dt : d.toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'});
-  }
-  function renderDrafts() {
-    const box = document.getElementById('draftsList'); if (!box) return;
-    let list = [...state.drafts];
-    if (state.draftFilter !== 'all') list = list.filter(d => d.status===state.draftFilter);
-    if (!list.length) { box.innerHTML = `<div class="hint">لا توجد عناصر.</div>`; return; }
-    box.innerHTML = list.map(d => {
-      let sb = `<span class="badge badge-draft">مسودة</span>`, db = "";
-      if (d.status==='scheduled') {
-        const due = d.scheduleTime ? new Date(d.scheduleTime) : null;
-        sb = `<span class="badge badge-scheduled">مجدول: ${escapeHtml(formatDateTime(d.scheduleTime))}</span>`;
-        if (due && due.getTime() <= Date.now()) db = `<span class="badge badge-due">⏰ حان وقت النشر</span>`;
-      } else if (d.status==='published') sb = `<span class="badge badge-published">✅ تم النشر</span>`;
-      return `<div class="draft-item">
-        <div class="account-head"><div><div class="account-name">${escapeHtml(d.title||"منشور")}</div><div style="margin-top:4px;">${sb} ${db} <span class="badge badge-platform">${escapeHtml(d.platform||"")}</span></div></div></div>
-        <div class="draft-content">${escapeHtml(d.content)}</div>
-        <div class="row">
-          <button class="btn-accent btn-sm" onclick="copyDraft(${d.id})">📋 نسخ</button>
-          ${d.status!=='published'?`<button class="btn-success btn-sm" onclick="markDraftPublished(${d.id})">✅ تم النشر</button>`:""}
-          <button class="btn-secondary btn-sm" onclick="editDraft(${d.id})">✏️ تعديل</button>
-          <button class="btn-danger btn-sm" onclick="deleteDraft(${d.id})">🗑️ حذف</button>
-        </div>
-      </div>`;
-    }).join("");
-  }
-  function copyDraft(id) {
-    const d = state.drafts.find(x=>x.id===id); if (!d) return;
-    navigator.clipboard.writeText(d.content).then(()=>alert("✅ تم النسخ")).catch(()=>alert("تعذر النسخ"));
-  }
-  function markDraftPublished(id) {
-    const d = state.drafts.find(x=>x.id===id); if (!d) return;
-    d.status = "published"; d.publishedAt = Date.now(); persistDrafts();
-  }
-  function deleteDraft(id) { state.drafts = state.drafts.filter(x=>x.id!==id); persistDrafts(); }
-  function editDraft(id) {
-    const d = state.drafts.find(x=>x.id===id); if (!d) return;
-    document.getElementById('draftTitle').value = d.title||"";
-    document.getElementById('draftContent').value = d.content||"";
-    if ([...document.getElementById('draftPlatform').options].some(o=>o.value===d.platform)) document.getElementById('draftPlatform').value = d.platform;
-    document.getElementById('draftDateTime').value = d.scheduleTime||"";
-    deleteDraft(id);
-    switchContentSub('drafts', document.querySelectorAll('#contentSubTabs .chip')[2]);
-    window.scrollTo({top:0,behavior:'smooth'});
-  }
-  function requestNotifPermission() {
-    const st = document.getElementById('notifStatus');
-    if (!("Notification" in window)) { st.innerText = "⚠️ المتصفح لا يدعم التنبيهات."; return; }
-    Notification.requestPermission().then(p => { st.innerText = p==="granted" ? "✅ تم تفعيل التنبيهات" : "⚠️ لم يتم السماح"; });
-  }
-  function checkDraftReminders() {
-    const now = Date.now(); let changed = false;
-    state.drafts.forEach(d => {
-      if (d.status==='scheduled' && d.scheduleTime && !d.notified) {
-        const t = new Date(d.scheduleTime).getTime();
-        if (!isNaN(t) && t <= now) {
-          d.notified = true; changed = true;
-          if ("Notification" in window && Notification.permission==="granted") {
-            try { new Notification("المدير الذكي ⏰", { body:`حان موعد نشر: ${d.title||"منشور"}` }); } catch {}
-          }
-        }
-      }
-    });
-    if (changed) persistDrafts();
-  }
-
-  /* ====== التحليلات ====== */
-  function loadAnalytics() {
-    try { state.analytics = JSON.parse(localStorage.getItem("user_analytics_v1") || "[]") || []; } catch { state.analytics=[]; }
-  }
-  function persistAnalytics() {
-    localStorage.setItem("user_analytics_v1", JSON.stringify(state.analytics));
-    renderAnalytics();
-  }
-  function addAnalyticsEntry() {
-    const platform = document.getElementById('anaPlatform').value;
-    const type = document.getElementById('anaType').value;
-    const title = document.getElementById('anaTitle').value.trim() || "منشور";
-    const views = Number(document.getElementById('anaViews').value)||0;
-    const likes = Number(document.getElementById('anaLikes').value)||0;
-    const comments = Number(document.getElementById('anaComments').value)||0;
-    const shares = Number(document.getElementById('anaShares').value)||0;
-    const fg = Number(document.getElementById('anaFollowersGained').value)||0;
-    const date = document.getElementById('anaDate').value || new Date().toISOString().slice(0,10);
-    if (!views&&!likes&&!comments&&!shares&&!fg) return alert("أدخل رقماً واحداً على الأقل");
-    state.analytics.unshift({ id:Date.now(), platform, type, title, date, views, likes, comments, shares, followersGained:fg });
-    ["anaTitle","anaViews","anaLikes","anaComments","anaShares","anaFollowersGained"].forEach(id=>document.getElementById(id).value="");
-    persistAnalytics(); alert("✅ تم الإضافة");
-  }
-  function renderAnalytics() {
-    const sum = document.getElementById('analyticsSummary'), list = document.getElementById('analyticsList');
-    if (!sum || !list) return;
-    const data = state.analytics;
-    if (!data.length) { sum.innerHTML = `<div class="hint">لم تضف منشورات بعد.</div>`; list.innerHTML = `<div class="hint">السجل فارغ.</div>`; return; }
-    let tv=0,tl=0,tc=0,ts=0,tf=0;
-    data.forEach(d=>{ tv+=d.views; tl+=d.likes; tc+=d.comments; ts+=d.shares; tf+=d.followersGained; });
-    const ti = tl+tc+ts;
-    const avg = tv>0 ? ((ti/tv)*100).toFixed(2) : ti.toFixed(0);
-    const byType = {};
-    data.forEach(d=>{
-      const k=d.type||"غير محدد"; if (!byType[k]) byType[k]={count:0,views:0,int:0};
-      byType[k].count++; byType[k].views+=d.views; byType[k].int+=(d.likes+d.comments+d.shares);
-    });
-    const tRows = Object.entries(byType).map(([type,v])=>({type,count:v.count,eng:v.views>0?(v.int/v.views)*100:v.int})).sort((a,b)=>b.eng-a.eng);
-    const maxT = Math.max(...tRows.map(r=>r.eng),1);
-
-    sum.innerHTML = `
-      <div class="kpi-grid">
-        <div class="kpi-box"><div class="kpi-val">${data.length}</div><div class="kpi-label">منشورات</div></div>
-        <div class="kpi-box"><div class="kpi-val">${tv.toLocaleString('ar-EG')}</div><div class="kpi-label">مشاهدات</div></div>
-        <div class="kpi-box"><div class="kpi-val">${avg}%</div><div class="kpi-label">نسبة التفاعل</div></div>
-        <div class="kpi-box"><div class="kpi-val">${tf.toLocaleString('ar-EG')}</div><div class="kpi-label">متابعون جدد</div></div>
-      </div>
-      <h3>أداء أنواع المحتوى</h3>
-      ${tRows.map(r=>`<div class="bar-row"><div class="bar-label"><span>${escapeHtml(r.type)} (${r.count})</span><span>${r.eng.toFixed(1)}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.max(6,(r.eng/maxT)*100)}%"></div></div></div>`).join("")}
-    `;
-    list.innerHTML = data.map(d=>`<div class="ana-item"><div class="account-head"><div><div class="account-name">${escapeHtml(d.title)}</div><div style="margin-top:4px;"><span class="badge badge-platform">${escapeHtml(d.platform)}</span><span class="badge">${escapeHtml(d.type)}</span><span class="badge badge-draft">${escapeHtml(d.date)}</span></div></div><button class="btn-danger btn-sm" onclick="deleteAnalyticsEntry(${d.id})">حذف</button></div><div class="account-meta">👁️ ${d.views} • 👍 ${d.likes} • 💬 ${d.comments} • 🔁 ${d.shares} • ➕ ${d.followersGained}</div></div>`).join("");
-  }
-  function deleteAnalyticsEntry(id) { state.analytics = state.analytics.filter(x=>x.id!==id); persistAnalytics(); }
-  async function analyzeAnalytics(btn) {
-    if (!state.analytics.length) return alert("أضف أرقام منشوراتك أولاً");
-    const box = document.getElementById('analyticsAiResult'), copyBtn = document.getElementById('copyAnaAiBtn');
-    if (btn) { btn.disabled=true; btn.innerText="جاري التحليل..."; }
-    setFormattedResult('analyticsAiResult', "جاري تحليل الأداء...");
-    const lines = state.analytics.slice(0,15).map((d,i)=>`${i+1}. [${d.platform}] (${d.type}) "${d.title}": مشاهدات=${d.views}, إعجابات=${d.likes}, تعليقات=${d.comments}, مشاركات=${d.shares}, متابعون=${d.followersGained}`).join("\n");
-    const prompt = `أنت محلل أداء. حلل بيانات المنشورات التالية:\n${lines}\nأعطني: أفضل نوع محتوى، أفضل منصة، ما يجب تقليله، أفضل أوقات، و3 خطوات لزيادة التفاعل. بدون Markdown.`;
-    try {
-      const r = await callGemini(prompt, st=>setFormattedResult('analyticsAiResult',st), 1500);
-      if (r) { setFormattedResult('analyticsAiResult',r); copyBtn.style.display='block'; }
-    } catch(e) { box.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`; }
-    finally { if (btn) { btn.disabled=false; btn.innerText="توليد تحليل الأداء والتوصيات"; } }
-  }
-
-  async function fullAccountManager(btn) {
-    const box = document.getElementById('fullManagerResult'), copyBtn = document.getElementById('copyManagerBtn');
-    if (btn) { btn.disabled=true; btn.innerText="جاري إعداد التقرير..."; }
-    setFormattedResult('fullManagerResult', "جاري تحليل شخصيتك وحساباتك...");
-    const p = state.persona || {};
-    const accs = state.accounts.map((a,i)=>`${i+1}. ${a.platform} - ${a.name} (${a.handle}) - مجال: ${a.niche||"غير محدد"} - متابعون: ${a.followers||"?"}`).join("\n");
-    const prompt = `أنت المدير الذكي الكامل. حلل وضع المستخدم:
-1) الطبع: كاميرا=${p.camera||"?"}, صوت=${p.voice||"?"}, أسلوب=${p.tone||"?"}
-2) الاهتمامات: ${state.interests.join("، ")||"غير محددة"}
-3) الحسابات: ${accs||"لا يوجد"}
-4) تفاعله: ${state.engagement||"غير مدخل"}
-أعطني خطة عملية: تحليل الطبع، تعديلات الصفحة والبايو، خطة زيادة المتابعين، 3 أفكار محتوى. بدون Markdown.`;
-    try {
-      const r = await callGemini(prompt, st=>setFormattedResult('fullManagerResult',st), 2500);
-      if (r) { setFormattedResult('fullManagerResult',r); copyBtn.style.display='block'; }
-    } catch(e) { box.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`; }
-    finally { if (btn) { btn.disabled=false; btn.innerText="🧠 توليد تقرير مدير الحساب الكامل"; } }
-  }
-
-  async function analyzeMyPost(btn) {
-    const text = document.getElementById('myPostInput').value.trim();
-    if (!text) return alert("الصق منشورك أولاً");
-    const box = document.getElementById('myPostResult');
-    if (btn) { btn.disabled=true; btn.innerText="جاري التحليل..."; }
-    setFormattedResult('myPostResult', "جاري تحليل المنشور...");
-    const prompt = `حلل منشور المستخدم التالي:\n"${text}"\nأعطني: تقييم سريع، نسخة محسنة، فكرة تنفيذية أقوى، 3 هاشتاقات. بدون Markdown.`;
-    try {
-      const r = await callGemini(prompt, st=>setFormattedResult('myPostResult',st), 1200);
-      if (r) setFormattedResult('myPostResult', r);
-    } catch(e) { box.innerHTML = `<div class="error-box">❌ ${escapeHtml(e.message)}</div>`; }
-    finally { if (btn) { btn.disabled=false; btn.innerText="تحليل وتحسين المنشور"; } }
-  }
-
-  /* ====== بدء التشغيل ====== */
-  initSettings();
-  loadInterests();
-  loadPersona();
-  loadAccounts();
-  loadDrafts();
-  loadAnalytics();
-  renderAccounts();
-  renderDrafts();
-  renderAnalytics();
-  document.getElementById('anaDate').value = new Date().toISOString().slice(0,10);
-  loadNews(false);
-  setInterval(checkDraftReminders, 60000);
-
-  /* ===== PWA ===== */
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.error));
-  }
-  let deferredInstall = null;
-  window.addEventListener('beforeinstallprompt', e => {
-    e.preventDefault(); deferredInstall = e;
-    const b = document.getElementById('installBanner'); if (b) b.style.display = 'block';
-  });
-  function installApp() {
-    if (!deferredInstall) return alert('جرّب من قائمة المتصفح (⋮) → «إضافة إلى الشاشة الرئيسية»');
-    deferredInstall.prompt();
-    deferredInstall.userChoice.then(c => {
-      if (c.outcome === 'accepted') document.getElementById('installBanner').style.display = 'none';
-      deferredInstall = null;
-    });
-  }
-  function dismissInstallBanner() {
-    const b = document.getElementById('installBanner'); if (b) b.style.display = 'none';
-  }
-
-  /* ===== استقبال المشاركة والتحليل التلقائي ===== */
-  (function handlePendingShare() {
-    const rawTxt = localStorage.getItem('pending_share_text');
-    const when = Number(localStorage.getItem('pending_share_time') || 0);
-    if (rawTxt && rawTxt.trim() && (Date.now() - when < 5 * 60 * 1000)) {
-      localStorage.removeItem('pending_share_text');
-      localStorage.removeItem('pending_share_time');
-      const txt = normalizeSharedInput(rawTxt);
-      const input = document.getElementById('newsInput');
-      if (input) {
-        input.value = txt;
-        switchTab('verify');
-        setTimeout(() => {
-          const notice = document.createElement('div');
-          notice.className = 'ok-box';
-          notice.style.marginBottom = '8px';
-          notice.innerText = '✅ تم استقبال المحتوى من المشاركة. جاري التحليل التلقائي...';
-          input.parentElement.insertBefore(notice, input);
-
-          if (isBareUrlOnly(txt)) {
-            notice.className = 'warn-box';
-            notice.innerText = '⚠️ تم استقبال رابط فقط (فيسبوك/إكس لا يرسلان نص المنشور). انسخ نص المنشور والصقه ثم اضغط تحليل.';
-            verifyNews(null, txt);
-          } else {
-            // تشغيل التحليل التلقائي بعد لحظة قصيرة
-            setTimeout(() => verifyNews(null, txt), 400);
-          }
-        }, 150);
-      }
-    }
-  })();
+const MODELS=["gemini-3-flash-preview","gemini-3.5-flash-lite","gemini-3.6-flash","gemini-3.7-flash"];
+const TMO=60000;
+const DEF_INT=["سياسة","اقتصاد","تقنية","ذكاء اصطناعي","رياضة","مجتمع","صحة","تعليم","ريادة أعمال","ثقافة وفن"];
+const FEEDS={
+top:"https://news.google.com/rss?hl=ar&gl=SA&ceid=SA:ar",
+world:"https://news.google.com/rss/headlines/section/topic/WORLD?hl=ar&gl=SA&ceid=SA:ar",
+business:"https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ar&gl=SA&ceid=SA:ar",
+tech:"https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=ar&gl=SA&ceid=SA:ar"
+};
+const CATS={top:"أهم الأخبار",world:"العالم",business:"الاقتصاد",tech:"التقنية",account:"أخبار حسابك"};
+const STOP=new Set(["في","من","على","عن","إلى","الى","الذي","التي","الذين","مع","هذا","هذه","ذلك","تلك","بعد","قبل","خلال","حول","بين","أمام","ضد","عند","حتى","أو","ثم","لكن","كما","قد","لم","لن","لا","ما","إن","ان","أن","كان","كانت","يكون","تكون","هو","هي","هم","نحن","أنا","خبر","عاجل","اليوم","أمس","غدا","الآن","الان","صور","فيديو","تفاصيل","تعرف","أهم","اهم","جديد","جديدة","مصدر","مصادر","وفق","حسب","تقرير","بيان","أعلن","اعلن","قال","قالت","شهد","تشهد","يشهد","تسجيل","مباشر","عربي","عربية","عالمي","عالمية","دولي","دولية","هناك","هنا","بشأن","بسبب","أيضا","ايضا","فقط","جميع","كل","بعض","غير","مثل","دون","حساب","حسابات","صفحة","صفحتي","محتوى","منشور","منشورات","أخبار","اخبار","عام","مختلط"]);
+const st={cat:"top",news:{},trends:[],titles:[],ints:[],allInts:[...DEF_INT],accs:[],persona:{},following:"",drafts:[],inbox:[],ana:[],dfilter:"all",csub:"ideas",vsub:"fact",lastV:"" ,imgB64:"",imgMime:"",lastAssist:"",lastAssistSrc:""};
+
+function switchTab(n){
+document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));
+const t=document.getElementById('tab-'+n);if(t)t.classList.add('active');
+document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+const nb=document.getElementById('nav-'+n);if(nb)nb.classList.add('active');
+if(n==='news'&&!st.news[st.cat])loadNews(false);
+if(n==='trends'&&!st.trends.length)loadTrends(false);
+if(n==='accounts')renderAccounts();
+if(n==='content'){renderDrafts();renderInbox();checkReminders();}
+if(n==='analytics')renderAnalytics();
+}
+function switchContentSub(n,el){
+st.csub=n;
+document.querySelectorAll('#contentSubTabs .chip').forEach(c=>c.classList.remove('active'));
+if(el)el.classList.add('active');
+['ideas','multi','drafts','inbox'].forEach(x=>document.getElementById('sub-'+x).classList.remove('active'));
+document.getElementById('sub-'+n).classList.add('active');
+if(n==='drafts')renderDrafts();
+if(n==='inbox')renderInbox();
+}
+function switchVerifySub(n,el){
+st.vsub=n;
+document.querySelectorAll('#verifySubTabs .chip').forEach(c=>c.classList.remove('active'));
+if(el)el.classList.add('active');
+['fact','assistant'].forEach(x=>document.getElementById('vsub-'+x).classList.remove('active'));
+document.getElementById('vsub-'+n).classList.add('active');
+}
+
+/* أدوات */
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function fmt(t){let s=esc(t);s=s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/^#{1,3}\s*(.+)$/gm,"<strong>$1</strong>").replace(/^\s*[-*•]\s+/gm,"• ").replace(/\*\*/g,"").replace(/\n/g,"<br>");return s;}
+function setRes(id,t){const e=document.getElementById(id);e.style.display='block';e.innerHTML=fmt(t);}
+function copyText(id){const e=document.getElementById(id);navigator.clipboard.writeText(e.innerText||e.textContent).then(()=>alert("✅ تم النسخ")).catch(()=>alert("حدد النص وانسخه"));}
+function getKey(){return localStorage.getItem('gemini_key')||'';}
+function saveKey(){localStorage.setItem('gemini_key',document.getElementById('apiKeyInput').value.trim());document.getElementById('keyStatus').innerText="✅ تم الحفظ";}
+function clearCache(){Object.keys(localStorage).forEach(k=>{if(k.startsWith('news_cache_'))localStorage.removeItem(k);});st.news={};st.trends=[];st.titles=[];alert("✅ تم المسح");}
+
+async function fTimeout(url,opt={},ms=20000){
+const c=new AbortController();const tm=setTimeout(()=>c.abort(),ms);
+try{return await fetch(url,{...opt,signal:c.signal});}finally{clearTimeout(tm);}
+}
+
+/* صور */
+async function compressImg(file,mw=1200,q=.8){
+return new Promise((res,rej)=>{
+const img=new Image();
+img.onload=()=>{
+const cv=document.createElement('canvas');const r=Math.min(1,mw/img.width);
+cv.width=img.width*r;cv.height=img.height*r;
+cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+res(cv.toDataURL('image/jpeg',q).split(',')[1]);
+};
+img.onerror=rej;img.src=URL.createObjectURL(file);
+});
+}
+async function onAssistImagePick(ev){
+const f=ev.target.files?.[0];if(!f)return;
+const p=document.getElementById('assistImgPreview');p.innerHTML='<div class="spin">جاري قراءة الصورة...</div>';
+try{const b=await compressImg(f);st.imgB64=b;st.imgMime=f.type||'image/jpeg';
+p.innerHTML='<img class="img-prev" src="data:'+st.imgMime+';base64,'+b+'"><button class="b-sec b-sm" onclick="clearAssistImage()">✕ إزالة</button>';}
+catch(e){p.innerHTML='<div class="err">تعذر قراءة الصورة</div>';st.imgB64='';}
+}
+function clearAssistImage(){st.imgB64='';st.imgMime='';document.getElementById('assistImage').value='';document.getElementById('assistImgPreview').innerHTML='';}
+
+/* Gemini */
+async function tryModel(m,k,prompt,maxT=2048,imgB64=null,imgMime="image/jpeg"){
+const parts=[{text:prompt}];
+if(imgB64)parts.push({inline_data:{mime_type:imgMime,data:imgB64}});
+const body={contents:[{role:"user",parts}],generationConfig:{maxOutputTokens:maxT}};
+if(m.includes("3."))body.generationConfig.thinking_level="MINIMAL";
+const res=await fTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(k)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},TMO);
+let d={};try{d=await res.json();}catch{}
+if(!res.ok){const msg=d.error?.message||`HTTP ${res.status}`;const e=new Error(msg);e.hd=res.status===503||res.status===429||/high demand|overloaded|try again later/i.test(msg);throw e;}
+if(d.promptFeedback?.blockReason)throw new Error("تم حظر المحتوى ("+d.promptFeedback.blockReason+")");
+const c=d.candidates?.[0];
+if(c?.finishReason==="SAFETY")throw new Error("المحتوى حساس ورفض النموذج تحليله.");
+const t=(c?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||"").join("").trim();
+if(t)return t;throw new Error("لم يُرجع نصاً.");
+}
+async function callGemini(prompt,onStatus,maxT=2048,imgB64=null,imgMime="image/jpeg"){
+const k=getKey();if(!k){alert("أدخل مفتاح Gemini في الإعدادات أولاً");switchTab('settings');return null;}
+const s=Date.now();let cm=MODELS[0];const errs=[];
+const tm=setInterval(()=>{const sec=Math.floor((Date.now()-s)/1000);if(onStatus)onStatus(`جاري التحليل عبر ${cm}... (${sec} ثانية)`);},1000);
+try{
+for(let i=0;i<MODELS.length;i++){
+const m=MODELS[i];cm=m;
+try{if(onStatus)onStatus(`جاري الاتصال بـ ${m}...`);return await tryModel(m,k,prompt,maxT,imgB64,imgMime);}
+catch(e){const sm=e.name==="AbortError"?"انتهت المهلة":(e.hd?"ضغط مؤقت":e.message);errs.push(`${m}: ${sm}`);if(e.hd&&i<MODELS.length-1)await new Promise(r=>setTimeout(r,700));}
+}
+throw new Error("تعذر الحصول على رد.\n"+errs.slice(0,3).join("\n"));
+}finally{clearInterval(tm);}
+}
+async function testConnection(btn){
+const k=getKey();const box=document.getElementById('testResult');
+if(!k){box.innerHTML='<div class="err">⚠️ أدخل المفتاح أولاً.</div>';return;}
+if(btn){btn.disabled=true;btn.innerText="جاري الاختبار...";}
+box.innerHTML='<div class="spin">جاري الاتصال...</div>';
+try{const r=await callGemini("اكتب كلمة واحدة فقط: جاهز",x=>box.innerHTML='<div class="spin">'+esc(x)+'</div>',50);box.innerHTML='<div class="ok">✅ الاتصال ناجح! الرد: '+esc(r||"")+'</div>';}
+catch(e){box.innerHTML='<div class="err">❌ '+esc(e.message)+'</div>';}
+finally{if(btn){btn.disabled=false;btn.innerText="🧪 اختبار الاتصال";}}
+}
+
+/* اهتمامات */
+function loadInts(){
+try{const s=JSON.parse(localStorage.getItem("user_interests")||"[]");st.ints=Array.isArray(s)?s:[];const c=JSON.parse(localStorage.getItem("user_custom_interests")||"[]");st.allInts=[...new Set([...DEF_INT,...c])];}catch{st.ints=[];}
+renderIntChips();
+}
+function renderIntChips(){
+document.getElementById('interestChips').innerHTML=st.allInts.map(i=>`<span class="chip ${st.ints.includes(i)?'active':''}" onclick="toggleInt('${i.replace(/'/g,"\\'")}',this)">${esc(i)}</span>`).join("");
+}
+function toggleInt(i,el){
+if(st.ints.includes(i)){st.ints=st.ints.filter(x=>x!==i);el.classList.remove('active');}
+else{st.ints.push(i);el.classList.add('active');}
+}
+function addCustomInterest(){
+const inp=document.getElementById('customInterestInput');const v=inp.value.trim();if(!v)return;
+if(!st.allInts.includes(v)){st.allInts.push(v);const c=[...new Set(st.allInts.filter(x=>!DEF_INT.includes(x)))];localStorage.setItem("user_custom_interests",JSON.stringify(c));}
+if(!st.ints.includes(v))st.ints.push(v);
+inp.value="";renderIntChips();document.getElementById('interestStatus').innerText="اضغط حفظ الاهتمامات.";
+}
+function saveInterests(){
+localStorage.setItem("user_interests",JSON.stringify(st.ints));
+document.getElementById('interestStatus').innerText=st.ints.length?`✅ تم حفظ ${st.ints.length} اهتمامات`:"⚠️ لم تختر شيئاً";
+clearAccCache();if(st.news[st.cat])renderNews(st.news[st.cat]);
+}
+function clearAccCache(){Object.keys(localStorage).forEach(k=>{if(k.includes('account'))localStorage.removeItem(k);});delete st.news.account;}
+
+/* من تتابع */
+function loadFollowing(){st.following=localStorage.getItem("user_following")||"";if(st.following)document.getElementById('followingInput').value=st.following;}
+function saveFollowing(){const v=document.getElementById('followingInput').value.trim();st.following=v;localStorage.setItem("user_following",v);document.getElementById('followingStatus').innerText=v?"✅ تم الحفظ":"⚠️ فارغ";clearAccCache();}
+
+/* طبع */
+function loadPersona(){
+try{st.persona=JSON.parse(localStorage.getItem("user_persona")||"{}")||{};}catch{st.persona={};}
+if(st.persona.camera)document.getElementById('personaCamera').value=st.persona.camera;
+if(st.persona.voice)document.getElementById('personaVoice').value=st.persona.voice;
+if(st.persona.tone)document.getElementById('personaTone').value=st.persona.tone;
+if(st.persona.freq)document.getElementById('personaFreq').value=st.persona.freq;
+}
+function savePersona(){
+st.persona={camera:document.getElementById('personaCamera').value,voice:document.getElementById('personaVoice').value,tone:document.getElementById('personaTone').value,freq:document.getElementById('personaFreq').value};
+localStorage.setItem("user_persona",JSON.stringify(st.persona));
+document.getElementById('personaStatus').innerText="✅ تم حفظ طبعك";
+}
+
+/* حسابات */
+function loadAccounts(){try{st.accs=JSON.parse(localStorage.getItem("user_accounts")||"[]")||[];}catch{st.accs=[];}}
+function addAccount(){
+const p=document.getElementById('accPlatform').value,n=document.getElementById('accName').value.trim(),h=document.getElementById('accHandle').value.trim(),ni=document.getElementById('accNiche').value.trim(),f=document.getElementById('accFollowers').value.trim(),fo=document.getElementById('accFollowing').value.trim(),b=document.getElementById('accBio').value.trim(),ph=document.getElementById('accHasPhoto').value,cv=document.getElementById('accHasCover').value;
+if(!n||!h)return alert("أدخل الاسم والمعرّف");
+st.accs.push({id:Date.now(),platform:p,name:n,handle:h,niche:ni,followers:f,following:fo,bio:b,hasPhoto:ph,hasCover:cv});
+localStorage.setItem("user_accounts",JSON.stringify(st.accs));
+["accName","accHandle","accNiche","accFollowers","accFollowing","accBio"].forEach(id=>document.getElementById(id).value="");
+clearAccCache();renderAccounts();
+}
+function deleteAccount(id){st.accs=st.accs.filter(a=>a.id!==id);localStorage.setItem("user_accounts",JSON.stringify(st.accs));clearAccCache();renderAccounts();}
+function renderAccounts(){
+const box=document.getElementById('accountsList');if(!box)return;
+if(!st.accs.length){box.innerHTML='<div class="hint">لم تضف حسابات.</div>';return;}
+box.innerHTML=st.accs.map(a=>{
+const isU=/^https?:\/\//i.test(a.handle);
+const url=isU?a.handle:(a.platform.includes("X")?`https://x.com/${a.handle.replace(/^@/,'')}`:`https://facebook.com/${a.handle.replace(/^@/,'')}`);
+return `<div class="item"><div class="a-head"><div><div class="a-name">${esc(a.name)}</div><span class="badge bp">${esc(a.platform)}</span></div><button class="b-dg b-sm" onclick="deleteAccount(${a.id})">حذف</button></div><div class="a-meta">${esc(a.handle)}${a.niche?` • ${esc(a.niche)}`:""}${a.followers?` • ${esc(a.followers)} متابع`:""}</div><div class="row"><a href="${esc(url)}" target="_blank">🔗 فتح</a><button class="b-acc b-sm" onclick="prefillSuggestForAccount(${a.id})">💡 اقترح</button></div></div>`;
+}).join("");
+}
+function prefillSuggestForAccount(id){const a=st.accs.find(x=>x.id===id);if(!a)return;document.getElementById('topicInput').value=`محتوى لحساب ${a.name} في مجال ${a.niche||"العام"}`;switchTab('content');switchContentSub('ideas',document.querySelectorAll('#contentSubTabs .chip')[0]);}
+
+/* RSS */
+function parseXml(xml,cat,label=""){
+const doc=new DOMParser().parseFromString(xml,"text/xml");
+return Array.from(doc.querySelectorAll("item")).map(it=>{
+const rt=it.querySelector("title")?.textContent?.trim()||"";
+const src=it.querySelector("source")?.textContent?.trim()||"Google News";
+const lk=it.querySelector("link")?.textContent?.trim()||"";
+const pd=it.querySelector("pubDate")?.textContent?.trim()||"";
+let t=rt,srcF=src;const parts=rt.split(" - ");
+if(parts.length>=2){const m=parts[parts.length-1].trim();t=parts.slice(0,-1).join(" - ").trim();if(m&&m.length<40)srcF=m;}
+return{title:t,source:srcF,link:lk,pubDate:pd,category:cat,matchedLabel:label};
+}).filter(x=>x.title.length>5);
+}
+async function fetchRssProxies(url,cat,label=""){
+const enc=encodeURIComponent(url);
+const px=[{t:'json',u:`https://api.rss2json.com/v1/api.json?rss_url=${enc}`},{t:'xml',u:`https://api.allorigins.win/raw?url=${enc}`},{t:'xml',u:`https://corsproxy.io/?url=${enc}`}];
+let le="";
+for(const p of px){
+try{
+const r=await fTimeout(p.u,{},15000);if(!r.ok)throw new Error(`HTTP ${r.status}`);
+if(p.t==='xml'){const tx=await r.text();if(!tx.includes("<item"))throw new Error("invalid");const it=parseXml(tx,cat,label);if(it.length)return it;}
+else{const d=await r.json();if(d.status==='ok'&&Array.isArray(d.items)){const it=d.items.map(x=>{
+const rt=(x.title||"").trim();let t=rt,s=x.author||"Google News";const pts=rt.split(" - ");
+if(pts.length>=2){const m=pts[pts.length-1].trim();t=pts.slice(0,-1).join(" - ").trim();if(m&&m.length<40)s=m;}
+return{title:t,source:s,link:x.link||"",pubDate:x.pubDate||"",category:cat,matchedLabel:label};
+}).filter(x=>x.title.length>5);if(it.length)return it;}}
+throw new Error("empty");
+}catch(e){le=e.message;}
+}
+throw new Error("تعذر الجلب ("+le+")");
+}
+async function fetchFeed(cat){
+const ck=`news_cache_v13_${cat}`;
+const c=localStorage.getItem(ck);
+if(c){try{const j=JSON.parse(c);if(j?.timestamp&&(Date.now()-j.timestamp<10*60*1000)&&j.items?.length)return j.items;}catch{}}
+const items=await fetchRssProxies(FEEDS[cat],cat);
+localStorage.setItem(ck,JSON.stringify({timestamp:Date.now(),items}));
+return items;
+}
+function accKeywords(){
+const kw=[];const add=k=>{const c=(k||"").trim();if(c.length>=2&&!kw.includes(c))kw.push(c);};
+st.accs.forEach(a=>{if(a.niche){a.niche.split(/[،,\/|]/).map(s=>s.trim()).filter(Boolean).forEach(add);add(a.niche);}});
+st.ints.forEach(add);
+const g=new Set(["عام","عامة","مختلط","متنوع","كل شيء","حسابي","صفحتي"]);
+return kw.filter(k=>!g.has(k)).slice(0,6);
+}
+async function fetchAccFeed(){
+const ck="news_cache_v13_account";
+const c=localStorage.getItem(ck);
+if(c){try{const j=JSON.parse(c);if(j?.timestamp&&(Date.now()-j.timestamp<5*60*1000)&&j.items?.length)return j.items;}catch{}}
+const kws=accKeywords();
+if(!kws.length){const fb=await fetchRssProxies(FEEDS.top,'account','أهم الأخبار');const items=fb.slice(0,15);localStorage.setItem(ck,JSON.stringify({timestamp:Date.now(),items}));return items;}
+const q=kws.slice(0,3);
+const rs=await Promise.all(q.map(x=>{const u=`https://news.google.com/rss/search?q=${encodeURIComponent(x+" when:3d")}&hl=ar&gl=SA&ceid=SA:ar`;return fetchRssProxies(u,'account',x).catch(()=>[]);}));
+const m=[],seen=new Set();
+rs.forEach((items,i)=>items.forEach(it=>{const k=it.title.slice(0,60);if(!seen.has(k)){seen.add(k);m.push({...it,matchedLabel:q[i]});}}));
+const sorted=m.sort((a,b)=>(new Date(b.pubDate).getTime()||0)-(new Date(a.pubDate).getTime()||0)).slice(0,24);
+localStorage.setItem(ck,JSON.stringify({timestamp:Date.now(),items:sorted}));
+return sorted;
+}
+function timeAgo(d){if(!d)return"";const dt=new Date(d);if(isNaN(dt.getTime()))return"";const m=Math.floor((Date.now()-dt.getTime())/60000);if(m<1)return"الآن";if(m<60)return`قبل ${m} دقيقة`;const h=Math.floor(m/60);if(h<24)return`قبل ${h} ساعة`;return`قبل ${Math.floor(h/24)} يوم`;}
+function matchInt(t){if(!st.ints.length)return false;const x=t.toLowerCase().replace(/[إأآا]/g,"ا");return st.ints.some(i=>x.includes(i.toLowerCase().replace(/[إأآا]/g,"ا")));}
+function selectNewsCategory(c,el){st.cat=c;document.querySelectorAll('#newsCategoryChips .chip').forEach(x=>x.classList.remove('active'));if(el)el.classList.add('active');if(st.news[c])renderNews(st.news[c]);else loadNews(false);}
+async function loadNews(force){
+const c=st.cat;const el=document.getElementById('newsList');el.innerHTML=`<div class="spin">جاري جلب «${CATS[c]}»...</div>`;
+if(force){localStorage.removeItem(c==='account'?'news_cache_v13_account':`news_cache_v13_${c}`);delete st.news[c];}
+try{const items=(c==='account')?await fetchAccFeed():await fetchFeed(c);st.news[c]=items.slice(0,24);st.titles=[...new Set([...st.titles,...items.map(i=>i.title)])];renderNews(st.news[c]);}
+catch(e){el.innerHTML=`<div class="err">❌ ${esc(e.message)}</div>`;}
+}
+function renderNews(items){
+const el=document.getElementById('newsList');
+if(!items?.length){el.innerHTML='<div class="spin">لا توجد أخبار.</div>';return;}
+const isA=st.cat==='account';
+const sorted=[...items].sort((a,b)=>(matchInt(b.title)?1:0)-(matchInt(a.title)?1:0));
+el.innerHTML=sorted.map((it,i)=>{
+const m=matchInt(it.title);
+const ab=isA&&it.matchedLabel?`<span class="badge ba">👤 ${esc(it.matchedLabel)}</span>`:"";
+return `<div class="item"><div class="n-title">${esc(it.title)}</div><div class="n-meta"><span class="badge">${esc(it.source)}</span>${ab}${m&&!isA?'<span class="badge bm">🎯 مطابق</span>':""}<span>${esc(timeAgo(it.pubDate))}</span></div><div class="n-actions">${it.link?`<a href="${esc(it.link)}" target="_blank">🔗 قراءة</a>`:""}<button class="b-acc b-sm" onclick="sendToSuggestByIndex(${i})">💡 اقترح</button><button class="b-sec b-sm" onclick="sendToVerifyByIndex(${i})">🔍 تحقق</button></div></div>`;
+}).join("");
+}
+function sendToSuggestByIndex(i){const it=st.news[st.cat]?.[i];if(!it)return;document.getElementById('topicInput').value=it.title;switchTab('content');switchContentSub('ideas',document.querySelectorAll('#contentSubTabs .chip')[0]);}
+function sendToVerifyByIndex(i){const it=st.news[st.cat]?.[i];if(!it)return;document.getElementById('newsInput').value=`${it.title}\n(المصدر: ${it.source})`;switchTab('verify');switchVerifySub('fact',document.querySelectorAll('#verifySubTabs .chip')[0]);}
+
+async function dailyBriefing(btn){
+const items=st.news[st.cat];if(!items?.length)return alert("اجلب الأخبار أولاً");
+const out=document.getElementById('briefingResult'),cb=document.getElementById('copyBriefingBtn');
+if(btn){btn.disabled=true;btn.innerText="جاري التلخيص...";}
+setRes('briefingResult',"جاري الاتصال...");cb.style.display='none';
+const hl=items.slice(0,6).map((it,i)=>`${i+1}. ${it.title} (${it.source})`).join("\n");
+const pr=`لخص هذه العناوين باختصار بالعربية:\n${hl}\nأهم 4 عناوين مع المصدر، تصنيف كل عنوان بكلمة، جملة عن الأبرز. بدون Markdown.`;
+try{const r=await callGemini(pr,x=>setRes('briefingResult',x),800);if(r){setRes('briefingResult',r);cb.style.display='block';}}
+catch(e){out.innerHTML=`<div class="err">❌ ${esc(e.message)}</div>`;}
+finally{if(btn){btn.disabled=false;btn.innerText="📝 تلخيص";}}
+}
+
+/* ترندات */
+function normAr(w){return w.replace(/[\u064B-\u065F\u0670]/g,"").replace(/[إأآا]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").toLowerCase();}
+function extractTrends(titles){
+const cnt=new Map(),disp=new Map(),samp=new Map();
+titles.forEach(t=>{
+const cl=t.replace(/[،,.:؛;!؟?"'()\[\]{}«»\-–—|]/g," ").replace(/\s+/g," ").trim();
+const fw=cl.split(" ").filter(w=>w.length>1).map(w=>({raw:w,norm:normAr(w)})).filter(w=>!STOP.has(w.norm)&&w.norm.length>=2);
+for(let i=0;i<fw.length-1;i++){const a=fw[i],b=fw[i+1];if(a.norm.length<3&&b.norm.length<3)continue;const k=`${a.norm} ${b.norm}`;cnt.set(k,(cnt.get(k)||0)+1);if(!disp.has(k))disp.set(k,`${a.raw} ${b.raw}`);if(!samp.has(k))samp.set(k,[]);if(samp.get(k).length<2)samp.get(k).push(t);}
+fw.forEach(w=>{if(w.norm.length<3)return;const k=w.norm;cnt.set(k,(cnt.get(k)||0)+1);if(!disp.has(k))disp.set(k,w.raw);if(!samp.has(k))samp.set(k,[]);if(samp.get(k).length<2)samp.get(k).push(t);});
+});
+const res=[],seen=new Set();
+Array.from(cnt.entries()).filter(([k,c])=>c>=2&&k.length>=3).sort((a,b)=>(b[1]*(b[0].includes(" ")?1.5:1))-(a[1]*(a[0].includes(" ")?1.5:1))).forEach(([k,c])=>{if(!k.includes(" ")){for(const ex of seen)if(ex.includes(" ")&&ex.includes(k))return;}if(seen.has(k))return;seen.add(k);res.push({word:disp.get(k)||k,count:c,samples:samp.get(k)||[]});});
+return res.slice(0,10);
+}
+async function loadTrends(force){
+const el=document.getElementById('trendsList');el.innerHTML='<div class="spin">جاري التحليل...</div>';
+if(force)Object.keys(FEEDS).forEach(c=>localStorage.removeItem(`news_cache_v13_${c}`));
+const cats=Object.keys(FEEDS);
+const sett=await Promise.allSettled(cats.map(c=>fetchFeed(c)));
+const titles=[];
+sett.forEach((r,i)=>{if(r.status==='fulfilled'&&r.value?.length){st.news[cats[i]]=r.value.slice(0,20);r.value.forEach(it=>titles.push(it.title));}});
+if(!titles.length){el.innerHTML='<div class="err">❌ تعذر الجلب.</div>';return;}
+st.titles=[...new Set(titles)];st.trends=extractTrends(st.titles);
+el.innerHTML=`<div class="hint">تم تحليل ${st.titles.length} عنواناً.</div>`+st.trends.map((t,i)=>`<div class="item" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div style="font-weight:bold">${i+1}. ${esc(t.word)} <span class="badge bt">${t.count} تكرار</span></div><div style="font-size:12px;color:var(--muted)">${t.samples.map(s=>"• "+esc(s)).join("<br>")}</div></div><button class="b-acc b-sm" onclick="useTrend(${i})">💡 اقترح</button></div>`).join("");
+}
+function useTrend(i){const t=st.trends[i];if(!t)return;document.getElementById('topicInput').value=`الترند: ${t.word}`;switchTab('content');switchContentSub('ideas',document.querySelectorAll('#contentSubTabs .chip')[0]);}
+
+/* تحقق */
+function normIn(raw){let s=(raw||"").trim();s=s.replace(/^\/+(?=https?:)/i,"");return s;}
+function isUrlOnly(s){const str=s.trim();return /^(https?:\/\/|www\.)\S+$/i.test(str)&&!/\s/.test(str);}
+function claimKeywords(text){
+const cl=text.replace(/https?:\/\/\S+/g," ").replace(/[،,.:؛;!؟?"'()\[\]{}«»\-–—|#@]/g," ").replace(/\s+/g," ").trim();
+const w=cl.split(" ").filter(x=>x.length>2);
+const sc=[],fr={};
+w.forEach(x=>{const n=normAr(x);if(STOP.has(n)||n.length<3||/^\d+$/.test(x))return;fr[n]=(fr[n]||0)+1;if(!sc.some(y=>y.norm===n))sc.push({raw:x,norm:n});});
+sc.sort((a,b)=>(fr[b.norm]-fr[a.norm])||(b.raw.length-a.raw.length));
+return sc.slice(0,4).map(x=>x.raw);
+}
+async function fetchRelatedNews(text){
+const kws=claimKeywords(text);if(!kws.length)return{keywords:[],items:[]};
+const qs=[kws.slice(0,3).join(" "),kws.slice(0,2).join(" ")].filter((q,i,arr)=>q&&arr.indexOf(q)===i);
+const rs=await Promise.all(qs.map(q=>{const u=`https://news.google.com/rss/search?q=${encodeURIComponent(q+" when:7d")}&hl=ar&gl=SA&ceid=SA:ar`;return fetchRssProxies(u,"verify_context",q).catch(()=>[]);}));
+const m=[],seen=new Set();
+rs.forEach(items=>items.forEach(it=>{const k=it.title.slice(0,50);if(!seen.has(k)){seen.add(k);m.push(it);}}));
+return{keywords:kws,items:m.slice(0,8)};
+}
+async function verifyNews(btn,autoText){
+const raw=autoText!==undefined?autoText:document.getElementById('newsInput').value;
+const text=normIn(raw);
+if(!text)return alert("الصق نص الخبر أولاً");
+const out=document.getElementById('verifyResult'),cb=document.getElementById('copyVerifyBtn'),sb=document.getElementById('verifyToSuggestBtn'),ci=document.getElementById('verifyContextInfo');
+if(isUrlOnly(text)){ci.style.display='none';out.style.display='block';out.innerHTML='<div class="warn">⚠️ رابط فقط. انسخ نص المنشور أو استخدم «مساعد المنشور» مع لقطة شاشة.</div>';cb.style.display='none';sb.style.display='none';return;}
+st.lastV=text;
+if(btn){btn.disabled=true;btn.innerText="جاري البحث والتحليل...";}
+cb.style.display='none';sb.style.display='none';out.style.display='block';out.innerHTML="1/2 جاري البحث عن أخبار مرتبطة...";
+try{
+const {keywords,items}=await fetchRelatedNews(text);
+let ctx="";
+if(items.length){
+ctx=items.map((it,i)=>`${i+1}. ${it.title} — ${it.source} (${timeAgo(it.pubDate)})`).join("\n");
+ci.style.display='block';ci.innerHTML=`📰 <strong>أخبار للمقارنة (${esc(keywords.join("، "))}):</strong><br>`+items.slice(0,5).map(it=>`• ${esc(it.title)} <span class="badge">${esc(it.source)}</span>`).join("<br>");
+}else{ci.style.display='block';ci.innerHTML=`ℹ️ لم تُعثر أخبار مطابقة حديثة.`;}
+out.innerHTML="2/2 جاري تحليل المنشور...";
+const pr=`أنت محرر تحقق وخبير "إكمال المشهد".\nنص المنشور:\n"${text}"\n\nعناوين أخبار ذات صلة:\n${ctx||"لا يوجد."}\n\nأجب بالعربية بنقاط بدون Markdown:\n1. خلاصة الادعاء\n2. التصنيف: (مؤكد / صحيح جزئياً / مضلل أو مجتزأ / غير مثبت / خاطئ / لا توجد أدلة كافية)\n3. ما هي الحقيقة وما حدث فعلاً\n4. إكمال المشهد: إذا وجدت تفاصيل أو زوايا أخرى في الأخبار أعلاه اذكرها بصيغة "ولكن هناك أخبار تقول..." مع المصادر. إن لم توجد رواية مغايرة فقل ذلك.\n5. أسباب التصنيف والملاحظات\n6. نصيحة للتحقق أكثر`;
+const r=await callGemini(pr,x=>{out.innerHTML=esc(x);},1800);
+if(r){setRes('verifyResult',r);cb.style.display='inline-block';sb.style.display='inline-block';}
+}catch(e){out.innerHTML=`<div class="err">❌ ${esc(e.message)}</div>`;}
+finally{if(btn){btn.disabled=false;btn.innerText="تحليل شامل وإكمال المشهد";}}
+}
+function sendVerifiedToSuggest(){if(!st.lastV)return;document.getElementById('topicInput').value=st.lastV.slice(0,160);switchTab('content');switchContentSub('ideas',document.querySelectorAll('#contentSubTabs .chip')[0]);}
+
+/* مساعد المنشور */
+async function assistPost(btn){
+const text=document.getElementById('assistText').value.trim();
+const hasImg=!!st.imgB64;
+if(!text&&!hasImg)return alert("الصق نص المنشور أو اختر لقطة شاشة");
+const out=document.getElementById('assistResult'),cb=document.getElementById('copyAssistBtn'),db=document.getElementById('saveAssistDraftBtn'),ib=document.getElementById('saveAssistInboxBtn');
+if(btn){btn.disabled=true;btn.innerText="جاري التحليل...";}
+out.style.display='block';out.innerHTML="جاري تحليل المنشور وإعداد التعليقات والأفكار...";
+cb.style.display='none';db.style.display='none';ib.style.display='none';
+const p=st.persona||{};
+const pt=p.camera?`طبع: ${p.camera} | ${p.voice||"?"} | ${p.tone||"?"}`:"";
+const it=st.ints.length?"اهتمامات: "+st.ints.join("، "):"";
+const ft=st.following?`يتابع: ${st.following.slice(0,300)}`:"";
+const pr=`أنت مستشار محتوى ذكي على وسائل التواصل.\n${text?`نص المنشور:\n"${text}"\n`:""}${hasImg?"الصورة المرفقة لقطة شاشة للمنشور. اقرأ النص الظاهر فيها ثم نفذ التعليمات.\n":""}\n${pt}\n${it}\n${ft}\n\nأعطني بالعربية بدون Markdown:\n1. 📖 خلاصة (سطران)\n2. 💬 3 تعليقات جاهزة قصيرة بين تنصيص\n3. 🎨 3 أفكار محتوى عملية من هذا المنشور (مثل: احفظ الفيديو وأعد تصميمه بعبارة معينة / غيّر الصوت / اصنع كاروسيل / أضف نصاً على الصورة / اقتبس الجملة الأهم)\n4. 📝 منشور مستلهم جديد جاهز للنشر بأسلوب المستخدم\n5. ⭐ هل يستحق الحفظ؟ سطر واحد`;
+try{
+const r=await callGemini(pr,x=>{out.innerHTML=esc(x);},2048,hasImg?st.imgB64:null,st.imgMime||"image/jpeg");
+if(r){setRes('assistResult',r);st.lastAssist=r;st.lastAssistSrc=text||"[صورة منشور]";cb.style.display='inline-block';db.style.display='inline-block';ib.style.display='inline-block';}
+}catch(e){out.innerHTML=`<div class="err">❌ ${esc(e.message)}</div>`;}
+finally{if(btn){btn.disabled=false;btn.innerText="✨ حلّل المنشور وأعطني تعليقات وأفكاراً";}}
+}
+function saveAssistAsDraft(){
+if(!st.lastAssist)return;
+st.drafts.unshift({id:Date.now(),title:(st.lastAssistSrc||"منشور مستلهم").slice(0,60),platform:"X (تويتر)",content:st.lastAssist,scheduleTime:"",status:"draft",createdAt:Date.now(),notified:false});
+persistDrafts();alert("✅ تم الحفظ في المسودات");
+}
+function saveAssistToInbox(){
+if(!st.lastAssist)return;
+st.inbox.unshift({id:Date.now(),title:(st.lastAssistSrc||"منشور").slice(0,80),source:st.lastAssistSrc,result:st.lastAssist,date:new Date().toISOString()});
+persistInbox();alert("✅ تم الحفظ في صندوقي الذكي");
+}
+
+/* أفكار ومنصات */
+async function suggestPosts(btn){
+const pl=document.getElementById('platformSelect').value,fm=document.getElementById('formatSelect').value,tp=document.getElementById('topicInput').value.trim()||"أفضل موضوع مناسب لي الآن";
+const out=document.getElementById('suggestResult'),cb=document.getElementById('copySuggestBtn'),db=document.getElementById('saveSuggestDraftBtn');
+if(btn){btn.disabled=true;btn.innerText="جاري التوليد...";}
+setRes('suggestResult',"جاري التفكير...");cb.style.display='none';db.style.display='none';
+const p=st.persona||{};
+const pr=`أنت مدير محتوى إبداعي.\nالمنصة: ${pl}\nنوع المحتوى: ${fm}\nالموضوع: ${tp}\nطبع: ${p.camera||"?"} | ${p.voice||"?"} | ${p.tone||"?"} | ${p.freq||"?"}\nاهتمامات: ${st.ints.join("، ")||"?"}\nيتابع: ${st.following.slice(0,300)}\nالترندات: ${st.trends.slice(0,5).map(t=>t.word).join("، ")}\n\nالتزم بطبع المستخدم (لا تجبره على الكاميرا إن لم يحبها).\nاقترح 3 أفكار تنفيذية:\nالفكرة 1: [عنوان]\nنوع التنفيذ:\nماذا تفعل بالضبط:\nالمرئي أو الصوت:\nالنص الجاهز:\nالهاشتاقات:\nأفضل وقت:\nلماذا:\nبدون Markdown.`;
+try{const r=await callGemini(pr,x=>setRes('suggestResult',x),1600);if(r){setRes('suggestResult',r);cb.style.display='inline-block';db.style.display='inline-block';}}
+catch(e){out.innerHTML=`<div class="err">❌ ${esc(e.message)}</div>`;}
+finally{if(btn){btn.disabled=false;btn.innerText="اقترح لي 3 أفكار تنفيذية";}}
+}
+function saveSuggestAsDraft(){
+const t=(document.getElementById('suggestResult').innerText||"").trim();if(!t)return alert("لا نتيجة");
+st.drafts.unshift({id:Date.now(),title:document.getElementById('topicInput').value.trim()||"أفكار",platform:"X (تويتر)",content:t,scheduleTime:"",status:"draft",createdAt:Date.now(),notified:false});
+persistDrafts();alert("✅ تم الحفظ");
+}
+async function generateMultiPlatform(btn){
+const tp=document.getElementById('multiTopicInput').value.trim();if(!tp)return alert("اكتب الفكرة");
+const out=document.getElementById('multiResult'),cb=document.getElementById('copyMultiBtn'),db=document.getElementById('saveMultiDraftBtn');
+if(btn){btn.disabled=true;btn.innerText="جاري التخصيص...";}
+setRes('multiResult',"جاري التوليد...");cb.style.display='none';db.style.display='none';
+const p=st.persona||{};
+const pr=`أنت خبير تخصيص محتوى.\nالفكرة: ${tp}\nطبع: ${p.camera||"?"} | ${p.voice||"?"} | ${p.tone||"?"}\nاحترم الطبع.\nولّد نسخاً:\n=== X ===\nالنص:\nالهاشتاقات:\nأفضل توقيت:\n=== فيسبوك ===\nالنص:\nأفضل توقيت:\n=== إنستغرام / تيك توك ===\nفكرة المرئي:\nالسكربت أو الصوت:\nالهاشتاقات:\n=== يوتيوب ===\nعنوان الفيديو:\nسكربت مختصر:\nبدون Markdown.`;
+try{const r=await callGemini(pr,x=>setRes('multiResult',x),2200);if(r){setRes('multiResult',r);cb.style.display='inline-block';db.style.display='inline-block';}}
+catch(e){out.innerHTML=`<div class="err">❌ ${esc(e.message)}</div>`;}
+finally{if(btn){btn.disabled=false;btn.innerText="توليد نسخ لجميع المنصات";}}
+}
+function saveMultiAsDraft(){
+const t=(document.getElementById('multiResult').innerText||"").trim();if(!t)return alert("لا نتيجة");
+st.drafts.unshift({id:Date.now(),title:document.getElementById('multiTopicInput').value.trim().slice(0,60)||"متعدد",platform:"كل المنصات",content:t,scheduleTime:"",status:"draft",createdAt:Date.now(),notified:false});
+persistDrafts();alert("✅ تم الحفظ");
+}
+
+/* مسودات */
+function loadDrafts(){try{st.drafts=JSON.parse(localStorage.getItem("user_drafts_v1")||"[]")||[];}catch{st.drafts=[];}}
+function persistDrafts(){localStorage.setItem("user_drafts_v1",JSON.stringify(st.drafts));renderDrafts();}
+function saveManualDraft(sch){
+const ti=document.getElementById('draftTitle').value.trim(),pl=document.getElementById('draftPlatform').value,ct=document.getElementById('draftContent').value.trim(),dt=document.getElementById('draftDateTime').value;
+if(!ct)return alert("اكتب النص");if(sch&&!dt)return alert("حدد الموعد");
+st.drafts.unshift({id:Date.now(),title:ti||ct.slice(0,40),platform:pl,content:ct,scheduleTime:sch?dt:"",status:sch?"scheduled":"draft",createdAt:Date.now(),notified:false});
+document.getElementById('draftTitle').value="";document.getElementById('draftContent').value="";document.getElementById('draftDateTime').value="";
+persistDrafts();alert(sch?"⏰ تم الجدولة":"✅ تم الحفظ");
+}
+function setDraftFilter(f,el){st.dfilter=f;document.querySelectorAll('#draftFilterChips .chip').forEach(c=>c.classList.remove('active'));if(el)el.classList.add('active');renderDrafts();}
+function fmtDT(dt){if(!dt)return"";const d=new Date(dt);return isNaN(d.getTime())?dt:d.toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'});}
+function renderDrafts(){
+const box=document.getElementById('draftsList');if(!box)return;
+let ls=[...st.drafts];if(st.dfilter!=='all')ls=ls.filter(d=>d.status===st.dfilter);
+if(!ls.length){box.innerHTML='<div class="hint">لا توجد عناصر.</div>';return;}
+box.innerHTML=ls.map(d=>{
+let sb='<span class="badge bd">مسودة</span>',db="";
+if(d.status==='scheduled'){const due=d.scheduleTime?new Date(d.scheduleTime):null;sb=`<span class="badge bs">مجدول: ${esc(fmtDT(d.scheduleTime))}</span>`;if(due&&due.getTime()<=Date.now())db='<span class="badge bdue">⏰ حان الوقت</span>';}
+else if(d.status==='published')sb='<span class="badge bpub">✅ تم النشر</span>';
+return `<div class="item"><div class="a-head"><div><div class="a-name">${esc(d.title||"منشور")}</div><div style="margin-top:4px">${sb} ${db} <span class="badge bp">${esc(d.platform||"")}</span></div></div></div><div class="box-txt">${esc(d.content)}</div><div class="row"><button class="b-acc b-sm" onclick="copyDraft(${d.id})">📋 نسخ</button>${d.status!=='published'?`<button class="b-ok b-sm" onclick="markDraftPublished(${d.id})">✅ تم النشر</button>`:""}<button class="b-sec b-sm" onclick="editDraft(${d.id})">✏️</button><button class="b-dg b-sm" onclick="deleteDraft(${d.id})">🗑️</button></div></div>`;
+}).join("");
+}
+function copyDraft(id){const d=st.drafts.find(x=>x.id===id);if(!d)return;navigator.clipboard.writeText(d.content).then(()=>alert("✅ تم النسخ")).catch(()=>alert("تعذر"));}
+function markDraftPublished(id){const d=st.drafts.find(x=>x.id===id);if(!d)return;d.status="published";d.publishedAt=Date.now();persistDrafts();}
+function deleteDraft(id){st.drafts=st.drafts.filter(x=>x.id!==id);persistDrafts();}
+function editDraft(id){
+const d=st.drafts.find(x=>x.id===id);if(!d)return;
+document.getElementById('draftTitle').value=d.title||"";document.getElementById('draftContent').value=d.content||"";
+if([...document.getElementById('draftPlatform').options].some(o=>o.value===d.platform))document.getElementById('draftPlatform').value=d.platform;
+document.getElementById('draftDateTime').value=d.scheduleTime||"";
+deleteDraft(id);switchContentSub('drafts',document.querySelectorAll('#contentSubTabs .chip')[2]);window.scrollTo({top:0,behavior:'smooth'});
+}
+function requestNotifPermission(){
+const s=document.getElementById('notifStatus');
+if(!("Notification"in window)){s.innerText="⚠️ المتصفح لا يدعم";return;}
+Notification.requestPermission().then(p=>{s.innerText=p==="granted"?"✅ تم التفعيل":"⚠️ لم يُسمح";});
+}
+function checkReminders(){
+const now=Date.now();let ch=false;
+st.drafts.forEach(d=>{if(d.status==='scheduled'&&d.scheduleTime&&!d.notified){const t=new Date(d.scheduleTime).getTime();if(!isNaN(t)&&t<=now){d.notified=true;ch=true;if("Notification"in window&&Notification.permission==="granted"){try{new Notification("المدير الذكي ⏰",{body:`حان موعد نشر: ${d.title||"منشور"}`});}catch{}}}}});
+if(ch)persistDrafts();
+}
+
+/* صندوق */
+function loadInbox(){try{st.inbox=JSON.parse(localStorage.getItem("user_inbox_v1")||"[]")||[];}catch{st.inbox=[];}}
+function persistInbox(){localStorage.setItem("user_inbox_v1",JSON.stringify(st.inbox));renderInbox();}
+function renderInbox(){
+const box=document.getElementById('inboxList');if(!box)return;
+if(!st.inbox.length){box.innerHTML='<div class="hint">الصندوق فارغ. استخدم «مساعد المنشور» ثم اضغط «صندوقي الذكي».</div>';return;}
+box.innerHTML=st.inbox.map(p=>`<div class="item"><div class="a-head"><div><div class="a-name">${esc(p.title)}</div><div style="font-size:11.5px;color:var(--muted)">${esc(fmtDT(p.date))}</div></div><button class="b-dg b-sm" onclick="deleteInbox(${p.id})">🗑️</button></div><div class="box-txt">${esc(p.result)}</div><div class="row"><button class="b-acc b-sm" onclick="copyInbox(${p.id})">📋 نسخ</button><button class="b-pu b-sm" onclick="inboxToDraft(${p.id})">💾 كمسودة</button></div></div>`).join("");
+}
+function deleteInbox(id){st.inbox=st.inbox.filter(x=>x.id!==id);persistInbox();}
+function copyInbox(id){const p=st.inbox.find(x=>x.id===id);if(!p)return;navigator.clipboard.writeText(p.result).then(()=>alert("✅ تم النسخ")).catch(()=>alert("تعذر"));}
+function inboxToDraft(id){const p=st.inbox.find(x=>x.id===id);if(!p)return;st.drafts.unshift({id:Date.now(),title:p.title,platform:"X (تويتر)",content:p.result,scheduleTime:"",status:"draft",createdAt:Date.now(),notified:false});persistDrafts();alert("✅ تم الحفظ كمسودة");}
+
+/* تحليلات */
+function loadAna(){try{st.ana=JSON.parse(localStorage.getItem("user_analytics_v1")||"[]")||[];}catch{st.ana=[];}}
+function persistAna(){localStorage.setItem("user_analytics_v1",JSON.stringify(st.ana));renderAnalytics();}
+function addAnalyticsEntry(){
+const pl=document.getElementById('anaPlatform').value,tp=document.getElementById('anaType').value,ti=document.getElementById('anaTitle').value.trim()||"منشور",vw=+document.getElementById('anaViews').value||0,lk=+document.getElementById('anaLikes').value||0,cm=+document.getElementById('anaComments').value||0,sh=+document.getElementById('anaShares').value||0,fg=+document.getElementById('anaFollowersGained').value||0,dt=document.getElementById('anaDate').value||new Date().toISOString().slice(0,10);
+if(!vw&&!lk&&!cm&&!sh&&!fg)return alert("أدخل رقماً واحداً على الأقل");
+st.ana.unshift({id:Date.now(),platform:pl,type:tp,title:ti,date:dt,views:vw,likes:lk,comments:cm,shares:sh,followersGained:fg});
+["anaTitle","anaViews","anaLikes","anaComments","anaShares","anaFollowersGained"].forEach(id=>document.getElementById(id).value="");
+persistAna();alert("✅ تم الإضافة");
+}
+function renderAnalytics(){
+const sum=document.getElementById('analyticsSummary'),list=document.getElementById('analyticsList');
+if(!sum||!list)return;
+const d=st.ana;
+if(!d.length){sum.innerHTML='<div class="hint">لم تضف منشورات.</div>';list.innerHTML='<div class="hint">فارغ.</div>';return;}
+let tv=0,tl=0,tc=0,ts=0,tf=0;d.forEach(x=>{tv+=x.views;tl+=x.likes;tc+=x.comments;ts+=x.shares;tf+=x.followersGained;});
+const ti=tl+tc+ts,avg=tv>0?((ti/tv)*100).toFixed(2):ti.toFixed(0);
+const byT={};d.forEach(x=>{const k=x.type||"غير محدد";if(!byT[k])byT[k]={count:0,views:0,int:0};byT[k].count++;byT[k].views+=x.views;byT[k].int+=(x.likes+x.comments+x.shares);});
+const tR=Object.entries(byT).map(([type,v])=>({type,count:v.count,eng:v.views>0?(v.int/v.views)*100:v.int})).sort((a,b)=>b.eng-a.eng);
+const mx=Math.max(...tR.map(r=>r.eng),1);
+sum.innerHTML=`<div class="kpis"><div class="kpi"><b>${d.length}</b><span>منشورات</span></div><div class="kpi"><b>${tv.toLocaleString('ar-EG')}</b><span>مشاهدات</span></div><div class="kpi"><b>${avg}%</b><span>تفاعل</span></div><div class="kpi"><b>${tf.toLocaleString('ar-EG')}</b><span>متابعون جدد</span></div></div><h3>أداء أنواع المحتوى</h3>${tR.map(r=>`<div class="bar"><div class="bar-l"><span>${esc(r.type)} (${r.count})</span><span>${r.eng.toFixed(1)}%</span></div><div class="bar-t"><div class="bar-f" style="width:${Math.max(6,(r.eng/mx)*100)}%"></div></div></div>`).join("")}`;
+list.innerHTML=d.map(x=>`<div class="item"><div class="a-head"><div><div class="a-name">${esc(x.title)}</div><div style="margin-top:4px"><span class="badge bp">${esc(x.platform)}</span><span class="badge">${esc(x.type)}</span><span class="badge bd">${esc(x.date)}</span></div></div><button class="b-dg b-sm" onclick="deleteAnaEntry(${x.id})">حذف</button></div><div class="a-meta">👁️ ${x.views} • 👍 ${x.likes} • 💬 ${x.comments} • 🔁 ${x.shares} • ➕ ${x.followersGained}</div></div>`).join("");
+}
+function deleteAnaEntry(id){st.ana=st.ana.filter(x=>x.id!==id);persistAna();}
+async function analyzeAnalytics(btn){
+if(!st.ana.length)return alert("أضف أرقام منشوراتك أولاً");
+const box=document.getElementById('analyticsAiResult'),cb=document.getElementById('copyAnaAiBtn');
+if(btn){btn.disabled=true;btn.innerText="جاري التحليل...";}
+setRes('analyticsAiResult',"جاري تحليل الأداء...");
+const lines=st.ana.slice(0,15).map((x,i)=>`${i+1}. [${x.platform}] (${x.type}) "${x.title}": مشاهدات=${x.views}, إعجابات=${x.likes}, تعليقات=${x.comments}, مشاركات=${x.shares}, متابعون=${x.followersGained}`).join("\n");
+const pr=`أنت محلل أداء. حلل:\n${lines}\nأعطني: أفضل نوع محتوى، أفضل منصة، ما يجب تقليله، أفضل أوقات، 3 خطوات لزيادة التفاعل. بدون Markdown.`;
+try{const r=await callGemini(pr,x=>setRes('analyticsAiResult',x),1500);if(r){setRes('analyticsAiResult',r);cb.style.display='block';}}
+catch(e){box.innerHTML=`<div class="err">❌ ${esc(e.message)}</div>`;}
+finally{if(btn){btn.disabled=false;btn.innerText="توليد تحليل الأداء";}}
+}
+async function fullAccountManager(btn){
+const box=document.getElementById('fullManagerResult'),cb=document.getElementById('copyManagerBtn');
+if(btn){btn.disabled=true;btn.innerText="جاري إعداد التقرير...";}
+setRes('fullManagerResult',"جاري تحليل شخصيتك وحساباتك...");
+const p=st.persona||{};
+const accs=st.accs.map((a,i)=>`${i+1}. ${a.platform} - ${a.name} (${a.handle}) - مجال: ${a.niche||"?"} - متابعون: ${a.followers||"?"}`).join("\n");
+const pr=`أنت المدير الذكي الكامل. حلل:\n1) الطبع: كاميرا=${p.camera||"?"}, صوت=${p.voice||"?"}, أسلوب=${p.tone||"?"}\n2) الاهتمامات: ${st.ints.join("، ")||"?"}\n3) الحسابات: ${accs||"لا يوجد"}\n4) يتابع: ${st.following||"غير مدخل"}\nأعطني خطة: تحليل الطبع، تعديلات الصفحة والبايو، خطة زيادة المتابعين، 3 أفكار محتوى. بدون Markdown.`;
+try{const r=await callGemini(pr,x=>setRes('fullManagerResult',x),2500);if(r){setRes('fullManagerResult',r);cb.style.display='block';}}
+catch(e){box.innerHTML=`<div class="err">❌ ${esc(e.message)}</div>`;}
+finally{if(btn){btn.disabled=false;btn.innerText="🧠 توليد تقرير المدير";}}
+}
+
+/* بدء */
+document.getElementById('apiKeyInput').value=getKey()||"";
+if(getKey())document.getElementById('keyStatus').innerText="✅ المفتاح محفوظ";
+loadInts();loadFollowing();loadPersona();loadAccounts();loadDrafts();loadInbox();loadAna();
+renderAccounts();renderDrafts();renderInbox();renderAnalytics();
+document.getElementById('anaDate').value=new Date().toISOString().slice(0,10);
+loadNews(false);
+setInterval(checkReminders,60000);
+
+/* PWA */
+if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));}
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;const b=document.getElementById('installBanner');if(b)b.style.display='block';});
+function installApp(){if(!deferredInstall)return alert('جرّب من قائمة المتصفح (⋮) → «إضافة إلى الشاشة الرئيسية»');deferredInstall.prompt();deferredInstall.userChoice.then(c=>{if(c.outcome==='accepted')document.getElementById('installBanner').style.display='none';deferredInstall=null;});}
+function dismissInstallBanner(){const b=document.getElementById('installBanner');if(b)b.style.display='none';}
+
+/* استقبال المشاركة */
+(function(){
+const raw=localStorage.getItem('pending_share_text');
+const when=+localStorage.getItem('pending_share_time')||0;
+if(raw&&raw.trim()&&(Date.now()-when<5*60*1000)){
+localStorage.removeItem('pending_share_text');localStorage.removeItem('pending_share_time');
+const txt=normIn(raw);
+const inp=document.getElementById('newsInput');
+if(inp){
+inp.value=txt;switchTab('verify');switchVerifySub('fact',document.querySelectorAll('#verifySubTabs .chip')[0]);
+setTimeout(()=>{
+const n=document.createElement('div');
+n.className=isUrlOnly(txt)?'warn':'ok';n.style.marginBottom='8px';
+n.innerText=isUrlOnly(txt)?'⚠️ رابط فقط. انسخ نص المنشور أو استخدم مساعد المنشور مع لقطة شاشة.':'✅ تم الاستقبال. جاري التحليل...';
+inp.parentElement.insertBefore(n,inp);
+if(!isUrlOnly(txt))setTimeout(()=>verifyNews(null,txt),400);
+},150);
+}
+}
+})();
 </script>
 </body>
-</html>aria-busy
+</html>
