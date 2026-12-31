@@ -35,6 +35,7 @@ button:disabled{opacity:.5}
 .nav button.active{color:#60a5fa;border-top:3px solid var(--pri);background:#162033}
 .spin{color:var(--muted);font-size:13px;text-align:center;padding:14px}
 .err{color:#fca5a5;background:#450a0a;border:1px solid #7f1d1d;padding:9px;border-radius:8px;margin-top:8px;font-size:13px;line-height:1.5}
+.warn{color:#fde68a;background:#451a03;border:1px solid #92400e;padding:9px;border-radius:8px;margin-top:8px;font-size:13px;line-height:1.5}
 .market-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .m-item{background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:10px;cursor:pointer;transition:transform .12s}
 .m-item:active{transform:scale(.97);border-color:var(--pri)}
@@ -87,8 +88,6 @@ button:disabled{opacity:.5}
 .verdict-buy{background:#052e16;color:#86efac;border:1px solid #166534}
 .verdict-sell{background:#450a0a;color:#fca5a5;border:1px solid #7f1d1d}
 .verdict-neut{background:#1e293b;color:#cbd5e1;border:1px solid #475569}
-.detail-actions{display:flex;gap:6px;margin-top:10px}
-.detail-actions button{flex:1;padding:8px;font-size:13px}
 </style>
 </head>
 <body>
@@ -207,22 +206,22 @@ const MODELS=["gemini-3-flash-preview","gemini-3.5-flash-lite","gemini-3.6-flash
 const TMO=60000;
 
 const ASSETS=[
-{id:'xau',name:'الذهب',icon:'🥇',sym:'XAU/USD',src:'twelve',td:'XAU/USD',fall:'gold-XAU',nq:'gold+OR+XAU+OR+ذهب+OR+bullion'},
-{id:'xag',name:'الفضة',icon:'🥈',sym:'XAG/USD',src:'twelve',td:'XAG/USD',fall:'gold-XAG',nq:'silver+OR+XAG+OR+فضة+OR+silver+price'},
-{id:'eurusd',name:'يورو/دولار',icon:'🇪🇺',sym:'EUR/USD',src:'twelve',td:'EUR/USD',fall:'forex-EUR',invert:true,nq:'Euro+OR+EUR+USD+OR+اليورو+OR+ECB'},
-{id:'gbpusd',name:'جنيه/دولار',icon:'🇬🇧',sym:'GBP/USD',src:'twelve',td:'GBP/USD',fall:'forex-GBP',invert:true,nq:'GBP+OR+pound+sterling+OR+الجنيه+الإسترليني+OR+Bank+of+England'},
-{id:'usdjpy',name:'دولار/ين',icon:'🇯🇵',sym:'USD/JPY',src:'twelve',td:'USD/JPY',fall:'forex-JPY',invert:false,nq:'JPY+OR+yen+OR+الين+OR+Bank+of+Japan'},
-{id:'btc',name:'بيتكوين',icon:'₿',sym:'BTC/USD',src:'coingecko',cg:'bitcoin',nq:'bitcoin+OR+BTC+OR+بيتكوين'},
-{id:'eth',name:'إيثريوم',icon:'Ξ',sym:'ETH/USD',src:'coingecko',cg:'ethereum',nq:'ethereum+OR+ETH+OR+إيثريوم'},
-{id:'bnb',name:'BNB',icon:'🟡',sym:'BNB/USD',src:'coingecko',cg:'binancecoin',nq:'BNB+OR+Binance+OR+binance+coin'}
+{id:'xau',name:'الذهب',icon:'🥇',sym:'XAU/USD',src:'twelve',td:'XAU/USD',fall:'gold-XAU',nq:'الذهب OR أسعار الذهب OR gold price OR XAU'},
+{id:'xag',name:'الفضة',icon:'🥈',sym:'XAG/USD',src:'twelve',td:'XAG/USD',fall:'gold-XAG',nq:'الفضة OR أسعار الفضة OR silver price OR XAG'},
+{id:'eurusd',name:'يورو/دولار',icon:'🇪🇺',sym:'EUR/USD',src:'twelve',td:'EUR/USD',fall:'forex-EUR',invert:true,nq:'اليورو دولار OR EUR USD OR اليورو OR Euro dollar'},
+{id:'gbpusd',name:'جنيه/دولار',icon:'🇬🇧',sym:'GBP/USD',src:'twelve',td:'GBP/USD',fall:'forex-GBP',invert:true,nq:'الجنيه الإسترليني OR GBP USD OR pound dollar OR بريطانيا الاقتصاد'},
+{id:'usdjpy',name:'دولار/ين',icon:'🇯🇵',sym:'USD/JPY',src:'twelve',td:'USD/JPY',fall:'forex-JPY',invert:false,nq:'الين الياباني OR USD JPY OR yen dollar OR اليابان الاقتصاد'},
+{id:'btc',name:'بيتكوين',icon:'₿',sym:'BTC/USD',src:'coingecko',cg:'bitcoin',nq:'بيتكوين OR bitcoin OR BTC price'},
+{id:'eth',name:'إيثريوم',icon:'Ξ',sym:'ETH/USD',src:'coingecko',cg:'ethereum',nq:'إيثريوم OR ethereum OR ETH price'},
+{id:'bnb',name:'BNB',icon:'🟡',sym:'BNB/USD',src:'coingecko',cg:'binancecoin',nq:'BNB OR Binance coin OR عملة بينانس'}
 ];
 
 const NEWS_TOPICS={
-all:'https://news.google.com/rss/search?q=economy+OR+markets+OR+geopolitical+OR+fed+OR+gold+OR+oil&hl=ar&gl=SA&ceid=SA:ar',
-war:'https://news.google.com/rss/search?q=war+OR+sanctions+OR+conflict+OR+military+OR+geopolitical&hl=ar&gl=SA&ceid=SA:ar',
-cb:'https://news.google.com/rss/search?q=federal+reserve+OR+central+bank+OR+interest+rates+OR+inflation+OR+ECB&hl=ar&gl=SA&ceid=SA:ar',
-commodities:'https://news.google.com/rss/search?q=gold+OR+oil+OR+silver+OR+commodities+OR+crude&hl=ar&gl=SA&ceid=SA:ar',
-stocks:'https://news.google.com/rss/search?q=stocks+OR+market+OR+earnings+OR+index+OR+nasdaq+OR+dow&hl=ar&gl=SA&ceid=SA:ar'
+all:'economy OR markets OR geopolitical OR fed OR gold OR oil',
+war:'war OR sanctions OR conflict OR military OR geopolitical',
+cb:'federal reserve OR central bank OR interest rates OR inflation OR ECB',
+commodities:'gold OR oil OR silver OR commodities OR crude',
+stocks:'stocks OR market OR earnings OR index OR nasdaq OR dow'
 };
 const TOPIC_LABELS={all:'الأهم',war:'⚔️ حروب',cb:'🏦 بنوك مركزية',commodities:'🛢️ سلع',stocks:'📈 أسهم'};
 
@@ -379,15 +378,13 @@ if(p>=1)return '$'+p.toFixed(2);
 return '$'+p.toFixed(4);
 }
 
-/* ====== عرض تفاصيل الأصل ====== */
+/* ====== تفاصيل الأصل ====== */
 function openAssetDetail(id){
 const a=ASSETS.find(x=>x.id===id);if(!a)return;
 st.selectedAsset=id;
 document.getElementById('marketsMainView').style.display='none';
 document.getElementById('assetDetailView').style.display='block';
 document.getElementById('detailNewsName').textContent=a.name;
-
-// رأس الصفحة
 const p=st.market?.[id];
 let headerHtml=`<div class="detail-name">${a.icon} ${esc(a.name)}</div><div class="detail-sym">${esc(a.sym)}</div>`;
 if(p){
@@ -398,8 +395,6 @@ const sign=ch>0?'+':'';
 headerHtml+=`<div class="detail-price">${formatPrice(p.price,id)}</div><div class="detail-change ${cls}">${arrow} ${sign}${ch.toFixed(2)}% (24س)</div>`;
 }else{headerHtml+='<div class="detail-price">—</div><div class="detail-change flat">السعر غير متاح حالياً</div>';}
 document.getElementById('detailHeader').innerHTML=headerHtml;
-
-// جلب الأخبار ثم التحليل تلقائياً
 loadAssetNews(id);
 }
 function closeAssetDetail(){
@@ -415,36 +410,32 @@ async function loadAssetNews(id,force){
 const a=ASSETS.find(x=>x.id===id);if(!a)return;
 const list=document.getElementById('assetNewsList');
 list.innerHTML='<div class="spin">جاري جلب الأخبار...</div>';
-
-const cacheKey=`asset_news_v1_${id}`;
+const cacheKey=`asset_news_v2_${id}`;
 if(!force){
 const cached=localStorage.getItem(cacheKey);
 if(cached){try{const c=JSON.parse(cached);if(c?.timestamp&&(Date.now()-c.timestamp<10*60*1000)&&c.items?.length){st.assetNews[id]=c.items;renderAssetNews(c.items);setTimeout(()=>runBuySellAnalysis(id),300);return;}}catch{}}
 }
-
 try{
-const url=`https://news.google.com/rss/search?q=${a.nq}&hl=ar&gl=SA&ceid=SA:ar`;
+const q=encodeURIComponent(a.nq);
+const url=`https://news.google.com/rss/search?q=${q}&hl=ar&gl=SA&ceid=SA:ar`;
 const items=await fetchRssProxies(url,id);
 const trimmed=items.slice(0,15);
 st.assetNews[id]=trimmed;
 localStorage.setItem(cacheKey,JSON.stringify({timestamp:Date.now(),items:trimmed}));
 renderAssetNews(trimmed);
-// بعد عرض الأخبار نبدأ التحليل تلقائياً
 setTimeout(()=>runBuySellAnalysis(id),300);
 }catch(e){
-list.innerHTML=`<div class="err">❌ ${esc(e.message)}</div>`;
-// حتى مع فشل الأخبار، نحاول التحليل بالأسعار
+list.innerHTML=`<div class="warn">⚠️ تعذر جلب الأخبار حالياً (${esc(e.message)}). سيتم التحليل بناءً على السعر والمزاج العام.</div>`;
 setTimeout(()=>runBuySellAnalysis(id),300);
 }
 }
-
 function renderAssetNews(items){
 const list=document.getElementById('assetNewsList');
 if(!items?.length){list.innerHTML='<div class="spin">لا توجد أخبار حالياً.</div>';return;}
 list.innerHTML=items.map(it=>`<div class="news-item"><div class="news-title">${esc(it.title)}</div><div class="news-meta"><span class="badge">${esc(it.source)}</span><span>${esc(timeAgo(it.pubDate))}</span></div><div class="row">${it.link?`<a href="${esc(it.link)}" target="_blank" class="b-sm" style="text-decoration:none;color:#93c5fd;border:1px solid #3b82f6;border-radius:7px;padding:5px 8px">🔗 قراءة</a>`:''}</div></div>`).join('');
 }
 
-/* ====== التوصية التقريبية شراء/بيع ====== */
+/* ====== التوصية شراء/بيع ====== */
 function parseBuySellPercentages(text){
 const buy=text.match(/الشراء[:\s]*[^\d]{0,6}(\d{1,3})\s*%/i);
 const sell=text.match(/البيع[:\s]*[^\d]{0,6}(\d{1,3})\s*%/i);
@@ -452,14 +443,11 @@ const neut=text.match(/الانتظار[:\s]*[^\d]{0,6}(\d{1,3})\s*%/i);
 let b=buy?parseInt(buy[1]):null;
 let s=sell?parseInt(sell[1]):null;
 let n=neut?parseInt(neut[1]):null;
-
-// إذا لم نجد كل النسب، نحاول حساب الباقي
 if(b===null&&s===null&&n===null)return null;
 if(b===null)b=0;if(s===null)s=0;if(n===null)n=0;
 let total=b+s+n;
 if(total<100&&total>0){
 const rem=100-total;
-// نوزع المتبقي على الأعلى
 if(b>=s&&b>=n)b+=rem;
 else if(s>=n)s+=rem;
 else n+=rem;
@@ -471,57 +459,48 @@ async function runBuySellAnalysis(id){
 const a=ASSETS.find(x=>x.id===id);if(!a)return;
 const box=document.getElementById('buySellResult');
 box.innerHTML='<div class="spin">جاري تحليل الأخبار لتوصية الشراء/البيع...</div>';
-
 const p=st.market?.[id];
 const priceTxt=p?`${formatPrice(p.price,id)} (${p.change>0?'+':''}${p.change.toFixed(2)}% خلال 24س)`:'غير متاح';
 const news=st.assetNews[id]||[];
 const newsTxt=news.length?news.slice(0,10).map((it,i)=>`${i+1}. ${it.title} — ${it.source}`).join('\n'):'لا توجد أخبار حديثة متوفرة.';
-
-const prompt=`أنت محلل أسواق محترف. بناءً على الأخبار والأسعار الحالية، أعطِ توصية تقريبية للشراء أو البيع.
+const prompt=`أنت محلل أسواق. بناءً على الأخبار والأسعار، أعطِ توصية تقريبية.
 
 الأصل: ${a.name} (${a.sym})
-السعر الحالي: ${priceTxt}
+السعر: ${priceTxt}
 
-الأخبار المرتبطة (آخر 24-48 ساعة):
+الأخبار:
 ${newsTxt}
 
-أجب بالعربية بدون Markdown بهذا التنسيق بالضبط:
+أجب بالعربية بدون Markdown:
 
 📊 التوصية التقريبية
 الشراء: X%
 البيع: Y%
 الانتظار: Z%
-(يجب أن يكون مجموع النسب 100%)
+(المجموع 100%)
 
 🎯 التصنيف
 [شراء قوي / شراء / محايد / بيع / بيع قوي]
 
 📈 أسباب التوصية
-• [سبب 1 - مع الإشارة لأخبار محددة]
-• [سبب 2]
-• [سبب 3]
+• [...]
+• [...]
+• [...]
 
 ⚠️ المخاطر
-• [خطر 1]
-• [خطر 2]
+• [...]
+• [...]
 
 ⏰ الأفق الزمني
-[قصير: ساعات-أيام / متوسط: أيام-أسابيع / طويل: أشهر]
+[قصير / متوسط / طويل]
 
 ⚠️ تذكير
-هذا تحليل احتمالي تعليمي. ليس نصيحة استثمارية. القرار النهائي لك وحدك.`;
-
+تحليل احتمالي تعليمي. ليس نصيحة استثمارية.`;
 try{
 const result=await callGemini(prompt,x=>{box.innerHTML=`<div class="spin">${esc(x)}</div>`;},1600);
-if(!result){return;}
+if(!result)return;
 const pct=parseBuySellPercentages(result);
-if(!pct){
-// إذا لم نستطع استخراج النسب، نعرض النص كما هو
-box.innerHTML=`<div class="result">${fmt(result)}</div>`;
-return;
-}
-
-// تحديد التوصية
+if(!pct){box.innerHTML=`<div class="result">${fmt(result)}</div>`;return;}
 let verdict,verdictClass,verdictLabel;
 if(pct.buy>=60){verdict='buy';verdictClass='verdict-buy';verdictLabel='🟢 توصية: شراء';}
 else if(pct.sell>=60){verdict='sell';verdictClass='verdict-sell';verdictLabel='🔴 توصية: بيع';}
@@ -529,17 +508,12 @@ else if(pct.neutral>=50){verdict='neut';verdictClass='verdict-neut';verdictLabel
 else if(pct.buy>pct.sell){verdict='buy';verdictClass='verdict-buy';verdictLabel='🟢 ميل للشراء';}
 else if(pct.sell>pct.buy){verdict='sell';verdictClass='verdict-sell';verdictLabel='🔴 ميل للبيع';}
 else{verdict='neut';verdictClass='verdict-neut';verdictLabel='⚪ محايد';}
-
-// بناء شريط النسب
 let html=`<div class="bs-wrap"><div class="bs-title">النسب التقريبية للتوصية</div><div class="bs-bar">`;
 if(pct.buy>0)html+=`<div class="bs-seg bs-buy" style="flex:${pct.buy}">${pct.buy}%</div>`;
 if(pct.neutral>0)html+=`<div class="bs-seg bs-neut" style="flex:${pct.neutral}">${pct.neutral}%</div>`;
 if(pct.sell>0)html+=`<div class="bs-seg bs-sell" style="flex:${pct.sell}">${pct.sell}%</div>`;
 html+=`</div><div class="bs-legend"><div class="bs-legend-item buy"><b>${pct.buy}%</b><span>شراء</span></div><div class="bs-legend-item neut"><b>${pct.neutral}%</b><span>انتظار</span></div><div class="bs-legend-item sell"><b>${pct.sell}%</b><span>بيع</span></div></div><div class="bs-verdict ${verdictClass}">${verdictLabel}</div></div>`;
-
-// إضافة النص الكامل من AI
 html+=`<div class="result" style="margin-top:10px">${fmt(result)}</div>`;
-
 box.innerHTML=html;
 st.lastBuySell={id,pct,verdict,result};
 }catch(e){
@@ -554,7 +528,7 @@ const box=document.getElementById('marketAnalysis'),cb=document.getElementById('
 if(btn){btn.disabled=true;btn.innerText='جاري التحليل...';}
 setRes('marketAnalysis','جاري قراءة السوق...');cb.style.display='none';
 const pricesTxt=ASSETS.map(a=>{const p=st.market[a.id];if(!p)return null;return `- ${a.name} (${a.sym}): ${formatPrice(p.price,a.id)} • ${p.change>0?'+':''}${p.change.toFixed(2)}%`;}).filter(Boolean).join('\n');
-const prompt=`أنت محلل أسواق. حلل الأسعار التالية بالعربية بدون Markdown:\n${pricesTxt}\n\nالمطلوب:\n1. المزاج العام (Risk-On / Risk-Off / مختلط) + سبب.\n2. أهم 3 ملاحظات.\n3. الأصول للمراقبة اليوم.\n4. مستويات مهمة للحذر.\n\nكن محافظاً. اذكر أن التحليل تعليمي وليس نصيحة.`;
+const prompt=`محلل أسواق. حلل الأسعار بالعربية بدون Markdown:\n${pricesTxt}\n\nالمطلوب:\n1. المزاج العام (Risk-On / Risk-Off / مختلط) + سبب.\n2. أهم 3 ملاحظات.\n3. الأصول للمراقبة اليوم.\n4. مستويات مهمة للحذر.\n\nكن محافظاً. اذكر أن التحليل تعليمي وليس نصيحة.`;
 try{
 const r=await callGemini(prompt,x=>setRes('marketAnalysis',x),1400);
 if(r){setRes('marketAnalysis',r);cb.style.display='block';}
@@ -562,7 +536,7 @@ if(r){setRes('marketAnalysis',r);cb.style.display='block';}
 finally{if(btn){btn.disabled=false;btn.innerText='🧠 قراءة تحليلية للسوق';}}
 }
 
-/* ====== الأخبار العامة ====== */
+/* ====== جلب RSS (محدث بمصادر أكثر استقراراً) ====== */
 function parseXml(xml,cat){
 const doc=new DOMParser().parseFromString(xml,'text/xml');
 return Array.from(doc.querySelectorAll('item')).map(it=>{
@@ -577,27 +551,47 @@ return{title:t,source:sf,link:lk,pubDate:pd,category:cat};
 }
 async function fetchRssProxies(url,cat){
 const enc=encodeURIComponent(url);
-const px=[{t:'json',u:`https://api.rss2json.com/v1/api.json?rss_url=${enc}`},{t:'xml',u:`https://api.allorigins.win/raw?url=${enc}`},{t:'xml',u:`https://corsproxy.io/?url=${enc}`}];
+const px=[
+{t:'xml',u:`https://api.codetabs.com/v1/proxy?quest=${enc}`},
+{t:'json',u:`https://api.allorigins.win/get?url=${enc}`},
+{t:'xml',u:`https://api.allorigins.win/raw?url=${enc}`},
+{t:'json',u:`https://api.rss2json.com/v1/api.json?rss_url=${enc}`}
+];
 let le='';
 for(const p of px){
 try{
 const r=await fTimeout(p.u,{},15000);if(!r.ok)throw new Error(`HTTP ${r.status}`);
-if(p.t==='xml'){const tx=await r.text();if(!tx.includes('<item'))throw new Error('invalid');const it=parseXml(tx,cat);if(it.length)return it;}
-else{const d=await r.json();if(d.status==='ok'&&Array.isArray(d.items)){const it=d.items.map(x=>{
+if(p.t==='xml'){
+const tx=await r.text();
+if(!tx.includes('<item'))throw new Error('invalid');
+const it=parseXml(tx,cat);if(it.length)return it;
+}else{
+const d=await r.json();
+if(d.status==='ok'&&Array.isArray(d.items)){
+const it=d.items.map(x=>{
 const rt=(x.title||'').trim();let t=rt,s=x.author||'Google News';const pts=rt.split(' - ');
 if(pts.length>=2){const m=pts[pts.length-1].trim();t=pts.slice(0,-1).join(' - ').trim();if(m&&m.length<40)s=m;}
 return{title:t,source:s,link:x.link||'',pubDate:x.pubDate||'',category:cat};
-}).filter(x=>x.title.length>5);if(it.length)return it;}}
+}).filter(x=>x.title.length>5);if(it.length)return it;
+}else if(d.contents){
+const tx=d.contents;
+if(!tx.includes('<item'))throw new Error('invalid');
+const it=parseXml(tx,cat);if(it.length)return it;
+}
+}
 throw new Error('empty');
 }catch(e){le=e.message;}
 }
 throw new Error('تعذر الجلب ('+le+')');
 }
+
 async function fetchNewsTopic(topic){
-const ck=`news_cache_v15_${topic}`;
+const ck=`news_cache_v16_${topic}`;
 const c=localStorage.getItem(ck);
 if(c){try{const j=JSON.parse(c);if(j?.timestamp&&(Date.now()-j.timestamp<10*60*1000)&&j.items?.length)return j.items;}catch{}}
-const items=await fetchRssProxies(NEWS_TOPICS[topic],topic);
+const q=encodeURIComponent(NEWS_TOPICS[topic]);
+const url=`https://news.google.com/rss/search?q=${q}&hl=ar&gl=SA&ceid=SA:ar`;
+const items=await fetchRssProxies(url,topic);
 localStorage.setItem(ck,JSON.stringify({timestamp:Date.now(),items}));
 return items;
 }
@@ -606,7 +600,7 @@ function selectNewsTopic(t,el){st.topic=t;document.querySelectorAll('#newsTopicC
 async function loadNews(force){
 const t=st.topic;const el=document.getElementById('newsList');
 el.innerHTML=`<div class="spin">جاري جلب «${TOPIC_LABELS[t]}»...</div>`;
-if(force){localStorage.removeItem(`news_cache_v15_${t}`);delete st.news[t];}
+if(force){localStorage.removeItem(`news_cache_v16_${t}`);delete st.news[t];}
 try{
 const items=await fetchNewsTopic(t);
 st.news[t]=items.slice(0,25);
@@ -638,7 +632,6 @@ cur={asset:line.replace(/^[•\-*]\s*/,''),dir:bull?'bull':(bear?'bear':'neut'),
 if(cur)blocks.push(cur);
 return blocks;
 }
-
 async function analyzeImpact(btn){
 const text=document.getElementById('impactInput').value.trim();
 if(!text)return alert('الصق الخبر أولاً');
@@ -646,7 +639,7 @@ const box=document.getElementById('impactResult'),cb=document.getElementById('co
 if(btn){btn.disabled=true;btn.innerText='جاري التحليل...';}
 box.style.display='block';box.innerHTML='<div class="spin">جاري تحليل الأثر على الأسواق...</div>';cb.style.display='none';
 const pricesCtx=st.market?Object.entries(st.market).map(([k,v])=>`${ASSETS.find(a=>a.id===k)?.name||k}: ${formatPrice(v.price,k)}`).join(' • '):'';
-const prompt=`أنت محلل أسواق خبير. حلل تأثير الخبر على الأسواق.\n\nالخبر:\n"${text}"\n\n${pricesCtx?'الأسعار الحالية: '+pricesCtx+'\n':''}\nأعطني بدون Markdown:\n\n📌 خلاصة الخبر\n[سطران]\n\n🎯 التصنيف\n[حرب / بنوك مركزية / طاقة / سياسة / اقتصاد / تقنية]\n\nالأصول المتأثرة (سطر لكل أصل):\n• الذهب: صاعد / هابط / محايد | الثقة: منخفضة/متوسطة/عالية | السبب: [سطر]\n• الفضة: ...\n• EUR/USD: ...\n• GBP/USD: ...\n• USD/JPY: ...\n• النفط: ...\n• البيتكوين: ...\n• الأسهم: ...\n\n📚 أمثلة تاريخية مشابهة\n[سطر أو اثنان]\n\n⏰ الأفق الزمني\n[قصير / متوسط / طويل]\n\n💡 ملاحظة محلل\n[سطر]\n\n⚠️ تذكير\nتحليل احتمالي تعليمي.`;
+const prompt=`محلل أسواق خبير. حلل تأثير الخبر:\n"${text}"\n${pricesCtx?'الأسعار: '+pricesCtx+'\n':''}\nبدون Markdown:\n📌 خلاصة الخبر\n[سطران]\n🎯 التصنيف\n[حرب / بنوك مركزية / طاقة / سياسة / اقتصاد / تقنية]\nالأصول المتأثرة:\n• الذهب: صاعد / هابط / محايد | الثقة: ... | السبب: ...\n• الفضة: ...\n• EUR/USD: ...\n• GBP/USD: ...\n• USD/JPY: ...\n• النفط: ...\n• البيتكوين: ...\n• الأسهم: ...\n📚 أمثلة تاريخية\n[...]\n⏰ الأفق الزمني\n[...]\n💡 ملاحظة محلل\n[...]\n⚠️ تذكير\nتحليل احتمالي تعليمي.`;
 try{
 const result=await callGemini(prompt,x=>{box.innerHTML=`<div class="spin">${esc(x)}</div>`;},2000);
 if(result){
@@ -681,7 +674,7 @@ if(!uniq.length)throw new Error('لم تُعثر أخبار كافية');
 setRes('radarResult','2/2 جاري توليد الرادار...');
 const headlinesTxt=uniq.map((t,i)=>`${i+1}. ${t}`).join('\n');
 const pricesTxt=st.market?Object.entries(st.market).slice(0,8).map(([k,v])=>{const a=ASSETS.find(x=>x.id===k);return `- ${a?.name||k}: ${formatPrice(v.price,k)} (${v.change>0?'+':''}${v.change.toFixed(2)}%)`;}).join('\n'):'غير متاح';
-const prompt=`محلل أسواق. أعطني رادار السوق:\n\nالعناوين:\n${headlinesTxt}\n\nالأسعار:\n${pricesTxt}\n\nبدون Markdown:\n\n🌐 مزاج السوق العام\n[Risk-On / Risk-Off / مختلط] — [سطران]\n\n📊 مزاج الأصول:\n• الذهب: ...\n• الفضة: ...\n• الدولار: ...\n• اليورو: ...\n• النفط: ...\n• البيتكوين: ...\n• الأسهم: ...\n\n⚡ أهم 3 أحداث هذا الأسبوع\n1. [...]\n2. [...]\n3. [...]\n\n👀 ما يجب مراقبته\n[نقاط]\n\n⚠️ تذكير\nتحليل احتمالي تعليمي.`;
+const prompt=`محلل أسواق. رادار السوق:\nالعناوين:\n${headlinesTxt}\nالأسعار:\n${pricesTxt}\nبدون Markdown:\n🌐 مزاج السوق العام\n[...] — [...]\n📊 مزاج الأصول:\n• الذهب: ...\n• الفضة: ...\n• الدولار: ...\n• اليورو: ...\n• النفط: ...\n• البيتكوين: ...\n• الأسهم: ...\n⚡ أهم 3 أحداث:\n1. [...]\n2. [...]\n3. [...]\n👀 للمراقبة:\n[...]\n⚠️ تذكير\nتحليل احتمالي تعليمي.`;
 const result=await callGemini(prompt,x=>setRes('radarResult',x),2000);
 if(result){setRes('radarResult',result);cb.style.display='block';}
 }catch(e){box.innerHTML=`<div class="err">❌ ${esc(e.message)}</div>`;}
